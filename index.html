@@ -26,13 +26,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--butter);outline
 .screen{position:absolute;inset:0;padding:calc(16px + var(--t)) calc(28px + var(--r)) calc(16px + var(--b)) calc(28px + var(--l));display:flex}
 #title{align-items:center;justify-content:space-between;gap:24px;background:linear-gradient(90deg,#17636af2 0,#17636ad0 38%,#17636a00 66%)}
 #title .l{width:min(48%,430px);color:var(--paper)}
-h1{margin:0 0 6px;font-size:clamp(34px,7.2vmax,58px);line-height:1;font-weight:900;letter-spacing:-.02em;color:#fff}
+h1{margin:0;font-size:clamp(32px,6vmax,52px);line-height:1;font-weight:900;letter-spacing:-.02em;color:#fff}
 p{margin:0 0 14px}
 .big{background:var(--red);color:#fff;font-size:21px;font-weight:800;border-radius:16px;padding:12px 26px;min-height:52px;box-shadow:0 5px 0 #a42717}
 .big:active{transform:translateY(4px);box-shadow:0 1px 0 #a42717}
 .big:disabled{opacity:.6}
 .sec{background:var(--paper);border-radius:14px;padding:10px 18px;min-height:46px;box-shadow:0 4px 0 #d5bf95}
 .sec:active{transform:translateY(3px);box-shadow:0 1px 0 #d5bf95}
+#tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}
+#tracks button{background:#ffffff26;color:#fff;border-radius:12px;padding:7px 12px;text-align:left;min-height:52px;line-height:1.2;touch-action:manipulation}
+#tracks b,#tracks span{display:block}#tracks span{font-size:13px;font-weight:500;margin-top:2px}
+#tracks button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
 .note{font-size:14px;font-weight:500;margin:14px 0 0;color:#e2f1ec}
 #hud{position:absolute;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 0 #0007}
 #hud button{pointer-events:auto}
@@ -54,10 +58,10 @@ p{margin:0 0 14px}
 #msg.s{font-size:30px}
 #stick{position:absolute;left:0;top:25%;bottom:0;width:48%;pointer-events:auto}
 .touch #brake{font-size:13px;left:auto;right:calc(146px + var(--r));width:72px;height:72px}
-.card{margin:auto;background:var(--paper);border-radius:22px;padding:18px 24px;width:min(560px,100%);max-height:100%;overflow:auto;touch-action:pan-y;box-shadow:0 8px 0 #0003}
+.card{margin:auto;background:var(--paper);border-radius:22px;padding:18px 24px;width:min(600px,100%);max-height:100%;overflow:auto;touch-action:pan-y;box-shadow:0 8px 0 #0003}
 #pause,#end,#sensor{background:#17636a99}
 h2{margin:0 0 10px;font-size:26px;font-weight:900;line-height:1.1}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.row{display:flex;gap:4px 12px;flex-wrap:wrap;align-items:center;margin-top:10px}#pause .row{margin-top:6px}#pause h2{margin:0 0 4px}#pause .big{min-height:46px;padding:8px 24px;font-size:19px}#pause .row label{flex-basis:150px;min-height:40px}
 .row label{display:flex;flex:1 1 200px;align-items:center;gap:10px;min-height:44px}
 input[type=range]{flex:1;min-width:90px;accent-color:var(--red);touch-action:none;height:36px}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
@@ -80,15 +84,16 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
   </div>
   <section id="title" class="screen"><div class="l">
     <h1>Tischflitzer</h1>
-    <p>Neige das Handy wie ein Lenkrad. Gas gibt dein Kart von selbst.</p>
+    <div id="tracks"></div>
     <button id="go" class="big" disabled>Lädt …</button>
-    <p class="note" id="hint">Drift halten und lenken, bis es funkt. Beim Loslassen gibt es Turbo.</p>
+    <p class="note" id="hint">Handy neigen zum Lenken. Drift halten, bis es funkt, dann loslassen.</p>
   </div></section>
   <section id="pause" class="screen" hidden><div class="card">
     <h2>Pause</h2>
-    <div class="row"><button id="resume" class="big">Weiter</button><button id="again" class="sec">Neustart</button><button id="calib" class="sec">Neigung neu ausrichten</button></div>
-    <div class="row"><label>Lenkung <input id="sens" type="range" min="14" max="50" step="1"> <span id="sensT"></span></label><span id="live"></span></div>
-    <div class="row"><label><input id="useTouch" type="checkbox"> Mit Daumen lenken</label><label><input id="roll" type="checkbox"> Horizont gleicht Neigung aus</label><label><input id="snd" type="checkbox"> Ton</label><label><input id="aa" type="checkbox"> Kanten glätten (kostet Leistung)</label><label><input id="showFps" type="checkbox"> Leistung anzeigen</label></div>
+    <div class="row"><button id="resume" class="big">Weiter</button><button id="again" class="sec">Neustart</button><button id="toMenu" class="sec">Strecken</button></div>
+    <div class="row"><label>Lenkung <input id="sens" type="range" min="14" max="50" step="1"> <span id="sensT"></span></label></div>
+    <div class="row"><button id="calib" class="sec">Neigung ausrichten</button><span id="live"></span></div>
+    <div class="row"><label><input id="useTouch" type="checkbox"> Mit Daumen lenken</label><label><input id="roll" type="checkbox"> Horizont ausgleichen</label><label><input id="snd" type="checkbox"> Ton</label><label><input id="aa" type="checkbox"> Kanten glätten</label><label><input id="showFps" type="checkbox"> Leistung anzeigen</label></div>
   </div></section>
   <section id="sensor" class="screen" hidden><div class="card">
     <h2>Neigung klappt hier noch nicht</h2><p id="why"></p>
@@ -97,7 +102,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
   </div></section>
   <section id="end" class="screen" hidden><div class="card">
     <h2 id="endH">Im Ziel!</h2><div id="total"></div><ul id="laps"></ul>
-    <div class="row"><button id="again2" class="big">Nochmal</button></div>
+    <div class="row"><button id="again2" class="big">Nochmal</button><button id="next" class="sec">Nächste Strecke</button><button id="toMenu2" class="sec">Strecken</button></div>
   </div></section>
 </div>
 <script type="module">
@@ -111,61 +116,86 @@ const SIM = (() => {
     turn: 1.75, driftTurn: 1.75, grip: 9, driftGrip: 3.2, gravity: 46,
     spark1: 0.75, spark2: 1.6, boost1: 0.7, boost2: 1.35, laps: 3
   };
-  const TABLE = { x: 88, z: 52 };
   const HALF = 5.2;                       // halbe Streckenbreite
-  const POINTS = [[-34,41],[6,41],[44,40],[68,31],[75,14],[66,-1],[44,-3],[26,9],[6,17],[-13,10],[-17,-6],
-    [0,-18],[28,-19],[49,-20],[60,-31],[45,-42],[10,-42],[-26,-41],[-60,-39],[-76,-26],[-70,-8],[-54,3],[-55,15],[-65,26],[-54,40]];
-
-  function buildTrack() {
-    let p = [];
-    const n = POINTS.length, S = 40;
-    for (let i = 0; i < n; i++) {
-      const [a, b, c, d] = [-1, 0, 1, 2].map(k => POINTS[(i + k + n) % n]);
-      for (let s = 0; s < S; s++) {
-        const t = s / S;
-        p.push([0, 1].map(k => 0.5 * (2*b[k] + (c[k]-a[k])*t + (2*a[k]-5*b[k]+4*c[k]-d[k])*t*t + (3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)));
-      }
-    }
-    for (let r = 0; r < 700; r++) p = p.map((q, i) => { const a = p[(i+p.length-1)%p.length], b = p[(i+1)%p.length]; return [(a[0]+2*q[0]+b[0])/4, (a[1]+2*q[1]+b[1])/4]; });
-    const cum = [0];
-    for (let i = 0; i < p.length; i++) { const b = p[(i+1)%p.length]; cum.push(cum[i] + Math.hypot(b[0]-p[i][0], b[1]-p[i][1])); }
-    const L = cum[p.length], N = Math.round(L), out = [];
-    for (let i = 0, j = 0; i < N; i++) {
-      const d = i * L / N; while (cum[j+1] < d) j++;
-      const f = (d - cum[j]) / (cum[j+1] - cum[j]), a = p[j], b = p[(j+1)%p.length];
-      out.push({ x: a[0]+(b[0]-a[0])*f, z: a[1]+(b[1]-a[1])*f });
-    }
-    out.forEach((q, i) => { const a = out[(i+N-1)%N], b = out[(i+1)%N]; q.h = Math.atan2(b.x-a.x, b.z-a.z); });
-    return { pts: out, N, L };
-  }
-  const track = buildTrack();
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-  const nearest = (x, z) => { const P = track.pts; let b = 0, bd = 1e9; for (let i = 0; i < P.length; i++) { const dx = P[i].x-x, dz = P[i].z-z, d = dx*dx+dz*dz; if (d < bd) { bd = d; b = i; } } return { i: b, d: Math.sqrt(bd) }; };
-  const at = f => track.pts[((Math.round(f) % track.N) + track.N) % track.N];
-  const START = nearest(-22, 40).i;
 
-  // Gegenstände auf dem Tisch: Art, x, z, Radius
-  const PROPS = [['mug',54,18,6.5],['bowl',-27,24,7],['orange',36,-11,2.6],['orange',12,2,3.6],['jam',-1,-31,4],['milk',-36,-21,6.5],['salt',-55,-22,3],
-    ['pepper',-48,-19,3],['egg',30,26,4],['books',-34,-2,7],['orange',74,-36,4.4],['egg',-82,46,3.4],['cup',8,29,5],['jam',74,-20,5]];
-  const ramp = nearest(-8, -41).i, RAMPS = [{ i: ramp, len: 8, h: 1.9, half: 4.2 }];
-  const PADS = [nearest(20, 40).i, nearest(18, -41.5).i, nearest(-73, -14).i].map(i => ({ i, len: 6, half: 2.6 }));
+  /* ===== STRECKEN =====
+     points: [x, z, Höhe]; bank: wie stark Kurven überhöht sind (0 = flach); start/ramps/pads: [x, z, Höhe]
+     props: [Art, x, z, Radius] */
+  const TRACKS = [
+    { id: 'kueche', name: 'Frühstückstisch', info: 'Flach und flott', table: [88, 52], theme: 'kueche', bank: 0, start: [-22, 40],
+      points: [[-34,41],[6,41],[44,40],[68,31],[75,14],[66,-1],[44,-3],[26,9],[6,17],[-13,10],[-17,-6],[0,-18],[28,-19],[49,-20],[60,-31],[45,-42],[10,-42],[-26,-41],[-60,-39],[-76,-26],[-70,-8],[-54,3],[-55,15],[-65,26],[-54,40]],
+      ramps: [[-8,-41]], pads: [[20,40],[18,-41.5],[-73,-14]],
+      props: [['mug',54,18,6.5],['bowl',-27,24,7],['orange',36,-11,2.6],['orange',12,2,3.6],['jam',-1,-31,4],['milk',-36,-21,6.5],['salt',-55,-22,3],['pepper',-48,-19,3],['egg',30,26,4],['books',-34,-2,7],['orange',74,-36,4.4],['egg',-82,46,3.4],['cup',8,29,5],['jam',74,-20,5]] },
+    { id: 'schreibtisch', name: 'Schreibtisch', info: 'Brücke und Hügel', table: [104, 62], theme: 'schreibtisch', bank: .36, start: [-38, 50],
+      points: [[-50,50],[-10,50],[34,50],[72,44],[90,22],[74,0,3],[42,-3,7],[5,-2,8.6],[-32,-6,7],[-62,-18,3],[-86,-32,1],[-70,-51,0],[-36,-51,6.4],[-2,-51,0],[34,-51,7],[70,-51,0],[89,-45,0],[90,-31,0],[68,-23,0],[34,-24,0],[8,-15,0],[-3,8,0],[-14,26,.5],[-42,27,7],[-70,16,1.5],[-91,30,0],[-78,49,0]],
+      ramps: [[66,-23.5]], pads: [[8,50],[-16,-52.4,2],[-58,22,3.4]],
+      props: [['keys',38,20,9],['pens',62,24,5],['mug',20,36,6.5],['calc',-78,-6,8],['notes',-46,-34,6],['globe',-20,-28,8],['eraser',26,-37,4],['tape',-60,38,5],['lamp',60,-37,5],['eraser',-28,10,4],['books',14,16,6],['tape',96,-54,5],['notes',-30,39,4]] },
+    { id: 'werkbank', name: 'Werkbank', info: 'Schraube nach oben', table: [110, 60], theme: 'werkbank', bank: .5, start: [-48, 48],
+      points: [[-60,48],[-24,48],[4,48,6],[34,48],[66,49],[92,34,0],[93,8,.6],[72,-12,2],[48,2,5],[54,26,7.6],[78,28,9.6],[91,8,11.4],[70,-14,13],[38,-26,13],[8,-36,6],[-20,-28,12],[-48,-40,4],[-80,-42,10],[-97,-22,5],[-80,-2,1],[-46,-6,8.6],[-14,-4,1],[12,6,0],[6,24,0],[-22,28,0],[-52,20,0],[-78,22,0],[-97,34,0],[-84,48,0]],
+      ramps: [[-34,26.5]], pads: [[-24,48],[28,-29,10.6],[-66,-3,4.6]],
+      props: [['can',69,8,7],['nut',30,24,5],['screw',28,2,4],['hammer',-42,-22,7],['spool',-8,-17,5],['measure',36,36,4],['can',30,-44,6],['blocks',-66,-22,7],['nut',-16,13,5],['spool',-60,35,5],['screw',-6,36,3.5],['can',98,-42,8],['blocks',62,-42,7],['nut',-98,8,4]] },
+    { id: 'torte', name: 'Geburtstagstafel', info: 'Rund um die Torte', table: [104, 64], theme: 'torte', bank: .42, start: [-40, 53],
+      points: [[-56,53],[-18,53],[24,53],[62,53],[88,40,0],[90,15,7],[82,-7,.5],[90,-29,7],[72,-50,0],[40,-47,0],[14,-29,.6],[-16,-23,2.4],[-29,2,4.4],[-12,26,6.2],[14,26,7.8],[29,2,9.4],[16,-24,10.8],[-14,-34,10.6],[-44,-47,5],[-76,-46,10],[-91,-24,4],[-72,-6,1],[-56,12,8],[-72,28,1],[-90,38,0],[-80,52,0]],
+      ramps: [[55,-49.5]], pads: [[0,53],[-29,-40,8.8],[86,4,1]],
+      props: [['cake',0,0,15],['gift',58,18,7],['cupcake',58,-14,5],['macaron',44,34,4],['lolly',66,34,3],['gift',-54,-22,7],['balloon',-40,30,3],['cupcake',-30,41,4.5],['icecream',22,40,4.5],['macaron',56,-34,4],['lolly',-96,-54,3],['candy',44,-4,3.4],['candy',-42,-2,3.4],['balloon',98,-56,3],['macaron',-92,8,4]] }
+  ];
 
-  // Zuckerwürfel als Bande an der Außenseite der engen Kurven
-  const CUBES = [];
-  for (let i = 0; i < track.N; i += 3) {
-    const k = wrap(at(i+6).h - at(i-6).h) / 12;
-    if (Math.abs(k) < 0.045) continue;
-    const q = at(i), s = Math.sign(k), x = q.x - Math.cos(q.h)*s*(HALF+1.6), z = q.z + Math.sin(q.h)*s*(HALF+1.6);
-    if (nearest(x, z).d > HALF+1.2 && !CUBES.some(c => Math.hypot(c.x-x, c.z-z) < 2.3) && PROPS.every(p => Math.hypot(p[1]-x, p[2]-z) > p[3]+1.3)) CUBES.push({ x, z, r: 1.15, a: q.h });
+  let T, track, START, RAMPS, PADS, CUBES, COLL, PROPS, TABLE;
+  function buildTrack(def) {
+    let p = []; const n = def.points.length, S = 40;
+    for (let i = 0; i < n; i++) {
+      const [a, b, c, d] = [-1, 0, 1, 2].map(k => def.points[(i + k + n) % n]);
+      for (let s = 0; s < S; s++) { const t = s / S; p.push([0, 1, 2].map(k => { const A = a[k]||0, B = b[k]||0, C = c[k]||0, D = d[k]||0; return 0.5 * (2*B + (C-A)*t + (2*A-5*B+4*C-D)*t*t + (3*B-A-3*C+D)*t*t*t); })); }
+    }
+    for (let r = 0; r < 700; r++) p = p.map((q, i) => { const a = p[(i+p.length-1)%p.length], b = p[(i+1)%p.length]; return [0, 1, 2].map(k => k < 2 || r < 260 ? (a[k]+2*q[k]+b[k])/4 : q[k]); });
+    const cum = [0]; for (let i = 0; i < p.length; i++) { const b = p[(i+1)%p.length]; cum.push(cum[i] + Math.hypot(b[0]-p[i][0], b[1]-p[i][1])); }
+    const L = cum[p.length], N = Math.round(L), o = [], ring = i => ((i % N) + N) % N;
+    for (let i = 0, j = 0; i < N; i++) { const d = i * L / N; while (cum[j+1] < d) j++; const f = (d - cum[j]) / (cum[j+1] - cum[j]), a = p[j], b = p[(j+1)%p.length]; o.push({ x: a[0]+(b[0]-a[0])*f, z: a[1]+(b[1]-a[1])*f, y: Math.max(0, a[2]+(b[2]-a[2])*f) }); }
+    o.forEach((q, i) => { const a = o[ring(i-1)], b = o[ring(i+1)]; q.h = Math.atan2(b.x-a.x, b.z-a.z); });
+    // Überhöhung aus der Krümmung, weich ein- und ausgeblendet; die Innenkante bleibt unten
+    let tb = o.map((q, i) => { const k = wrap(o[ring(i+4)].h - o[ring(i-4)].h) / 8; return -Math.sign(k) * Math.min(1, Math.max(0, Math.abs(k)-.012)*22) * def.bank; });
+    for (let r = 0; r < 60; r++) tb = tb.map((v, i) => (tb[ring(i-1)] + 2*v + tb[ring(i+1)]) / 4);
+    o.forEach((q, i) => { q.tb = tb[i]; q.y += HALF * Math.abs(tb[i]); });
+    let ys = o.map(q => q.y); for (let r = 0; r < 25; r++) ys = ys.map((v, i) => (ys[ring(i-1)] + 2*v + ys[ring(i+1)]) / 4);
+    o.forEach((q, i) => q.y = Math.max(ys[i], HALF*Math.abs(q.tb))); o.forEach((q, i) => q.sl = (o[ring(i+1)].y - o[ring(i-1)].y) / (2*L/N));
+    o.forEach((q, i) => {
+      q.rl = q.y + HALF*q.tb > .7; q.rr = q.y - HALF*q.tb > .7;           // Leitplanke links / rechts
+      q.bridge = o.some((w, j) => Math.min(ring(i-j), ring(j-i)) > 30 && q.y - w.y > 4 && (w.x-q.x)**2 + (w.z-q.z)**2 < (2*HALF+2.5)**2);
+    });
+    return { pts: o, N, L, d: L/N };
   }
-  const COLL = [...PROPS.map(p => ({ x: p[1], z: p[2], r: p[3] })), ...CUBES];
-
+  // Nächster Streckenpunkt; die Höhe zählt mit, damit Brücke und Straße darunter getrennt bleiben
+  const nearest = (x, z, y = 0) => { const P = track.pts; let b = 0, bd = 1e9; for (let i = 0; i < P.length; i++) { const q = P[i], dx = q.x-x, dz = q.z-z, dy = q.y-y, d = dx*dx+dz*dz+4*dy*dy; if (d < bd) { bd = d; b = i; } } return { i: b, d: Math.hypot(P[b].x-x, P[b].z-z) }; };
+  const at = f => track.pts[((Math.round(f) % track.N) + track.N) % track.N];
   const local = (o, x, z) => { const q = at(o.i), dx = x-q.x, dz = z-q.z, s = Math.sin(q.h), c = Math.cos(q.h); return [dx*s + dz*c, dx*c - dz*s]; };
-  const ground = (x, z) => { for (const r of RAMPS) { const [f, s] = local(r, x, z); if (f > 0 && f < r.len && Math.abs(s) < r.half) return r.h * f / r.len; } return 0; };
+  // Fahrbahn unter einem Punkt: Höhe, Steigung sl, Querneigung tb; s = Abstand zur Mitte (links positiv)
+  function surf(x, z, y) {
+    const n = nearest(x, z, y), q = at(n.i), [f, s] = local(n, x, z), w = at(n.i + (f < 0 ? -1 : 1)), D = track.d, u = Math.min(1, Math.abs(f)/D);
+    const a = f < 0 ? w : q, b = f < 0 ? q : w, t = f < 0 ? 1-u : u, t2 = t*t, t3 = t2*t;
+    const cy = (2*t3-3*t2+1)*a.y + (t3-2*t2+t)*D*a.sl + (3*t2-2*t3)*b.y + (t3-t2)*D*b.sl, tb = a.tb+(b.tb-a.tb)*t;
+    let h = cy + s*tb, sl = a.sl+(b.sl-a.sl)*t, ramp = false;
+    if (Math.abs(q.y) < 1.5) for (const r of RAMPS) { const [rf, rs] = local(r, x, z); if (rf > 0 && rf < r.len && Math.abs(rs) < r.half) { h += r.h*rf/r.len; sl += r.h/r.len; ramp = true; } }
+    return { i: n.i, q, s, y: h, sl, tb, ramp, h: q.h };
+  }
+
+  function use(n) {
+    T = TRACKS[n]; track = buildTrack(T); TABLE = { x: T.table[0], z: T.table[1] }; RAMPS = []; PROPS = T.props;
+    const ix = p => nearest(p[0], p[1], p[2] || 0).i;
+    START = ix(T.start); RAMPS = T.ramps.map(p => ({ i: ix(p), len: 8, h: 1.9, half: 4.2 })); PADS = T.pads.map(p => ({ i: ix(p), len: 6, half: 2.6 }));
+    CUBES = [];                            // Zuckerwürfel u. Ä. als Bande an flachen Kurven
+    for (let i = 0; i < track.N; i += 3) {
+      const k = wrap(at(i+6).h - at(i-6).h) / 12, q = at(i); if (Math.abs(k) < 0.045 || q.y > .3) continue;
+      const s = Math.sign(k), x = q.x - Math.cos(q.h)*s*(HALF+1.6), z = q.z + Math.sin(q.h)*s*(HALF+1.6);
+      if (Math.abs(x) < TABLE.x-1.5 && Math.abs(z) < TABLE.z-1.5 && track.pts.every(w => (w.x-x)**2+(w.z-z)**2 > (HALF+1.2)**2) && !CUBES.some(c => Math.hypot(c.x-x, c.z-z) < 2.3) && PROPS.every(p => Math.hypot(p[1]-x, p[2]-z) > p[3]+1.3)) CUBES.push({ x, z, r: 1.15, a: q.h });
+    }
+    COLL = [...PROPS.map(p => ({ x: p[1], z: p[2], r: p[3] })), ...CUBES];
+    Object.assign(api, { def: T, index: n, track, START, RAMPS, PADS, CUBES, PROPS, TABLE });
+  }
 
   function newKart() {
     const q = at(START - 4);
-    return { x: q.x, z: q.z, y: 0, vy: 0, h: q.h, v: 0, dir: q.h, steer: 0, air: false, drift: 0, charge: 0, boost: 0, hold: false,
+    return { x: q.x, z: q.z, y: q.y, vy: 0, vg: 0, dv: 0, g: q.y, gp: 0, gr: 0, lost: 0, h: q.h, v: 0, dir: q.h, steer: 0, air: false, drift: 0, charge: 0, boost: 0, hold: false,
       off: false, fall: 0, safe: START - 4, idx: START - 4, sector: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
   }
   const SECT = 10;
@@ -173,7 +203,7 @@ const SIM = (() => {
     const C = CFG;
     if (k.fall > 0) {                      // vom Tisch gefallen
       k.fall += dt; k.time += dt; k.lapT += dt; k.vy -= C.gravity*dt; k.y += k.vy*dt; k.x += Math.sin(k.dir)*k.v*dt; k.z += Math.cos(k.dir)*k.v*dt;
-      if (k.fall > 1.1) { const q = at(k.safe); Object.assign(k, { x: q.x, z: q.z, y: 3, vy: 0, h: q.h, dir: q.h, v: 0, fall: 0, air: true, drift: 0, charge: 0, boost: 0 }); k.ev.push('respawn'); }
+      if (k.fall > 1.1) { const q = at(k.safe); Object.assign(k, { x: q.x, z: q.z, y: q.y+3, vg: 0, dv: 0, lost: 0, vy: 0, h: q.h, dir: q.h, v: 0, fall: 0, air: true, drift: 0, charge: 0, boost: 0 }); k.ev.push('respawn'); }
       return;
     }
     const st = Math.max(-1, Math.min(1, inp.steer)); k.steer = st;
@@ -189,6 +219,7 @@ const SIM = (() => {
     if (k.drift) { const a = st * k.drift; rate = k.drift * C.driftTurn * (0.72 + 0.62*a); if (!k.air) k.charge += dt * (0.75 + 0.45*Math.max(0, a)); }
     else rate = st * C.turn * Math.min(1, Math.abs(k.v)/9) * (k.v < 0 ? -1 : 1);
     if (k.air) rate *= 0.6;
+    if (k.tb && Math.sign(k.tb*Math.cos(k.h-k.qh)) === Math.sign(rate)) rate *= 1+.45*Math.abs(k.tb);   // Steilkurve hält besser
     k.h -= rate*dt;
     const grip = 1 - Math.exp(-(k.drift ? C.driftGrip : C.grip)*(k.air ? 0.3 : 1)*dt);
     k.dir += wrap(k.h - k.dir)*grip;
@@ -196,19 +227,39 @@ const SIM = (() => {
     k.boost = Math.max(0, k.boost - dt);
     if (inp.brake) k.v = Math.max(C.reverse, k.v - C.brake*dt*(k.v > 0 ? 1 : 0.4));
     else if (!k.air) {
-      const tgt = k.boost > 0 ? C.boostSpeed : k.off ? C.offroad : C.maxSpeed * (1 - 0.06*Math.abs(st));
+      const tgt = k.boost > 0 ? C.boostSpeed : k.off ? C.offroad : C.maxSpeed * (1 - 0.06*Math.abs(st)) * (1 - Math.max(-.3, Math.min(.24, k.gp*.85)));   // bergauf langsamer, bergab schneller
       k.v += (tgt - k.v) * (1 - Math.exp(-(k.boost > 0 ? 4 : k.v > tgt ? 1.9 : C.accel)*dt));
     }
     const ox = k.x, oz = k.z;
     k.x += Math.sin(k.dir)*k.v*dt; k.z += Math.cos(k.dir)*k.v*dt;
 
     if (Math.abs(k.x) > TABLE.x || Math.abs(k.z) > TABLE.z) { k.fall = dt; k.vy = Math.max(k.vy, 2); k.ev.push('fall'); return; }
-    // Höhe: Toast-Rampe und Sprünge
-    const g = ground(k.x, k.z);
-    if (g - k.y > 0.9) { k.x = ox; k.z = oz; k.v *= -0.35; k.ev.push('hit'); }
-    else if (k.air) { k.vy -= C.gravity*dt; k.y += k.vy*dt; if (k.y <= g) { if (k.vy < -9) k.ev.push('land'); k.y = g; k.vy = 0; k.air = false; } }
-    else if (g < k.y - 0.2) { k.air = true; k.vy = Math.max(0, k.v*0.4); k.ev.push('jump'); }
-    else k.y = g;
+    // Höhe: Fahrbahn, Steilkurven, Rampen, Brücken
+    let p = surf(k.x, k.z, k.y); const reach = Math.abs(p.s) < HALF+.9, under = p.q.bridge && k.y < p.y-2.5;
+    let on = reach && !under, g = on ? p.y : 0;
+    if (g - k.y > 0.9) { k.x = ox; k.z = oz; if (Math.abs(k.v) > 6) k.ev.push('hit'); k.v *= -0.35; p = surf(ox, oz, k.y); on = false; g = k.air ? 0 : k.y; }
+    // Leitplanken an hohen Kanten
+    const lim = HALF-.6, side = Math.sign(p.s);
+    if (on && Math.abs(p.s) > lim && (side > 0 ? p.q.rl : p.q.rr) && k.y < p.y+2.4) {
+      const e = (Math.abs(p.s)-lim)*side, ch = Math.cos(p.h), sh = Math.sin(p.h); k.x -= ch*e; k.z += sh*e;
+      const rel = wrap(k.dir-p.h), out = Math.sin(rel)*k.v*side;
+      if (out > 0) { const along = Math.cos(rel) >= 0 ? 0 : Math.PI; k.dir = p.h+along+wrap(rel-along)*-.15; k.h += wrap(k.dir-k.h)*.3; k.v *= 1-Math.min(.35, out*.022); if (out > 7) { k.ev.push('hit'); k.drift = 0; k.charge = 0; } }
+      p = surf(k.x, k.z, k.y); g = p.y;
+    }
+    k.qh = p.h; k.tb = on ? p.tb : 0; k.g = g;
+    const e = k.h-p.h, gp = on ? p.sl*Math.cos(e)+p.tb*Math.sin(e) : 0, gr = on ? p.tb*Math.cos(e)-p.sl*Math.sin(e) : 0, vg = k.v*(on ? p.sl*Math.cos(k.dir-p.h)+p.tb*Math.sin(k.dir-p.h) : 0);
+    k.gp = gp; k.gr = gr;
+    if (k.air) { k.vy -= C.gravity*dt; k.y += k.vy*dt; if (k.y <= g) { if (k.vy - vg < -9) k.ev.push('land'); k.y = g; k.vy = 0; k.vg = vg; k.dv = 0; k.air = false; } }
+    else {
+      k.dv += ((k.vg-vg)/dt - k.dv)*.12;                                  // fällt die Bahn schneller weg als die Schwerkraft zieht: abheben
+      if (g < k.y-.2) { k.air = true; k.vy = k.onRamp ? Math.max(0, k.v*.4) : Math.max(0, k.vg); k.ev.push('jump'); }
+      else if (k.dv > C.gravity*1.1 && k.v > 12) { k.air = true; k.vy = k.vg; if (k.vg > 3) k.ev.push('jump'); }
+      else { k.y = g; k.vg = vg; }
+      if (k.air) k.dv = 0;
+    }
+    k.onRamp = p.ramp;
+    // Neben einer hohen Strecke gelandet: zurücksetzen
+    k.lost = !on && !k.air && at(k.safe).y > 1.6 ? k.lost+dt : 0; if (k.lost > .5) { k.fall = .6; k.vy = 0; k.v = 0; k.lost = 0; return; }
 
     if (k.y < 5) for (const c of COLL) {
       const dx = k.x-c.x, dz = k.z-c.z, d = Math.hypot(dx, dz), m = c.r+0.95;
@@ -224,9 +275,9 @@ const SIM = (() => {
         }
       }
     }
-    const n = nearest(k.x, k.z); k.idx = n.i; k.off = n.d > HALF + 0.3 && !k.air;
-    if (n.d < HALF && !k.air) k.safe = n.i;
-    if (!k.air) for (const p of PADS) { const [f, s] = local(p, k.x, k.z); if (f > 0 && f < p.len && Math.abs(s) < p.half+0.6) { if (k.boost < 0.6) k.ev.push('boost'); k.boost = Math.max(k.boost, 0.9); } }
+    const n = nearest(k.x, k.z, k.y); k.idx = n.i; k.off = !on && !k.air || n.d > HALF + 0.3 && !k.air;
+    if (n.d < HALF && on && !k.air) k.safe = n.i;
+    if (!k.air) for (const p of PADS) { const [f, s] = local(p, k.x, k.z); if (Math.abs(at(p.i).y-k.y) < 4 && f > 0 && f < p.len && Math.abs(s) < p.half+0.6) { if (k.boost < 0.6) k.ev.push('boost'); k.boost = Math.max(k.boost, 0.9); } }
     k.wrong = Math.cos(k.h - at(n.i).h) < -0.3 ? k.wrong + dt : 0;
 
     // Runden: alle Abschnitte müssen der Reihe nach durchfahren werden
@@ -237,26 +288,42 @@ const SIM = (() => {
       if (sec === 0 && !k.done) { k.laps.push(k.lapT); k.lapT = 0; k.lap++; if (k.lap >= C.laps) { k.done = true; k.ev.push('finish'); } else k.ev.push('lap'); }
     }
   }
-  return { CFG, TABLE, HALF, track, at, nearest, wrap, START, PROPS, RAMPS, PADS, CUBES, newKart, step };
+  const api = { CFG, HALF, TRACKS, at, nearest, wrap, surf, use, newKart, step };
+  use(0); return api;
 })();
-/* ===== GRAFIK: Küchentisch, Strecke, Kart ===== */
+/* ===== GRAFIK: Tische, Strecken, Kart =====
+   Jede Strecke hat ein Thema mit eigenen Farben; Gegenstände stehen weiter unten in "make". */
+const THEMES = {
+  kueche: { air: '#f3d9ae', wall: ['#f0c987','#eabf7c','#e8bb76'], floor: ['#d9b68a','#c79d6d'], cloth: ['#2f8f8c','#ffffff30'], hem: '#fff6e3', road: ['#d9ae74','#c4955a55','#ecc99855'], edge: ['#fff6e3','#e2412e'], line: '#fff6e3cc', bed: '#b98a52', rail: ['#fff6e3','#e2412e'], cube: '#fffdf6', crumb: '#c98c4a' },
+  schreibtisch: { air: '#cfe0ea', wall: ['#8fb4c9','#84aabf','#7ca2b8'], floor: ['#a9794f','#9a6c45'], cloth: ['#c98f56','#a8703a40'], wood: true, hem: '#8a5a32', road: ['#4a5d78','#3d4e6655','#5b708e55'], edge: ['#ffcf4a','#ffffff'], line: '#ffffffcc', bed: '#e9e2d2', rail: ['#ffcf4a','#e07b2e'], cube: '#ef8fa0', crumb: '#f4f1e8' },
+  werkbank: { air: '#d8d2c4', wall: ['#b9b3a2','#aea893','#a59f8b'], floor: ['#8d8f90','#7e8081'], cloth: ['#a87443','#7d512a55'], wood: true, hem: '#6d4727', road: ['#56585c','#44464a66','#6d706f55'], edge: ['#ffc928','#26272a'], line: '#fff6e3cc', bed: '#c79a63', rail: ['#ffc928','#d9553c'], cube: '#d8a467', crumb: '#e0b67c' },
+  torte: { air: '#ffe3ea', wall: ['#f7b7c8','#f2abbe','#eea2b7'], floor: ['#f6e3c4','#ecd3ab'], cloth: ['#7fc9c4','#ffffff66'], dots: true, hem: '#fff', road: ['#6b3f2a','#57301e55','#80503855'], edge: ['#ffb3c7','#fff6e3'], line: '#fff6e3dd', bed: '#f3d7a4', rail: ['#ff7f9f','#fff6e3'], cube: '#fff', crumb: '#ff7f9f' }
+};
 function makeView(THREE, canvas, smoothEdges) {
   const T = THREE, S = SIM, HP = Math.PI/2;
   // Kantenglättung zusammen mit powerPreference 'high-performance' bremst manche iPhones auf 20 Bilder/s (WebKit-Fehler 276959)
   const R = new T.WebGLRenderer({ canvas, antialias: smoothEdges, alpha: false, stencil: false });
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
-  const scene = new T.Scene(); scene.background = new T.Color('#f3d9ae'); scene.fog = new T.Fog('#f3d9ae', 150, 480);
   const cam = new T.PerspectiveCamera(62, 2, 0.3, 700);
+  let ratio = Math.min(smoothEdges ? 1.75 : 2, devicePixelRatio || 1), W = 2, H = 1, world = null;
+  const resize = (w, h) => { W = w; H = h; R.setPixelRatio(ratio); R.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); };
+  return { resize, ratio: () => ratio, info: () => R.info.render,
+    load() { world?.dispose(); world = makeWorld(); }, draw: (...a) => world.draw(...a), warm: () => world.warm(), reset: () => world.reset(),
+    burst: (...a) => world.burst(...a), shake: a => world.shake(a), probe: () => world.probe(), mapView: () => world.mapView() };
+
+  function makeWorld() {
+  const Y = THEMES[S.def.theme], TX = S.TABLE.x, TZ = S.TABLE.z;
+  const scene = new T.Scene(); scene.background = new T.Color(Y.air); scene.fog = new T.Fog(Y.air, 170, 520);
   scene.add(new T.HemisphereLight('#fff3dc', '#7d9a90', 1.7));
   const sun = new T.DirectionalLight('#ffe3b0', 3.1); sun.position.set(-70, 105, -75); sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -108, right: 108, top: 78, bottom: -78, near: 20, far: 260 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.12;
+  Object.assign(sun.shadow.camera, { left: -TX*1.2, right: TX*1.2, top: TZ*1.5, bottom: -TZ*1.5, near: 10, far: 280 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.12;
   scene.add(sun);
 
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   const mat = (c, { roughness, metalness, ...o } = {}) => new T.MeshLambertMaterial({ color: c, ...o });   // Lambert statt PBR: am Handy viel schneller
   const mesh = (g, m, x = 0, y = 0, z = 0, p = scene) => { const o = new T.Mesh(g, typeof m === 'string' ? mat(m) : m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
   const tex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
-  const cyl = (a, b, h, n = 28) => new T.CylinderGeometry(a, b, h, n), box = (x, y, z) => new T.BoxGeometry(x, y, z), sph = r => new T.SphereGeometry(r, 26, 18);
+  const cyl = (a, b, h, n = 28) => new T.CylinderGeometry(a, b, h, n), box = (x, y, z) => new T.BoxGeometry(x, y, z), sph = r => r < 1.4 ? new T.SphereGeometry(r, 10, 7) : new T.SphereGeometry(r, 24, 16);
 
   // Alle einfarbigen Teile einer Gruppe zu einem einzigen Netz verschmelzen (weniger Zeichenaufrufe)
   const bake = (root, keep = []) => {
@@ -277,39 +344,54 @@ function makeView(THREE, canvas, smoothEdges) {
   };
 
   // Raum
-  const tiles = tex(128, 128, (g) => { g.fillStyle = '#d9b68a'; g.fillRect(0,0,128,128); g.fillStyle = '#c79d6d'; g.fillRect(0,0,64,64); g.fillRect(64,64,64,64); }, 9, 9);
+  const tiles = tex(128, 128, (g) => { g.fillStyle = Y.floor[0]; g.fillRect(0,0,128,128); g.fillStyle = Y.floor[1]; g.fillRect(0,0,64,64); g.fillRect(64,64,64,64); }, 9, 9);
   const fl = mesh(new T.PlaneGeometry(900, 900), new T.MeshLambertMaterial({ map: tiles }), 0, -95, 0); fl.rotation.x = -HP; fl.castShadow = false; fl.receiveShadow = false;
   const flat = (g, c, x, y, z) => { const o = mesh(g, new T.MeshLambertMaterial({ color: c }), x, y, z); o.castShadow = o.receiveShadow = false; return o; };
-  flat(box(700, 320, 4), '#f0c987', 0, 60, -230); flat(box(4, 320, 700), '#eabf7c', 290, 60, 0); flat(box(4, 320, 700), '#eabf7c', -290, 60, 0); flat(box(700, 320, 4), '#e8bb76', 0, 60, 260);
+  flat(box(700, 320, 4), Y.wall[0], 0, 60, -230); flat(box(4, 320, 700), Y.wall[1], 290, 60, 0); flat(box(4, 320, 700), Y.wall[1], -290, 60, 0); flat(box(700, 320, 4), Y.wall[2], 0, 60, 260);
   flat(box(560, 74, 50), '#e9efe4', 0, -58, -204); flat(box(566, 6, 56), '#8a5a3a', 0, -18, -203);            // Küchenzeile
   for (let i = -6; i <= 6; i++) { flat(box(36, 58, 2), '#d3dfd2', i*42, -58, -178); flat(sph(1.8), '#b5552f', i*42+13, -40, -176); }
   const win = new T.Mesh(new T.PlaneGeometry(120, 84), new T.MeshBasicMaterial({ fog: false, map: tex(256, 180, (g, w, h) => { const l = g.createLinearGradient(0,0,0,h); l.addColorStop(0,'#8fd0ee'); l.addColorStop(1,'#f4fbf2'); g.fillStyle = l; g.fillRect(0,0,w,h); g.fillStyle = '#7fb56b'; g.beginPath(); g.arc(60,210,80,0,7); g.arc(200,220,95,0,7); g.fill(); g.fillStyle = '#fff'; [[70,50],[95,42],[118,52],[190,72],[208,66]].forEach(a => { g.beginPath(); g.arc(a[0],a[1],16,0,7); g.fill(); }); }) }));
   win.position.set(-60, 72, -227); scene.add(win);
   [[-60,72,4,90],[-122,72,5,96],[2,72,5,96]].forEach(a => flat(box(a[2], a[3], 5), '#fffaf0', a[0], a[1], -225)); [28,72,116].forEach(y => flat(box(128, y === 72 ? 4 : 6, 6), '#fffaf0', -60, y, -225));
   [['#c8452f',70,14],['#eec04a',96,11],['#3f7f8a',118,13]].forEach(a => flat(cyl(a[2], a[2], a[2]*2.1), a[0], a[1], -15+a[2]*1.05, -204));
-  [[-60,1],[58,1],[-50,-1]].forEach(([x, s]) => { flat(box(56, 9, 6), '#c4824c', x, 30, s*88); flat(box(50, 5, 4), '#b97a48', x, 4, s*88); for (const o of [-25, -12.5, 0, 12.5, 25]) flat(box(Math.abs(o) > 20 ? 6 : 4, 66, 4), '#b97a48', x+o, -4, s*88); flat(box(52, 6, 46), '#b97a48', x, -36, s*66); });  // Stühle
+  [[-60,1],[58,1],[-50,-1]].forEach(([x, s0]) => { const s = s0*(TZ+34)/86; flat(box(56, 9, 6), '#c4824c', x, 30, s*88); flat(box(50, 5, 4), '#b97a48', x, 4, s*88); for (const o of [-25, -12.5, 0, 12.5, 25]) flat(box(Math.abs(o) > 20 ? 6 : 4, 66, 4), '#b97a48', x+o, -4, s*88); flat(box(52, 6, 46), '#b97a48', x, -36, s*66); });  // Stühle
 
-  // Tisch mit Karodecke
-  const cloth = tex(128, 128, g => { g.fillStyle = '#2f8f8c'; g.fillRect(0,0,128,128); g.fillStyle = '#ffffff30'; g.fillRect(0,0,64,128); g.fillRect(0,0,128,64); g.strokeStyle = '#0000000c'; for (let i = 0; i < 128; i += 4) { g.beginPath(); g.moveTo(i,0); g.lineTo(i,128); g.moveTo(0,i); g.lineTo(128,i); g.stroke(); } }, 176/16, 104/16);
-  const top = mesh(new T.PlaneGeometry(176, 104), mat('#fff', { map: cloth, roughness: 0.95 })); top.rotation.x = -HP; top.castShadow = false;
-  const side = (w, x, z, r) => { const m = cloth.clone(); m.repeat.set(w/16, 1); const o = mesh(new T.PlaneGeometry(w, 15), mat('#d7ebe6', { map: m, roughness: 1 }), x, -7.5, z); o.rotation.y = r; o.castShadow = false; };
-  side(176, 0, 52, 0); side(176, 0, -52, Math.PI); side(104, 88, 0, HP); side(104, -88, 0, -HP);
-  const hem = mat('#fff6e3'); mesh(box(176.8, .35, .8), hem, 0, 0, 52); mesh(box(176.8, .35, .8), hem, 0, 0, -52); mesh(box(.8, .35, 104), hem, 88, 0, 0); mesh(box(.8, .35, 104), hem, -88, 0, 0);
+  // Tischplatte: Karodecke, Holz oder Punkte
+  const cloth = tex(256, 256, g => { const [a, b] = Y.cloth; g.fillStyle = a; g.fillRect(0,0,256,256); g.fillStyle = b;
+    if (Y.wood) { for (let i = 0; i < 4; i++) { g.fillStyle = b; if (i%2) g.fillRect(0, i*64, 256, 64); g.fillStyle = '#00000022'; g.fillRect(0, i*64, 256, 2); g.strokeStyle = b; for (let j = 0; j < 7; j++) { const y = i*64+6+j*8+rnd()*3; g.beginPath(); g.moveTo(0,y); g.bezierCurveTo(80,y+rnd()*8-4,170,y+rnd()*8-4,256,y); g.stroke(); } } }
+    else if (Y.dots) { for (const [x, y] of [[64,64],[192,192]]) { g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill(); } }
+    else { g.fillRect(0,0,128,256); g.fillRect(0,0,256,128); g.strokeStyle = '#0000000c'; for (let i = 0; i < 256; i += 8) { g.beginPath(); g.moveTo(i,0); g.lineTo(i,256); g.moveTo(0,i); g.lineTo(256,i); g.stroke(); } } }, TX*2/(Y.wood ? 40 : 16), TZ*2/(Y.wood ? 40 : 16));
+  const top = mesh(new T.PlaneGeometry(TX*2, TZ*2), mat('#fff', { map: cloth })); top.rotation.x = -HP; top.castShadow = false;
+  const side = (w, x, z, r) => { let m = null; if (!Y.wood) { m = cloth.clone(); m.repeat.set(w/16, 1); } const h = Y.wood ? 6 : 15, o = mesh(new T.PlaneGeometry(w, h), mat(Y.wood ? Y.hem : '#e6efec', m ? { map: m } : {}), x, -h/2, z); o.rotation.y = r; o.castShadow = false; };
+  side(TX*2, 0, TZ, 0); side(TX*2, 0, -TZ, Math.PI); side(TZ*2, TX, 0, HP); side(TZ*2, -TX, 0, -HP);
+  for (const s of [-1, 1]) { mesh(box(TX*2+.8, .35, .8), Y.hem, 0, 0, s*TZ); mesh(box(.8, .35, TZ*2), Y.hem, s*TX, 0, 0); }
 
   // Strecke: Packpapier mit Klebeband-Rand
   const ribbon = (i0, len, half, y, map, per, o = {}) => {
     const v = [], uv = [], ix = [];
-    for (let i = 0; i <= len; i++) { const q = S.at(i0+i), c = Math.cos(q.h), s = Math.sin(q.h); v.push(q.x+c*half, y, q.z-s*half, q.x-c*half, y, q.z+s*half); uv.push(0, i/per, 1, i/per); if (i < len) { const a = i*2; ix.push(a, a+2, a+1, a+1, a+2, a+3); } }
+    for (let i = 0; i <= len; i++) { const q = S.at(i0+i), c = Math.cos(q.h), s = Math.sin(q.h); v.push(q.x+c*half, q.y+half*q.tb+y, q.z-s*half, q.x-c*half, q.y-half*q.tb+y, q.z+s*half); uv.push(0, i/per, 1, i/per); if (i < len) { const a = i*2; ix.push(a, a+2, a+1, a+1, a+2, a+3); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
     const m = mesh(g, mat('#fff', { map, roughness: 0.9, side: T.DoubleSide, ...o })); m.castShadow = false; return m;
   };
-  const road = tex(256, 256, (g, w, h) => { g.fillStyle = '#d9ae74'; g.fillRect(0,0,w,h); for (let i = 0; i < 700; i++) { g.fillStyle = rnd() > .5 ? '#c4955a55' : '#ecc99855'; g.fillRect(rnd()*w, rnd()*h, 1+rnd()*12, 1); }
-    for (let k = 0; k < 4; k++) { g.fillStyle = k%2 ? '#fff6e3' : '#e2412e'; g.fillRect(0, k*64, 17, 64); g.fillRect(w-17, k*64, 17, 64); } g.fillStyle = '#fff6e3cc'; g.fillRect(w/2-4, 20, 8, 88); g.fillRect(w/2-4, 148, 8, 88); });
+  const road = tex(256, 256, (g, w, h) => { g.fillStyle = Y.road[0]; g.fillRect(0,0,w,h); for (let i = 0; i < 700; i++) { g.fillStyle = rnd() > .5 ? Y.road[1] : Y.road[2]; g.fillRect(rnd()*w, rnd()*h, 1+rnd()*12, 1); }
+    for (let k = 0; k < 4; k++) { g.fillStyle = Y.edge[k%2]; g.fillRect(0, k*64, 17, 64); g.fillRect(w-17, k*64, 17, 64); } g.fillStyle = Y.line; g.fillRect(w/2-4, 20, 8, 88); g.fillRect(w/2-4, 148, 8, 88); });
   ribbon(0, S.track.N, S.HALF, 0.05, road, S.track.N/Math.round(S.track.N/14));
   ribbon(S.START-1, 3, S.HALF-.4, 0.09, tex(160, 48, g => { for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i+j)%2 ? '#2a1a12' : '#fff'; g.fillRect(i*16, j*16, 16, 16); } }), 3);
   const arrow = tex(64, 64, g => { g.fillStyle = '#ffcf4a'; g.fillRect(0,0,64,64); g.fillStyle = '#e2412e'; g.beginPath(); g.moveTo(4,44); g.lineTo(32,14); g.lineTo(60,44); g.lineTo(60,58); g.lineTo(32,28); g.lineTo(4,58); g.fill(); });
   const padMeshes = S.PADS.map(p => ribbon(p.i, p.len, p.half, 0.1, arrow, 2.4, { emissive: '#ffb02a', emissiveIntensity: .25 }));
 
+  // Unterbau, Brücken und Leitplanken
+  { const N = S.track.N, H0 = S.HALF, bed = [], rails = [[], []];
+    const P = (q, s, y) => [q.x+Math.cos(q.h)*s, y, q.z-Math.sin(q.h)*s], eh = (q, s) => q.y+s*q.tb;
+    const quad = (o, a, b, c, d) => o.push(...a, ...b, ...c, ...a, ...c, ...d);
+    for (let i = 0; i < N; i++) { const a = S.at(i), b = S.at(i+1);
+      for (const s of [H0, -H0]) { const ha = eh(a, s), hb = eh(b, s); if (Math.max(ha, hb) < .12) continue; const la = a.bridge || b.bridge ? ha-.9 : -.05, lb = a.bridge || b.bridge ? hb-.9 : -.05;
+        quad(bed, P(a,s,ha+.03), P(b,s,hb+.03), P(b,s,lb), P(a,s,la));
+        if (s > 0 ? a.rl && b.rl : a.rr && b.rr) { const g = Math.sign(s), o = rails[(i>>2)%2], i0 = s-g*.12, i1 = s+g*.42; quad(o, P(a,i0,ha), P(b,i0,hb), P(b,i0,hb+.95), P(a,i0,ha+.95)); quad(o, P(a,i0,ha+.95), P(b,i0,hb+.95), P(b,i1,hb+.95), P(a,i1,ha+.95)); quad(o, P(a,i1,ha+.95), P(b,i1,hb+.95), P(b,i1,hb-.3), P(a,i1,ha-.3)); } }
+      if (a.bridge || b.bridge) quad(bed, P(a,H0,eh(a,H0)-.9), P(b,H0,eh(b,H0)-.9), P(b,-H0,eh(b,-H0)-.9), P(a,-H0,eh(a,-H0)-.9));
+      if (a.bridge && i%14 === 0) for (const s of [H0+1.3, -H0-1.3]) { const p = P(a, s, 0); if (S.track.pts.every(w => w.y > a.y-4 || Math.hypot(w.x-p[0], w.z-p[2]) > H0+1)) { const h = eh(a, s); mesh(cyl(.75, .95, h+.6, 10), Y.rail[1], p[0], h/2-.3, p[2]); } } }
+    const solid = (v, c) => { if (!v.length) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); const m = mesh(g, mat(c, { side: T.DoubleSide })); m.receiveShadow = false; return m; };
+    solid(bed, Y.bed); rails.forEach((v, i) => solid(v, Y.rail[i])); }
   // Toast-Rampe
   for (const r of S.RAMPS) {
     const q = S.at(r.i), g = new T.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.h; scene.add(g);
@@ -319,12 +401,12 @@ function makeView(THREE, canvas, smoothEdges) {
   }
   // Startbanner zwischen zwei Bleistiften
   { const q = S.at(S.START), g = new T.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.h; scene.add(g);
-    for (const s of [-1, 1]) { mesh(cyl(.45, .45, 9, 6), '#ffb52e', s*(S.HALF+1.2), 4.9, 0, g); mesh(cyl(0, .45, 1.2, 6), '#f1d2a2', s*(S.HALF+1.2), 10, 0, g); mesh(box(2.2, 1.1, 2.2), '#e98a9b', s*(S.HALF+1.2), .55, 0, g); }
+    for (const s of [-1, 1]) { mesh(cyl(.45, .45, 9, 6), Y.rail[0], s*(S.HALF+1.2), 4.9, 0, g); mesh(cyl(0, .45, 1.2, 6), '#f1d2a2', s*(S.HALF+1.2), 10, 0, g); mesh(box(2.2, 1.1, 2.2), '#e98a9b', s*(S.HALF+1.2), .55, 0, g); }
     const t = tex(512, 96, (c, w, h) => { c.fillStyle = '#fff6e3'; c.fillRect(0,0,w,h); for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) if ((i+j)%2) { c.fillStyle = '#2a1a12'; c.fillRect(i*16, j*8, 16, 8); c.fillRect(i*16, h-16+j*8, 16, 8); } c.fillStyle = '#e2412e'; c.font = '900 54px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('START', w/2, h/2+3); });
     const b = mesh(new T.PlaneGeometry(S.HALF*2+2.4, 2.3), mat('#fff', { map: t }), 0, 8, -.05, g); b.rotation.y = Math.PI; mesh(new T.PlaneGeometry(S.HALF*2+2.4, 2.3), mat('#fff', { map: t }), 0, 8, .05, g); }
 
   // Zuckerwürfel
-  { const m = new T.InstancedMesh(box(2, 1.8, 2), mat('#fffdf6', { roughness: .85 }), S.CUBES.length), o = new T.Object3D(); m.castShadow = m.receiveShadow = true;
+  if (S.CUBES.length) { const m = new T.InstancedMesh(box(2, 1.8, 2), mat(Y.cube), S.CUBES.length), o = new T.Object3D(); m.castShadow = m.receiveShadow = true;
     S.CUBES.forEach((c, i) => { o.position.set(c.x, .9, c.z); o.rotation.y = c.a + (rnd()-.5)*.5; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); scene.add(m); }
 
   // Gegenstände
@@ -341,12 +423,39 @@ function makeView(THREE, canvas, smoothEdges) {
     milk(g, r) { const w = r*1.3, m = mat('#fff', { map: tex(128, 192, (c, W, H) => { c.fillStyle = '#fdfdf8'; c.fillRect(0,0,W,H); c.fillStyle = '#3a86b8'; c.fillRect(0,H*.55,W,H*.45); c.beginPath(); c.arc(30,H*.56,24,0,7); c.arc(85,H*.55,30,0,7); c.fill(); c.font = '900 34px system-ui'; c.textAlign = 'center'; c.fillText('Milch', W/2, 58); }) }); mesh(box(w, 13, w), m, 0, 6.5, 0, g); const t = mesh(cyl(.1, w*.707, 4, 4), '#fdfdf8', 0, 15, 0, g); t.rotation.y = Math.PI/4; mesh(box(w, 2, .5), '#3a86b8', 0, 17, 0, g); },
     salt(g, r) { mesh(cyl(r*.6, r*.85, 6), mat('#fbfbf5', { roughness: .3 }), 0, 3, 0, g); const c = mesh(sph(r*.62), mat('#c8ccd0', { metalness: .5, roughness: .35 }), 0, 6, 0, g); c.scale.y = .7; },
     pepper(g, r) { mesh(cyl(r*.6, r*.85, 6), mat('#3a3030', { roughness: .3 }), 0, 3, 0, g); const c = mesh(sph(r*.62), mat('#c8ccd0', { metalness: .5, roughness: .35 }), 0, 6, 0, g); c.scale.y = .7; },
+    // Schreibtisch
+    keys(g, r) { const w = r*1.75, d = r*.72; mesh(box(w, 1, d), '#39424e', 0, .5, 0, g); for (let j = 0; j < 4; j++) for (let i = 0; i < 11; i++) if (j < 3 || i < 3 || i > 7) mesh(box(w/12.5, .7, d/5.3), (i*7+j)%13 === 0 ? '#ff8a5c' : '#eef1ee', (i-5)*w/11.6, 1.25, (j-1.5)*d/4.6, g); mesh(box(w/12.5*6, .7, d/5.3), '#eef1ee', 0, 1.25, 1.5*d/4.6, g); },
+    pens(g, r) { mesh(cyl(r*.72, r*.66, 9), '#35668f', 0, 4.5, 0, g); mesh(cyl(r*.74, r*.74, .8), '#fff6e3', 0, 8.6, 0, g); ['#e2412e','#ffcf4a','#7bb661','#8d5fb0','#ff8a5c'].forEach((c, i) => { const p = new T.Group(); p.position.set(Math.cos(i*1.25)*r*.35, 8, Math.sin(i*1.25)*r*.35); p.rotation.set(Math.sin(i*1.25)*.22, 0, -Math.cos(i*1.25)*.22); g.add(p); mesh(cyl(.5, .5, 11, 6), c, 0, 2, 0, p); mesh(cyl(.05, .5, 1.5, 6), '#f1d2a2', 0, 8.2, 0, p); }); },
+    calc(g, r) { const b = new T.Group(); g.add(b); mesh(box(r*1.05, 1.6, r*1.5), '#4b5563', 0, .8, 0, b); mesh(box(r*.85, .3, r*.32), '#b9d8b0', 0, 1.7, -r*.5, b); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) mesh(box(r*.17, .5, r*.17), i === 3 ? '#ff8a5c' : '#eef1ee', (i-1.5)*r*.23, 1.8, (j-.6)*r*.25, b); },
+    notes(g, r) { ['#ffe27a','#ff9fb0','#a8e0c8'].forEach((c, i) => { const m = mesh(box(r*1.15, .8, r*1.15), c, 0, .4+i*.8, 0, g); m.rotation.y = i*.18; }); },
+    globe(g, r) { mesh(cyl(r*.5, r*.6, 1), '#8a5a32', 0, .5, 0, g); mesh(cyl(.5, .5, 4), '#d8b04a', 0, 2.5, 0, g); const m = mesh(sph(r*.85), mat('#fff', { map: tex(256, 128, c => { c.fillStyle = '#4a9fc9'; c.fillRect(0,0,256,128); c.fillStyle = '#7bb661'; for (let i = 0; i < 26; i++) { c.beginPath(); c.ellipse(rnd()*256, 20+rnd()*88, 8+rnd()*22, 5+rnd()*13, rnd()*3, 0, 7); c.fill(); } }) }), 0, r*.85+3.6, 0, g); m.rotation.z = .4; const t = mesh(new T.TorusGeometry(r*.93, .3, 8, 36), '#d8b04a', 0, r*.85+3.6, 0, g); t.rotation.z = .4; },
+    eraser(g, r) { mesh(box(r*1.5, 2.6, r*.8), '#ef8fa0', 0, 1.3, 0, g); mesh(box(r*.8, 2.7, r*.84), '#35668f', r*.36, 1.32, 0, g); },
+    tape(g, r) { const m = mesh(new T.TorusGeometry(r*.66, r*.24, 10, 30), '#e8d9a0', 0, r*.9, 0, g); m.scale.z = 1.7; const k = mesh(new T.TorusGeometry(r*.46, r*.1, 8, 26), '#e2412e', 0, r*.9, 0, g); k.scale.z = 4; },
+    lamp(g, r) { mesh(cyl(r*.8, r*.9, 1.4), '#e2412e', 0, .7, 0, g); const a = mesh(cyl(.5, .5, 18), '#d8dde0', -2.4, 9.4, 0, g); a.rotation.z = .27; const b = mesh(cyl(.5, .5, 14), '#d8dde0', 0, 21, 0, g); b.rotation.z = -1; const h = mesh(cyl(1.4, 5, 6), mat('#e2412e', { side: T.DoubleSide }), 7, 23, 0, g); h.rotation.z = .35; mesh(sph(2), '#fff3c4', 6.2, 20.8, 0, g); },
+    // Werkbank
+    can(g, r) { mesh(cyl(r*.9, r*.9, r*1.7), '#c9d0d3', 0, r*.85, 0, g); mesh(cyl(r*.92, r*.92, r*.9), mat('#fff', { map: label('Lack', '#3a86b8', '#fff') }), 0, r*.8, 0, g); mesh(cyl(r*.8, r*.8, .4), '#e2412e', 0, r*1.7, 0, g); const h = mesh(new T.TorusGeometry(r*.9, .2, 6, 24, Math.PI), '#8b9398', 0, r*1.5, 0, g); h.rotation.x = .5; },
+    nut(g, r) { const s = new T.Shape(), o = new T.Path(); for (let i = 0; i < 6; i++) s[i ? 'lineTo' : 'moveTo'](Math.cos(i*Math.PI/3)*r*.92, Math.sin(i*Math.PI/3)*r*.92); o.absarc(0, 0, r*.45, 0, 7); s.holes.push(o); const m = mesh(new T.ExtrudeGeometry(s, { depth: r*.6, bevelEnabled: false }), '#c3cad0', 0, r*.6, 0, g); m.rotation.x = HP; },
+    screw(g, r) { mesh(cyl(r*.85, r*.85, r*.5, 6), '#aab3b9', 0, r*.25, 0, g); mesh(cyl(r*.42, r*.42, r*3, 14), '#c3cad0', 0, r*2, 0, g); for (let i = 0; i < 7; i++) mesh(cyl(r*.5, r*.5, .35, 14), '#8f999f', 0, r*1.1+i*r*.33, 0, g); },
+    hammer(g, r) { const h = new T.Group(); g.add(h); mesh(box(1.7, 1.7, r*1.7), '#c98a4b', 0, 1.6, 0, h); mesh(box(r*.95, 3, 2.8), '#7f8a91', 0, 1.6, -r*.72, h); mesh(box(1.9, 1.9, r*.7), '#e2412e', 0, 1.6, r*.5, h); },
+    spool(g, r) { for (const y of [.5, 6.5]) mesh(cyl(r*.92, r*.92, 1), '#e0b67c', 0, y, 0, g); mesh(cyl(r*.7, r*.7, 5), '#d9553c', 0, 3.5, 0, g); for (let i = 0; i < 5; i++) mesh(cyl(r*.72, r*.72, .25), '#b8402b', 0, 1.5+i, 0, g); },
+    measure(g, r) { mesh(cyl(r*.9, r*.9, 3), '#ffc928', 0, 1.5, 0, g); mesh(cyl(r*.5, r*.5, 3.2), '#26272a', 0, 1.5, 0, g); mesh(box(r*.8, 2, .3), '#fff6e3', r*.4, 1.2, r*.88, g); },
+    blocks(g, r) { [['#e0b67c',-.35,0,-.2,.8],['#d29a5c',.4,0,.1,.75],['#c98a4b',0,1,0,.7]].forEach(([c, x, y, z, s], i) => { const m = mesh(box(r*s, r*.6, r*s), c, x*r, r*.3+y*r*.6, z*r, g); m.rotation.y = i*.5; }); },
+    // Geburtstagstafel
+    cake(g, r) { mesh(cyl(r*1.02, r*1.02, .7, 48), '#fff', 0, .35, 0, g); [[.95,0,7,'#f3a5b8'],[.7,7,6,'#fff6e3'],[.44,13,5.5,'#f3a5b8']].forEach(([w, y, h, c], n) => { mesh(cyl(r*w, r*w, h, 44), c, 0, .7+y+h/2, 0, g); mesh(cyl(r*w*1.02, r*w*1.02, 1, 44), n%2 ? '#ff7f9f' : '#fff', 0, y+h+.3, 0, g); const k = Math.round(w*24); for (let i = 0; i < k; i++) { const a = i/k*6.283; mesh(sph(.95), n%2 ? '#ff7f9f' : '#fff', Math.cos(a)*r*w, y+1.5, Math.sin(a)*r*w, g); if (i%2 && n < 2) mesh(sph(1), '#d92b45', Math.cos(a)*r*(w-.11), y+h+1.6, Math.sin(a)*r*(w-.11), g); } });
+      ['#59b8d9','#ffcf4a','#7bb661','#ff8a5c','#b58ae0'].forEach((c, i) => { const a = i*1.257, x = Math.cos(a)*r*.27, z = Math.sin(a)*r*.27; mesh(cyl(.45, .45, 5, 10), c, x, 21.6, z, g); const f = mesh(sph(.55), '#ffb52e', x, 24.9, z, g); f.scale.y = 1.8; }); },
+    gift(g, r) { const c = [['#59b8d9','#fff'],['#8d5fb0','#ffcf4a'],['#e2412e','#fff6e3']][Math.floor(rnd()*3)], w = r*1.2; mesh(box(w, r, w), c[0], 0, r/2, 0, g); mesh(box(w*1.06, 1.4, w*1.06), c[0], 0, r, 0, g); mesh(box(1.5, r+1.6, w*1.08), c[1], 0, r/2+.2, 0, g); mesh(box(w*1.08, r+1.6, 1.5), c[1], 0, r/2+.2, 0, g); for (const s of [-1, 1]) { const b = mesh(new T.TorusGeometry(1.5, .45, 8, 20), c[1], s*1.4, r+2.2, 0, g); b.rotation.z = s*.5; } },
+    cupcake(g, r) { mesh(cyl(r*.85, r*.6, r*.8, 18), '#8d5fb0', 0, r*.4, 0, g); [[.95,.95],[.72,1.35],[.42,1.75]].forEach(([w, y]) => { const m = mesh(sph(r*w), '#ffd9e2', 0, r*y, 0, g); m.scale.y = .42; }); mesh(sph(r*.2), '#d92b45', 0, r*2.1, 0, g); },
+    macaron(g, r) { const c = ['#a8e0c8','#ffcf4a','#f3a5b8'][Math.floor(rnd()*3)]; for (const y of [1.1, 3.3]) { const m = mesh(sph(r*.9), c, 0, y, 0, g); m.scale.y = .3; } mesh(cyl(r*.8, r*.8, 1.1), '#fff6e3', 0, 2.2, 0, g); },
+    lolly(g, r) { mesh(cyl(.4, .4, 12, 8), '#fff', 0, 6, 0, g); const m = mesh(cyl(r*1.3, r*1.3, 1.3, 32), mat('#fff', { map: tex(128, 128, c => { for (let i = 0; i < 10; i++) { c.fillStyle = i%2 ? '#fff' : '#ff5f86'; c.beginPath(); c.moveTo(64,64); c.arc(64,64,92,i*.6283,(i+1)*.6283); c.fill(); } }) }), 0, 13, 0, g); m.rotation.x = HP; },
+    balloon(g, r) { const c = ['#e2412e','#59b8d9','#ffcf4a'][Math.floor(rnd()*3)]; mesh(cyl(.12, .12, 17, 6), '#fff', 0, 8.5, 0, g); mesh(cyl(1.4, 1.6, 1.4), '#8d5fb0', 0, .7, 0, g); const m = mesh(sph(5), c, 0, 22, 0, g); m.scale.y = 1.18; },
+    icecream(g, r) { mesh(cyl(r*.95, r*.5, r*.9, 24), mat('#cfeaf0', { side: T.DoubleSide }), 0, r*.95, 0, g); mesh(cyl(r*.7, r*.8, .8), '#cfeaf0', 0, .4, 0, g); [['#fff1c9',-.35,.1],['#f3a5b8',.35,.1],['#8a5236',0,-.35]].forEach(([c, x, z]) => mesh(sph(r*.5), c, x*r, r*1.6, z*r, g)); const w = mesh(cyl(.5, .5, 7), '#d9a560', r*.3, r*2.2, -.3*r, g); w.rotation.z = -.4; },
+    candy(g, r) { mesh(sph(r*.62), '#ff5f86', 0, r*.62, 0, g); for (const s of [-1, 1]) { const m = mesh(new T.ConeGeometry(r*.45, r*.6, 10), '#ffd9e2', s*r*.75, r*.62, 0, g); m.rotation.z = s*HP; } },
     books(g, r) { ['#d9553c','#eec04a','#35668f'].forEach((c, i) => { const b = new T.Group(); b.position.y = i*2.2; b.rotation.y = [.2,-.15,.45][i]; g.add(b); mesh(box(r*1.5, 2, r*1.12), c, 0, 1, 0, b); mesh(box(r*1.46, 1.5, r*1.13), '#fff6e3', .25, 1, .12, b); }); }
   };
   S.PROPS.forEach(p => { const g = new T.Group(); g.position.set(p[1], 0, p[2]); g.rotation.y = rnd()*.8-.4; scene.add(g); make[p[0]](g, p[3]); });
   // Krümel und Besteck (nur Deko)
-  { const m = new T.InstancedMesh(new T.IcosahedronGeometry(.32, 0), mat('#c98c4a'), 130), o = new T.Object3D(); m.castShadow = true; for (let i = 0; i < 130; i++) { const q = i < 70 ? { x: S.at(S.RAMPS[0].i+rnd()*16-4).x, z: -42+(rnd()-.5)*16 } : { x: (rnd()-.5)*168, z: (rnd()-.5)*98 }; o.position.set(q.x, .15, q.z); o.scale.setScalar(.4+rnd()); o.rotation.set(rnd()*6, rnd()*6, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } scene.add(m);
-    const st = mat('#cfd6da', { metalness: .6, roughness: .3 }), sp = new T.Group(); sp.position.set(-16, .3, -31.5); sp.rotation.y = -1.45; scene.add(sp); mesh(box(1, .4, 13), st, 0, 0, 0, sp); const b = mesh(sph(2), st, 0, .1, 8, sp); b.scale.set(1, .3, 1.5); }
+  { const m = new T.InstancedMesh(new T.IcosahedronGeometry(.32, 0), mat(Y.crumb), 130), o = new T.Object3D(); m.castShadow = true; for (let i = 0; i < 130; i++) { const near = i < 70 && Y === THEMES.kueche, q = near ? { x: S.at(S.RAMPS[0].i+rnd()*16-4).x, z: -42+(rnd()-.5)*16 } : { x: (rnd()-.5)*(TX*2-8), z: (rnd()-.5)*(TZ*2-6) }; if (!near && S.track.pts.some(w => Math.hypot(w.x-q.x, w.z-q.z) < S.HALF+1)) { o.scale.setScalar(0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); continue; } o.position.set(q.x, .15, q.z); o.scale.setScalar(.4+rnd()); o.rotation.set(rnd()*6, rnd()*6, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } scene.add(m);
+    if (Y === THEMES.kueche) { const st = mat('#cfd6da', { metalness: .6, roughness: .3 }), sp = new T.Group(); sp.position.set(-16, .3, -31.5); sp.rotation.y = -1.45; scene.add(sp); mesh(box(1, .4, 13), st, 0, 0, 0, sp); const b = mesh(sph(2), st, 0, .1, 8, sp); b.scale.set(1, .3, 1.5); } }
 
   bake(scene);
   // Kart: Sardinendose, Kronkorken-Räder, Korken als Fahrer
@@ -381,55 +490,62 @@ function makeView(THREE, canvas, smoothEdges) {
   // Statisches nicht jedes Bild neu berechnen
   scene.updateMatrixWorld(true); const moving = new Set(); [kart, blob, cam].forEach(o => o.traverse(c => moving.add(c))); scene.traverse(o => { if (!moving.has(o)) o.matrixAutoUpdate = false; });
   R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;
-  let rollNow = 0, camH = null, yaw = 0, spin = 0, fov = 62, shake = 0, ratio = Math.min(smoothEdges ? 1.75 : 2, devicePixelRatio || 1), slow = 0, seenF = 0, W = 2, H = 1, lean = 0;
+  let rollNow = 0, camH = null, yaw = 0, spin = 0, fov = 62, shake = 0, slow = 0, seenF = 0, lean = 0, pitch = 0, tip = 0, cy = null, cPitch = 0;
   const cp = new T.Vector3(), look = new T.Vector3();
   const api = {
-    resize(w, h) { W = w; H = h; R.setPixelRatio(ratio); R.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); },
-    ratio: () => ratio,
+    dispose() { scene.traverse(o => { o.geometry?.dispose(); const m = o.material; if (m) { m.map?.dispose(); m.dispose(); } o.dispose?.(); }); sun.shadow.map?.dispose(); },
     // Alles einmal unsichtbar vorab zeichnen, damit beim ersten Turbo oder Sprung nichts nachgeladen wird
     warm() { const c = [], f = []; scene.traverse(o => { if (o.frustumCulled) { c.push(o); o.frustumCulled = false; } if (!o.visible) { f.push(o); o.visible = true; } }); R.render(scene, cam); c.forEach(o => o.frustumCulled = true); f.forEach(o => o.visible = false); },
-    reset() { camH = null; }, burst, shake(a) { shake = a; },
-    info: () => R.info.render, probe: () => [cam.position.x, cam.position.z, rollNow],
+    reset() { camH = null; cy = null; }, burst, shake(a) { shake = a; },
+    probe: () => [cam.position.x, cam.position.z, rollNow],
     draw(k, dt, mode, t, rollA) { rollNow = rollA;
       // Bei zu wenig Leistung die Auflösung senken; läuft schon auf dem Startbild, damit es im Rennen nicht mehr springt
-      if (++seenF > 45) { if (dt > .021 && dt < .2) slow++; else slow = Math.max(0, slow-.7); if (slow > 24 && ratio > 1) { ratio = Math.max(1, ratio-.25); slow = 0; seenF = 15; api.resize(W, H); } }
-      kart.position.set(k.x, k.y, k.z); kart.rotation.y = k.h;
+      if (++seenF > 45) { if (dt > .021 && dt < .2) slow++; else slow = Math.max(0, slow-.7); if (slow > 24 && ratio > 1) { ratio = Math.max(1, ratio-.25); slow = 0; seenF = 15; resize(W, H); } }
+      kart.position.set(k.x, k.y, k.z); kart.rotation.order = 'YXZ'; kart.rotation.y = k.h;
+      const pT = k.air ? Math.max(-.35, Math.min(.35, k.vy*.02)) : Math.atan(k.gp), tT = k.air ? 0 : Math.atan(k.gr), ez = Math.min(1, dt*14); pitch += (pT-pitch)*ez; tip += (tT-tip)*ez; kart.rotation.z = tip;
       yaw += ((k.drift ? -k.drift*.42 : 0) - yaw) * Math.min(1, dt*9); lean += (k.steer*(k.drift ? .16 : .09)*Math.min(1, Math.abs(k.v)/15) - lean)*Math.min(1, dt*8);
-      kart.rotation.y += yaw; body.rotation.z = lean; body.rotation.x = k.air ? -Math.max(-.3, Math.min(.3, k.vy*.03)) : (k.y > .02 && !k.fall ? -.23 : -Math.min(.07, k.boost*.1)); if (k.fall) kart.rotation.x = k.fall*3; else kart.rotation.x = 0;
+      kart.rotation.y += yaw; body.rotation.z = lean; body.rotation.x = -Math.min(.07, k.boost*.1); if (k.fall) kart.rotation.x = k.fall*3; else kart.rotation.x = -pitch;
       body.position.y = Math.sin(t*38)*.018*Math.min(1, Math.abs(k.v)/8+.4); body.key.rotation.y = t*(2+Math.abs(k.v)*.3); body.sw.rotation.z = -k.steer*1.1; body.tail.rotation.y = Math.sin(t*13)*.25; body.tail.rotation.x = Math.sin(t*17)*.12;
       spin += k.v*dt/.46; wheels.forEach(([p, w, f]) => { p.rotation.y = f ? -k.steer*.45 : 0; w.rotation.x = spin; });
       flames.forEach(f => { f.visible = k.boost > 0; f.scale.setScalar(.8+Math.random()*.5); });
       padMeshes.forEach(p => p.material.emissiveIntensity = .3+.25*Math.sin(t*6));
-      blob.visible = !k.fall; blob.position.set(k.x, .13+(k.air ? 0 : k.y), k.z); blob.rotation.y = kart.rotation.y; blob.scale.setScalar(1/(1+k.y*.12));
+      blob.visible = !k.fall; blob.position.set(k.x, k.g+.16, k.z); blob.rotation.set(-Math.atan(k.gp), kart.rotation.y, Math.atan(k.gr), 'YXZ'); blob.scale.setScalar(1/(1+Math.max(0, k.y-k.g)*.12));
       const s = Math.sin(k.h), c = Math.cos(k.h);
       if (mode !== 'pause' && !k.air && !k.fall) {
         if (k.drift) { const cc = k.charge > S.CFG.spark2 ? '#ff7a1a' : k.charge > S.CFG.spark1 ? '#59d2ff' : '#fff1d0'; for (const w of [-1, 1]) if (Math.random() < .55) spawn(k.x-s*1.2+c*w, k.y+.2, k.z-c*1.2-s*w, (Math.random()-.5)*5-s*3, 2+Math.random()*4, (Math.random()-.5)*5-c*3, cc, .3, k.charge > S.CFG.spark1 ? 1 : .6); }
-        else if (k.off && Math.abs(k.v) > 6 && Math.random() < .4) spawn(k.x-s, .2, k.z-c, (Math.random()-.5)*4, 3, (Math.random()-.5)*4, '#bfe0da', .4, .8);
+        else if (k.off && Math.abs(k.v) > 6 && Math.random() < .4) spawn(k.x-s, k.y+.2, k.z-c, (Math.random()-.5)*4, 3, (Math.random()-.5)*4, Y.crumb, .4, .8);
       }
-      parts.forEach((p, i) => { if (!(p.t > 0)) { if (p.gone) return; p.gone = true; } else p.gone = false; if (p.t > 0) { if (mode !== 'pause') { p.t -= dt; p.vy -= 22*dt; p.x += p.vx*dt; p.y = Math.max(.1, p.y+p.vy*dt); p.z += p.vz*dt; } o3.position.set(p.x, p.y, p.z); o3.rotation.set(p.t*9, p.t*7, 0); o3.scale.setScalar(Math.max(0, p.sz*p.t/p.m)); } else o3.scale.setScalar(0); o3.updateMatrix(); pm.setMatrixAt(i, o3.matrix); }); pm.instanceMatrix.needsUpdate = true;
+      parts.forEach((p, i) => { if (!(p.t > 0)) { if (p.gone) return; p.gone = true; } else p.gone = false; if (p.t > 0) { if (mode !== 'pause') { p.t -= dt; p.vy -= 22*dt; p.x += p.vx*dt; p.y += p.vy*dt; p.z += p.vz*dt; } o3.position.set(p.x, p.y, p.z); o3.rotation.set(p.t*9, p.t*7, 0); o3.scale.setScalar(Math.max(0, p.sz*p.t/p.m)); } else o3.scale.setScalar(0); o3.updateMatrix(); pm.setMatrixAt(i, o3.matrix); }); pm.instanceMatrix.needsUpdate = true;
       // Kamera
-      if (mode === 'title') { const a = .62+Math.sin(t*.25)*.3; cp.set(k.x+Math.sin(a+k.h)*7.5, 3.4+Math.sin(t*.4)*.4, k.z+Math.cos(a+k.h)*7.5); cam.position.copy(cp); const side = W/H*1.35, vx = k.x-cp.x, vz = k.z-cp.z, l = Math.hypot(vx, vz); look.set(k.x+vz/l*side, 1.7, k.z-vx/l*side); cam.fov = 48; cam.lookAt(look); }
+      if (mode === 'title') { const a = .62+Math.sin(t*.25)*.3; cp.set(k.x+Math.sin(a+k.h)*7.5, k.y+3.4+Math.sin(t*.4)*.4, k.z+Math.cos(a+k.h)*7.5); cam.position.copy(cp); const side = W/H*1.35, vx = k.x-cp.x, vz = k.z-cp.z, l = Math.hypot(vx, vz); look.set(k.x+vz/l*side, k.y+1.7, k.z-vx/l*side); cam.fov = 48; cam.lookAt(look); }
       else {
         const target = mode === 'end' ? k.h+Math.PI*.8+Math.sin(t*.3)*.4 : k.dir - (k.drift ? k.drift*.1 : 0);
         if (camH === null) camH = target; camH += S.wrap(target-camH)*(1-Math.exp(-(mode === 'end' ? 2 : 6.5)*dt));
         const d = 7.4+k.boost*.7, cs = Math.sin(camH), cc = Math.cos(camH); shake = Math.max(0, shake-dt*2.5);
-        if (!k.fall) cam.position.set(k.x-cs*d, k.y*.6+3.9+(Math.random()-.5)*shake*.5, k.z-cc*d);
-        look.set(k.x+cs*5, (k.fall ? k.y : k.y*.6)+1.2, k.z+cc*5); cam.lookAt(look);
-        const f = 60+Math.max(0, k.v-15)*.45+(k.boost > 0 ? 7 : 0); fov += (f-fov)*Math.min(1, dt*5); cam.fov = fov; if (rollA && mode !== 'end') cam.rotateZ(-rollA);
+        if (cy === null) { cy = k.y; cPitch = 0; } cPitch += ((k.air || k.fall ? cPitch*.6 : k.gp)-cPitch)*Math.min(1, dt*4.5);
+        cy += (k.y-cy)*(1-Math.exp(-dt*(k.air ? 5 : 16)));   // Sprünge weich, Hügel direkt
+        if (!k.fall) cam.position.set(k.x-cs*d, cy-cPitch*d*.8+3.9+(Math.random()-.5)*shake*.5, k.z-cc*d);
+        look.set(k.x+cs*5, (k.fall ? k.y : cy)+1.2+cPitch*4, k.z+cc*5); cam.lookAt(look);
+        const f = 60+Math.max(0, k.v-15)*.45+(k.boost > 0 ? 7 : 0); fov += (f-fov)*Math.min(1, dt*5); cam.fov = fov; if (mode !== 'end') cam.rotateZ(-rollA - tip*.45);
       }
       cam.updateProjectionMatrix(); R.render(scene, cam);
     },
-    mapView() { cam.position.set(0, 125, 1); cam.lookAt(0, 0, 0); cam.fov = 50; cam.updateProjectionMatrix(); R.render(scene, cam); }
+    mapView() { cam.position.set(0, TX*1.45, 1); cam.lookAt(0, 0, 0); cam.fov = 50; cam.updateProjectionMatrix(); R.render(scene, cam); }
   };
   return api;
+  }
 }
 /* ===== STEUERUNG, TON UND ABLAUF ===== */
 const $ = id => document.getElementById(id), stage = $('stage');
-const KEY = 'tischflitzer1', store = { sens: 28, touch: false, roll: true, snd: true, fps: false, aa: false, best: null, bestT: null };
+const KEY = 'tischflitzer1', store = { sens: 28, touch: false, roll: true, snd: true, fps: false, aa: false, map: 0, times: {} };
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+if (store.best) { store.times.kueche ||= { best: store.best, bestT: store.bestT }; delete store.best; delete store.bestT; }   // Zeiten aus der ersten Version übernehmen
+if (!SIM.TRACKS[store.map]) store.map = 0;
+SIM.use(store.map);
+const rec = () => store.times[SIM.def.id] ||= {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 const phone = matchMedia('(pointer:coarse)').matches;
-const view = makeView(THREE, $('c'), store.aa);
+const view = makeView(THREE, $('c'), store.aa); view.load();
 let mode = 'title', k = SIM.newKart(), T0 = 0, count = 0, msgT = 0, acc = 0, last = performance.now();
 
 /* --- Bühne: bleibt immer im Querformat und fest zum Gerät, auch wenn das Handy den Bildschirm dreht.
@@ -516,7 +632,7 @@ function engine() { if (!ac) return; const on = mode === 'race' || mode === 'cou
 const fmt = s => { const t = Math.floor(s*100+.5), c = t % 6000; return Math.floor(t/6000)+':'+String(Math.floor(c/100)).padStart(2,'0')+'.'+String(c%100).padStart(2,'0'); };
 const say = (t, d = 1, small) => { $('msg').textContent = t; $('msg').className = small ? 's' : ''; msgT = d; };
 const show = id => { for (const s of ['title','pause','end','sensor']) $(s).hidden = s !== id; $('hud').hidden = !!id; };
-const bestT = () => { $('best').textContent = store.best ? 'Beste Runde '+fmt(store.best) : ''; };
+const bestT = () => { $('best').textContent = rec().best ? 'Beste Runde '+fmt(rec().best) : ''; };
 function startRace() { k = SIM.newKart(); steer = 0; acc = 0; view.reset(); mode = 'count'; count = 3.6; show(null); bestT(); layout(); locked = true; say('', 0); }
 function pause() { if (mode === 'race' || mode === 'count') { mode = 'pause'; show('pause'); $('hud').hidden = true; } }
 function resume() { mode = 'count'; count = 1.8; locked = false; layout(); locked = true; show(null); }
@@ -556,8 +672,9 @@ $('go').onclick = () => {
   if (phone && !gyro && !store.touch) { $('go').textContent = 'Moment …'; needTilt(startRace).finally(() => $('go').textContent = 'Losfahren'); }
   else { setTouch(store.touch); startRace(); }
 };
-$('pauseB').onclick = pause; $('resume').onclick = resume; $('again').onclick = $('again2').onclick = () => { locked = false; startRace(); };
-$('calib').onclick = () => { locked = false; layout(); setTimeout(() => { calibrate(); $('calib').textContent = gyro ? 'Ausgerichtet' : 'Kein Sensor'; setTimeout(() => $('calib').textContent = 'Neigung neu ausrichten', 1400); }, 150); };
+$('pauseB').onclick = pause; $('resume').onclick = resume; $('toMenu').onclick = $('toMenu2').onclick = menu; $('next').onclick = () => { pick((store.map+1) % SIM.TRACKS.length); locked = false; startRace(); };
+$('again').onclick = $('again2').onclick = () => { locked = false; startRace(); };
+$('calib').onclick = () => { locked = false; layout(); setTimeout(() => { calibrate(); $('calib').textContent = gyro ? 'Ausgerichtet' : 'Kein Sensor'; setTimeout(() => $('calib').textContent = 'Neigung ausrichten', 1400); }, 150); };
 const sensT = () => $('sensT').textContent = store.sens < 23 ? 'direkt' : store.sens < 35 ? 'normal' : 'ruhig';
 $('sens').value = store.sens; sensT(); $('sens').oninput = e => { store.sens = +e.target.value; sensT(); save(); };
 $('useTouch').onchange = e => { if (!e.target.checked && phone && !gyro) needTilt(() => show('pause')); else { setTouch(e.target.checked); save(); } };
@@ -567,28 +684,33 @@ $('showFps').checked = store.fps; $('fps').hidden = !store.fps; $('showFps').onc
 $('snd').checked = store.snd; $('snd').onchange = e => { store.snd = e.target.checked; if (master) master.gain.value = store.snd ? .5 : 0; save(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); ac?.suspend?.(); } else ac?.resume?.(); });
 
-{ const d = 'M'+SIM.track.pts.filter((_, i) => i%4 === 0).map(p => p.x.toFixed(1)+' '+p.z.toFixed(1)).join('L')+'Z'; $('map').querySelectorAll('path').forEach(p => p.setAttribute('d', d)); }
+// Streckenwahl
+let mapS = .6;
+function drawMap() { const X = SIM.TABLE.x+4, Z = SIM.TABLE.z+4, d = 'M'+SIM.track.pts.filter((_, i) => i%4 === 0).map(p => p.x.toFixed(1)+' '+p.z.toFixed(1)).join('L')+'Z'; $('map').setAttribute('viewBox', `${-X} ${-Z} ${2*X} ${2*Z}`); $('map').querySelectorAll('path').forEach(p => p.setAttribute('d', d)); mapS = Math.min(108/(2*X), 68/(2*Z)); }
+function chips() { $('tracks').replaceChildren(...SIM.TRACKS.map((t, i) => { const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), z = store.times[t.id]?.best; n.textContent = t.name; s.textContent = z ? 'Beste Runde '+fmt(z) : t.info; b.append(n, s); b.setAttribute('aria-pressed', i === store.map); b.onclick = () => pick(i); return b; })); }
+function pick(i) { if (i !== store.map) { store.map = i; save(); SIM.use(i); view.load(); drawMap(); k = SIM.newKart(); old.k = null; layout(); view.warm(); } chips(); }
+function menu() { locked = false; k = SIM.newKart(); view.reset(); mode = 'title'; chips(); show('title'); layout(); }
 const dot = $('dot'), knob = $('gauge').firstChild; let knobC = '#fff';
 const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
 
 const EV = {
   hop: () => beep(260, 420, .09, 'triangle'), jump: () => beep(300, 700, .25, 'triangle'), land: () => { beep(140, 60, .12, 'triangle', .5); view.shake(.5); buzz(15); },
   boost: () => { beep(220, 900, .35, 'sawtooth', .2); view.burst(k, '#ffb52e', 10); buzz(25); }, hit: () => { beep(120, 50, .16, 'square', .4); view.shake(1); view.burst(k, '#fff6e3', 8); buzz(45); },
-  fall: () => { beep(700, 90, .9, 'triangle'); say('Vom Tisch gefallen!', 1.2, true); }, lap: () => { beep(660, 990, .22); const l = k.laps.at(-1); say(k.lap === SIM.CFG.laps-1 ? 'Letzte Runde! '+fmt(l) : fmt(l), 1.8, true); record(l); },
+  fall: () => { beep(700, 90, .9, 'triangle'); say(k.v ? 'Vom Tisch gefallen!' : 'Zurück auf die Strecke', 1.2, true); }, lap: () => { beep(660, 990, .22); const l = k.laps.at(-1); say(k.lap === SIM.CFG.laps-1 ? 'Letzte Runde! '+fmt(l) : fmt(l), 1.8, true); record(l); },
   finish: () => { [523,659,784,1047].forEach((f, i) => setTimeout(() => beep(f, f, .25), i*130)); finish(); }
 };
 let newBest = false;
-function record(l) { if (!store.best || l < store.best) { newBest = true; store.best = l; save(); bestT(); } }
+function record(l) { const r = rec(); if (!r.best || l < r.best) { newBest = true; r.best = l; save(); bestT(); } }
 function finish() {
-  record(Math.min(...k.laps)); const isT = !store.bestT || k.time < store.bestT, old = store.bestT; if (isT) { store.bestT = k.time; save(); }
+  record(Math.min(...k.laps)); const r = rec(), was = r.bestT, isT = !was || k.time < was; if (isT) { r.bestT = k.time; save(); }
   mode = 'end'; $('hud').hidden = true;
-  $('total').textContent = fmt(k.time); $('endH').textContent = isT && old ? 'Neue Bestzeit!' : 'Im Ziel!';
-  $('laps').replaceChildren(...k.laps.map((l, i) => { const e = document.createElement('li'); e.textContent = `Runde ${i+1}: ${fmt(l)}`; return e; }), (() => { const e = document.createElement('li'); e.textContent = 'Beste Runde: '+fmt(store.best); return e; })());
+  $('total').textContent = fmt(k.time); $('endH').textContent = isT && was ? 'Neue Bestzeit!' : 'Im Ziel!';
+  $('laps').replaceChildren(...k.laps.map((l, i) => { const e = document.createElement('li'); e.textContent = `Runde ${i+1}: ${fmt(l)}`; return e; }), (() => { const e = document.createElement('li'); e.textContent = 'Beste Runde: '+fmt(rec().best); return e; })());
   setTimeout(() => { if (mode === 'end') show('end'); }, 1300);
 }
 
 // Zwischen zwei Rechenschritten überblenden, damit Kart und Kamera gleichmäßig gleiten
-const old = {}, shown = {}, LERP = ['x', 'y', 'z'], TURN = ['h', 'dir'];
+const old = {}, shown = {}, LERP = ['x', 'y', 'z', 'g', 'gp', 'gr'], TURN = ['h', 'dir'];
 const keep = () => { for (const n of LERP) old[n] = k[n]; for (const n of TURN) old[n] = k[n]; old.k = k; };
 function smooth() {
   Object.assign(shown, k); if (old.k !== k || Math.hypot(k.x-old.x, k.z-old.z) > 2) return shown;
@@ -620,7 +742,7 @@ function frame(now) {
     // Anzeigen nur 10-mal pro Sekunde und nur bei Änderung neu schreiben
     if ((hudT -= dt) <= 0) { hudT = .1; put('time', fmt(k.time).slice(0, -1)); put('lap', `Runde ${Math.min(k.lap+1, SIM.CFG.laps)} von ${SIM.CFG.laps}`);
       const c = k.charge > SIM.CFG.spark2 ? '#ff7a1a' : k.charge > SIM.CFG.spark1 ? '#59d2ff' : '#fff'; if (c !== knobC) knob.style.background = knobC = c; }
-    dot.style.transform = `translate3d(${(k.x*.6).toFixed(1)}px,${(k.z*.6).toFixed(1)}px,0)`; }
+    dot.style.transform = `translate3d(${(k.x*mapS).toFixed(1)}px,${(k.z*mapS).toFixed(1)}px,0)`; }
   if (!$('hud').hidden) knob.style.transform = `translate3d(${(i.steer*64).toFixed(1)}px,0,0)`;
   if (mode === 'pause') put('live', gyro ? `Neigung gerade: ${Math.abs(Math.round(tilt-zero))}° ${tilt-zero < -1 ? 'links' : tilt-zero > 1 ? 'rechts' : ''}` : 'Kein Neigungssensor aktiv');
   engine();
@@ -628,8 +750,8 @@ function frame(now) {
   mJs += performance.now()-t0;
   if (!window.__stop) requestAnimationFrame(frame);
 }
-layout(); view.warm(); setTouch(store.touch); $('go').disabled = false; $('go').textContent = 'Losfahren';
-if (!phone) $('hint').textContent = 'Gemacht fürs Handy. Zum Testen am PC: Pfeiltasten lenken, Leertaste driftet.';
+drawMap(); chips(); layout(); view.warm(); setTouch(store.touch); $('go').disabled = false; $('go').textContent = 'Losfahren';
+if (!phone) $('hint').textContent = 'Am PC: Pfeiltasten lenken, Leertaste driftet.';
 requestAnimationFrame(frame);
 // Liegt das Spiel neben dem Würfelspiel, speichert dessen Offline-Cache auch diese Seite. Eigenen Eintrag löschen, damit Updates ankommen.
 if (location.pathname.endsWith('tischflitzer.html')) setTimeout(async () => { try { for (const n of await caches.keys()) await (await caches.open(n)).delete(location.href, { ignoreSearch: true }); } catch {} }, 4000);
