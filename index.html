@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Tischflitzer</title>
+<meta name="claude:search" content="Kart-Rennspiel fürs Handy: Ein kleiner Korken fährt in einer Sardinendose über einen gedeckten Küchentisch. Gelenkt wird durch Neigen des Handys (Gyrosensor), dazu Driften, Turbo, Toast-Sprungschanze und Rundenzeiten. Spielzeug-Rennspiel, Fun-Racer, Micro Racer, 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tischflitzer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#17636a">
+<style>
+:root{--ink:#2a1a12;--paper:#fff6e3;--red:#e2412e;--teal:#17636a;--butter:#ffcf4a;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--teal);overscroll-behavior:none;touch-action:none}
+body{color:var(--ink);font:600 16px/1.4 ui-rounded,"SF Pro Rounded",Nunito,"Google Sans",system-ui,sans-serif}
+#probe{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{position:fixed;left:50%;top:50%;overflow:hidden;--t:0px;--r:0px;--b:0px;--l:0px}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--butter);outline-offset:3px}
+[hidden]{display:none!important}
+.screen{position:absolute;inset:0;padding:calc(16px + var(--t)) calc(28px + var(--r)) calc(16px + var(--b)) calc(28px + var(--l));display:flex}
+#title{align-items:center;justify-content:space-between;gap:24px;background:linear-gradient(90deg,#17636af2 0,#17636ad0 38%,#17636a00 66%)}
+#title .l{width:min(48%,430px);color:var(--paper)}
+h1{margin:0 0 6px;font-size:clamp(34px,7.2vmax,58px);line-height:1;font-weight:900;letter-spacing:-.02em;color:#fff}
+p{margin:0 0 14px}
+.big{background:var(--red);color:#fff;font-size:21px;font-weight:800;border-radius:16px;padding:12px 26px;min-height:52px;box-shadow:0 5px 0 #a42717}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 #a42717}
+.big:disabled{opacity:.6}
+.sec{background:var(--paper);border-radius:14px;padding:10px 18px;min-height:46px;box-shadow:0 4px 0 #d5bf95}
+.sec:active{transform:translateY(3px);box-shadow:0 1px 0 #d5bf95}
+.note{font-size:14px;font-weight:500;margin:14px 0 0;color:#e2f1ec}
+#hud{position:absolute;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 0 #0007}
+#hud button{pointer-events:auto}
+#info{position:absolute;left:calc(18px + var(--l));top:calc(12px + var(--t));font-variant-numeric:tabular-nums}
+#lap{font-size:15px}#time{font-size:30px;font-weight:900;line-height:1.05}#best{font-size:14px}
+#pauseB{position:absolute;right:calc(16px + var(--r));top:calc(12px + var(--t));width:46px;height:46px;border-radius:14px;background:#2a1a1299;display:grid;place-items:center}
+#pauseB i{width:16px;height:18px;border:solid #fff;border-width:0 5px}
+#dot{position:absolute;right:calc(122px + var(--r));top:calc(38px + var(--t));width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid #fff;will-change:transform}
+#fps{position:absolute;left:0;right:0;top:calc(12px + var(--t));text-align:center;font-size:13px;padding:0 200px}
+#time,#lap,#msg,#gauge b{will-change:transform}
+#map{position:absolute;right:calc(74px + var(--r));top:calc(10px + var(--t));width:108px;height:68px;overflow:visible}
+.pad{position:absolute;bottom:calc(18px + var(--b));border-radius:50%;font-weight:800;color:#fff;border:4px solid #fff;text-shadow:0 2px 0 #0005}
+#drift{right:calc(20px + var(--r));width:112px;height:112px;background:#e2412ecc;font-size:20px}
+#brake{left:calc(20px + var(--l));width:84px;height:84px;background:#2a1a1299;font-size:15px}
+.pad.on{transform:scale(.92);filter:brightness(1.25)}
+#gauge{position:absolute;left:50%;bottom:calc(14px + var(--b));width:150px;height:12px;margin-left:-75px;border-radius:9px;background:#2a1a1288}
+#gauge b{position:absolute;top:-4px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 0 #0006}
+#msg{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:64px;font-weight:900;line-height:1}
+#msg.s{font-size:30px}
+#stick{position:absolute;left:0;top:25%;bottom:0;width:48%;pointer-events:auto}
+.touch #brake{font-size:13px;left:auto;right:calc(146px + var(--r));width:72px;height:72px}
+.card{margin:auto;background:var(--paper);border-radius:22px;padding:18px 24px;width:min(560px,100%);max-height:100%;overflow:auto;touch-action:pan-y;box-shadow:0 8px 0 #0003}
+#pause,#end,#sensor{background:#17636a99}
+h2{margin:0 0 10px;font-size:26px;font-weight:900;line-height:1.1}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.row label{display:flex;flex:1 1 200px;align-items:center;gap:10px;min-height:44px}
+input[type=range]{flex:1;min-width:90px;accent-color:var(--red);touch-action:none;height:36px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
+#laps{display:flex;gap:18px;flex-wrap:wrap;margin:0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+#live{font-size:14px}#diag{margin:12px 0 0;font-size:13px;font-weight:500}
+#total{font-size:42px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="probe"></div>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="hud" hidden>
+    <div id="stick" hidden></div>
+    <div id="info"><div id="lap"></div><div id="time">0:00.0</div><div id="best"></div></div>
+    <svg id="map" viewBox="-90 -54 180 108" aria-hidden="true"><path fill="none" stroke="#2a1a12" stroke-width="13" stroke-linejoin="round"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><i id="dot"></i>
+    <button id="pauseB" aria-label="Pause"><i></i></button>
+    <button id="brake" class="pad">Bremse</button><button id="drift" class="pad">Drift</button>
+    <div id="fps" hidden></div><div id="gauge"><b></b></div><div id="msg"></div>
+  </div>
+  <section id="title" class="screen"><div class="l">
+    <h1>Tischflitzer</h1>
+    <p>Neige das Handy wie ein Lenkrad. Gas gibt dein Kart von selbst.</p>
+    <button id="go" class="big" disabled>Lädt …</button>
+    <p class="note" id="hint">Drift halten und lenken, bis es funkt. Beim Loslassen gibt es Turbo.</p>
+  </div></section>
+  <section id="pause" class="screen" hidden><div class="card">
+    <h2>Pause</h2>
+    <div class="row"><button id="resume" class="big">Weiter</button><button id="again" class="sec">Neustart</button><button id="calib" class="sec">Neigung neu ausrichten</button></div>
+    <div class="row"><label>Lenkung <input id="sens" type="range" min="14" max="50" step="1"> <span id="sensT"></span></label><span id="live"></span></div>
+    <div class="row"><label><input id="useTouch" type="checkbox"> Mit Daumen lenken</label><label><input id="roll" type="checkbox"> Horizont gleicht Neigung aus</label><label><input id="snd" type="checkbox"> Ton</label><label><input id="showFps" type="checkbox"> Leistung anzeigen</label></div>
+  </div></section>
+  <section id="sensor" class="screen" hidden><div class="card">
+    <h2>Neigung klappt hier noch nicht</h2><p id="why"></p>
+    <div class="row"><button id="retry" class="big">Nochmal versuchen</button><button id="thumbs" class="sec">Mit Daumen fahren</button></div>
+    <p id="diag"></p>
+  </div></section>
+  <section id="end" class="screen" hidden><div class="card">
+    <h2 id="endH">Im Ziel!</h2><div id="total"></div><ul id="laps"></ul>
+    <div class="row"><button id="again2" class="big">Nochmal</button></div>
+  </div></section>
+</div>
+<script type="module">
+import * as THREE from './three.module.min.js';
+/* ===== FAHRLOGIK (ohne Grafik, damit später auch Online-Rennen darauf aufbauen) =====
+   Blickrichtung h: vorwärts = (sin h, cos h) in (x, z). Rechts lenken verkleinert h. */
+const SIM = (() => {
+  // ---- Werte zum Abstimmen des Fahrgefühls ----
+  const CFG = {
+    maxSpeed: 27, accel: 1.15, offroad: 13, boostSpeed: 39, brake: 34, reverse: -8,
+    turn: 1.75, driftTurn: 1.75, grip: 9, driftGrip: 3.2, gravity: 46,
+    spark1: 0.75, spark2: 1.6, boost1: 0.7, boost2: 1.35, laps: 3
+  };
+  const TABLE = { x: 88, z: 52 };
+  const HALF = 5.2;                       // halbe Streckenbreite
+  const POINTS = [[-34,41],[6,41],[44,40],[68,31],[75,14],[66,-1],[44,-3],[26,9],[6,17],[-13,10],[-17,-6],
+    [0,-18],[28,-19],[49,-20],[60,-31],[45,-42],[10,-42],[-26,-41],[-60,-39],[-76,-26],[-70,-8],[-54,3],[-55,15],[-65,26],[-54,40]];
+
+  function buildTrack() {
+    let p = [];
+    const n = POINTS.length, S = 40;
+    for (let i = 0; i < n; i++) {
+      const [a, b, c, d] = [-1, 0, 1, 2].map(k => POINTS[(i + k + n) % n]);
+      for (let s = 0; s < S; s++) {
+        const t = s / S;
+        p.push([0, 1].map(k => 0.5 * (2*b[k] + (c[k]-a[k])*t + (2*a[k]-5*b[k]+4*c[k]-d[k])*t*t + (3*b[k]-a[k]-3*c[k]+d[k])*t*t*t)));
+      }
+    }
+    for (let r = 0; r < 700; r++) p = p.map((q, i) => { const a = p[(i+p.length-1)%p.length], b = p[(i+1)%p.length]; return [(a[0]+2*q[0]+b[0])/4, (a[1]+2*q[1]+b[1])/4]; });
+    const cum = [0];
+    for (let i = 0; i < p.length; i++) { const b = p[(i+1)%p.length]; cum.push(cum[i] + Math.hypot(b[0]-p[i][0], b[1]-p[i][1])); }
+    const L = cum[p.length], N = Math.round(L), out = [];
+    for (let i = 0, j = 0; i < N; i++) {
+      const d = i * L / N; while (cum[j+1] < d) j++;
+      const f = (d - cum[j]) / (cum[j+1] - cum[j]), a = p[j], b = p[(j+1)%p.length];
+      out.push({ x: a[0]+(b[0]-a[0])*f, z: a[1]+(b[1]-a[1])*f });
+    }
+    out.forEach((q, i) => { const a = out[(i+N-1)%N], b = out[(i+1)%N]; q.h = Math.atan2(b.x-a.x, b.z-a.z); });
+    return { pts: out, N, L };
+  }
+  const track = buildTrack();
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  const nearest = (x, z) => { const P = track.pts; let b = 0, bd = 1e9; for (let i = 0; i < P.length; i++) { const dx = P[i].x-x, dz = P[i].z-z, d = dx*dx+dz*dz; if (d < bd) { bd = d; b = i; } } return { i: b, d: Math.sqrt(bd) }; };
+  const at = f => track.pts[((Math.round(f) % track.N) + track.N) % track.N];
+  const START = nearest(-22, 40).i;
+
+  // Gegenstände auf dem Tisch: Art, x, z, Radius
+  const PROPS = [['mug',54,18,6.5],['bowl',-27,24,7],['orange',36,-11,2.6],['orange',12,2,3.6],['jam',-1,-31,4],['milk',-36,-21,6.5],['salt',-55,-22,3],
+    ['pepper',-48,-19,3],['egg',30,26,4],['books',-34,-2,7],['orange',74,-36,4.4],['egg',-82,46,3.4],['cup',8,29,5],['jam',74,-20,5]];
+  const ramp = nearest(-8, -41).i, RAMPS = [{ i: ramp, len: 8, h: 1.9, half: 4.2 }];
+  const PADS = [nearest(20, 40).i, nearest(18, -41.5).i, nearest(-73, -14).i].map(i => ({ i, len: 6, half: 2.6 }));
+
+  // Zuckerwürfel als Bande an der Außenseite der engen Kurven
+  const CUBES = [];
+  for (let i = 0; i < track.N; i += 3) {
+    const k = wrap(at(i+6).h - at(i-6).h) / 12;
+    if (Math.abs(k) < 0.045) continue;
+    const q = at(i), s = Math.sign(k), x = q.x - Math.cos(q.h)*s*(HALF+1.6), z = q.z + Math.sin(q.h)*s*(HALF+1.6);
+    if (nearest(x, z).d > HALF+1.2 && !CUBES.some(c => Math.hypot(c.x-x, c.z-z) < 2.3) && PROPS.every(p => Math.hypot(p[1]-x, p[2]-z) > p[3]+1.3)) CUBES.push({ x, z, r: 1.15, a: q.h });
+  }
+  const COLL = [...PROPS.map(p => ({ x: p[1], z: p[2], r: p[3] })), ...CUBES];
+
+  const local = (o, x, z) => { const q = at(o.i), dx = x-q.x, dz = z-q.z, s = Math.sin(q.h), c = Math.cos(q.h); return [dx*s + dz*c, dx*c - dz*s]; };
+  const ground = (x, z) => { for (const r of RAMPS) { const [f, s] = local(r, x, z); if (f > 0 && f < r.len && Math.abs(s) < r.half) return r.h * f / r.len; } return 0; };
+
+  function newKart() {
+    const q = at(START - 4);
+    return { x: q.x, z: q.z, y: 0, vy: 0, h: q.h, v: 0, dir: q.h, steer: 0, air: false, drift: 0, charge: 0, boost: 0, hold: false,
+      off: false, fall: 0, safe: START - 4, idx: START - 4, sector: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
+  }
+  const SECT = 10;
+  function step(k, inp, dt) {
+    const C = CFG;
+    if (k.fall > 0) {                      // vom Tisch gefallen
+      k.fall += dt; k.time += dt; k.lapT += dt; k.vy -= C.gravity*dt; k.y += k.vy*dt; k.x += Math.sin(k.dir)*k.v*dt; k.z += Math.cos(k.dir)*k.v*dt;
+      if (k.fall > 1.1) { const q = at(k.safe); Object.assign(k, { x: q.x, z: q.z, y: 3, vy: 0, h: q.h, dir: q.h, v: 0, fall: 0, air: true, drift: 0, charge: 0, boost: 0 }); k.ev.push('respawn'); }
+      return;
+    }
+    const st = Math.max(-1, Math.min(1, inp.steer)); k.steer = st;
+    // Driften: Knopf halten + lenken, loslassen = Turbo
+    const press = inp.drift && !k.hold; k.hold = inp.drift;
+    if (press && !k.air && k.v > 10) { k.vy = 6; k.air = true; k.y += 0.05; k.ev.push('hop'); }
+    if (inp.drift && !k.drift && !k.air && k.v > 12 && Math.abs(st) > 0.18) { k.drift = Math.sign(st); k.charge = 0; k.ev.push('drift'); }
+    if (k.drift && (!inp.drift || k.v < 9)) {
+      if (!inp.drift && k.charge > C.spark1) { k.boost = Math.max(k.boost, k.charge > C.spark2 ? C.boost2 : C.boost1); k.ev.push('boost'); }
+      k.drift = 0; k.charge = 0;
+    }
+    let rate;
+    if (k.drift) { const a = st * k.drift; rate = k.drift * C.driftTurn * (0.72 + 0.62*a); if (!k.air) k.charge += dt * (0.75 + 0.45*Math.max(0, a)); }
+    else rate = st * C.turn * Math.min(1, Math.abs(k.v)/9) * (k.v < 0 ? -1 : 1);
+    if (k.air) rate *= 0.6;
+    k.h -= rate*dt;
+    const grip = 1 - Math.exp(-(k.drift ? C.driftGrip : C.grip)*(k.air ? 0.3 : 1)*dt);
+    k.dir += wrap(k.h - k.dir)*grip;
+
+    k.boost = Math.max(0, k.boost - dt);
+    if (inp.brake) k.v = Math.max(C.reverse, k.v - C.brake*dt*(k.v > 0 ? 1 : 0.4));
+    else if (!k.air) {
+      const tgt = k.boost > 0 ? C.boostSpeed : k.off ? C.offroad : C.maxSpeed * (1 - 0.06*Math.abs(st));
+      k.v += (tgt - k.v) * (1 - Math.exp(-(k.boost > 0 ? 4 : k.v > tgt ? 1.9 : C.accel)*dt));
+    }
+    const ox = k.x, oz = k.z;
+    k.x += Math.sin(k.dir)*k.v*dt; k.z += Math.cos(k.dir)*k.v*dt;
+
+    if (Math.abs(k.x) > TABLE.x || Math.abs(k.z) > TABLE.z) { k.fall = dt; k.vy = Math.max(k.vy, 2); k.ev.push('fall'); return; }
+    // Höhe: Toast-Rampe und Sprünge
+    const g = ground(k.x, k.z);
+    if (g - k.y > 0.9) { k.x = ox; k.z = oz; k.v *= -0.35; k.ev.push('hit'); }
+    else if (k.air) { k.vy -= C.gravity*dt; k.y += k.vy*dt; if (k.y <= g) { if (k.vy < -9) k.ev.push('land'); k.y = g; k.vy = 0; k.air = false; } }
+    else if (g < k.y - 0.2) { k.air = true; k.vy = Math.max(0, k.v*0.4); k.ev.push('jump'); }
+    else k.y = g;
+
+    if (k.y < 5) for (const c of COLL) {
+      const dx = k.x-c.x, dz = k.z-c.z, d = Math.hypot(dx, dz), m = c.r+0.95;
+      if (d < m && d > 0) {
+        const nx = dx/d, nz = dz/d; k.x = c.x+nx*m; k.z = c.z+nz*m;
+        let vx = Math.sin(k.dir)*k.v, vz = Math.cos(k.dir)*k.v; const vn = vx*nx + vz*nz;
+        if (vn < 0) {
+          vx -= 1.25*vn*nx; vz -= 1.25*vn*nz;
+          const f = Math.sin(k.h)*vx + Math.cos(k.h)*vz, sp = Math.hypot(vx, vz)*0.94;
+          k.v = f >= 0 ? sp : -Math.min(6, sp); k.dir = Math.atan2(vx, vz) + (f < 0 ? Math.PI : 0);
+          k.h += wrap(k.dir - k.h)*0.25;
+          if (vn < -7) { k.ev.push('hit'); k.drift = 0; k.charge = 0; }
+        }
+      }
+    }
+    const n = nearest(k.x, k.z); k.idx = n.i; k.off = n.d > HALF + 0.3 && !k.air;
+    if (n.d < HALF && !k.air) k.safe = n.i;
+    if (!k.air) for (const p of PADS) { const [f, s] = local(p, k.x, k.z); if (f > 0 && f < p.len && Math.abs(s) < p.half+0.6) { if (k.boost < 0.6) k.ev.push('boost'); k.boost = Math.max(k.boost, 0.9); } }
+    k.wrong = Math.cos(k.h - at(n.i).h) < -0.3 ? k.wrong + dt : 0;
+
+    // Runden: alle Abschnitte müssen der Reihe nach durchfahren werden
+    if (!k.done) { k.time += dt; k.lapT += dt; }
+    const rel = ((n.i - START) % track.N + track.N) % track.N, sec = Math.floor(rel / track.N * SECT);
+    if (sec === (k.sector + 1) % SECT) {
+      k.sector = sec;
+      if (sec === 0 && !k.done) { k.laps.push(k.lapT); k.lapT = 0; k.lap++; if (k.lap >= C.laps) { k.done = true; k.ev.push('finish'); } else k.ev.push('lap'); }
+    }
+  }
+  return { CFG, TABLE, HALF, track, at, nearest, wrap, START, PROPS, RAMPS, PADS, CUBES, newKart, step };
+})();
+/* ===== GRAFIK: Küchentisch, Strecke, Kart ===== */
+function makeView(THREE, canvas) {
+  const T = THREE, S = SIM, HP = Math.PI/2;
+  const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' });
+  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
+  const scene = new T.Scene(); scene.background = new T.Color('#f3d9ae'); scene.fog = new T.Fog('#f3d9ae', 150, 480);
+  const cam = new T.PerspectiveCamera(62, 2, 0.3, 700);
+  scene.add(new T.HemisphereLight('#fff3dc', '#7d9a90', 1.7));
+  const sun = new T.DirectionalLight('#ffe3b0', 3.1); sun.position.set(-70, 105, -75); sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -108, right: 108, top: 78, bottom: -78, near: 20, far: 260 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.12;
+  scene.add(sun);
+
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const mat = (c, { roughness, metalness, ...o } = {}) => new T.MeshLambertMaterial({ color: c, ...o });   // Lambert statt PBR: am Handy viel schneller
+  const mesh = (g, m, x = 0, y = 0, z = 0, p = scene) => { const o = new T.Mesh(g, typeof m === 'string' ? mat(m) : m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+  const tex = (w, h, draw, rx = 1, ry = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; };
+  const cyl = (a, b, h, n = 28) => new T.CylinderGeometry(a, b, h, n), box = (x, y, z) => new T.BoxGeometry(x, y, z), sph = r => new T.SphereGeometry(r, 26, 18);
+
+  // Alle einfarbigen Teile einer Gruppe zu einem einzigen Netz verschmelzen (weniger Zeichenaufrufe)
+  const bake = (root, keep = []) => {
+    root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), sets = {}, dead = [];
+    const walk = o => { if (keep.includes(o)) return; const m = o.material;
+      if (o.isMesh && !o.isInstancedMesh && !m.map && !m.transparent && m.isMeshLambertMaterial && !m.flatShading && m.emissive.getHex() === 0) {
+        const id = [m.side, +o.castShadow, +o.receiveShadow].join(); (sets[id] ||= { m, o, parts: [] }).parts.push(o); dead.push(o); }
+      o.children.forEach(walk); };
+    root.children.forEach(walk);
+    for (const { m, o, parts } of Object.values(sets)) {
+      const P = [], N = [], C = [], v = new T.Vector3(), n3 = new T.Matrix3();
+      for (const q of parts) { const g = q.geometry.index ? q.geometry.toNonIndexed() : q.geometry, w = inv.clone().multiply(q.matrixWorld), p = g.attributes.position, n = g.attributes.normal, c = q.material.color; n3.getNormalMatrix(w);
+        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(w); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(n3).normalize(); N.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b); } }
+      const g = new T.BufferGeometry(); for (const [k, a] of [['position', P], ['normal', N], ['color', C]]) g.setAttribute(k, new T.Float32BufferAttribute(a, 3));
+      const x = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: m.side })); x.castShadow = o.castShadow; x.receiveShadow = o.receiveShadow; root.add(x);
+    }
+    dead.forEach(o => { if (!o.children.length) o.removeFromParent(); else { o.geometry = new T.BufferGeometry(); o.visible = true; } });
+  };
+
+  // Raum
+  const tiles = tex(128, 128, (g) => { g.fillStyle = '#d9b68a'; g.fillRect(0,0,128,128); g.fillStyle = '#c79d6d'; g.fillRect(0,0,64,64); g.fillRect(64,64,64,64); }, 9, 9);
+  const fl = mesh(new T.PlaneGeometry(900, 900), new T.MeshLambertMaterial({ map: tiles }), 0, -95, 0); fl.rotation.x = -HP; fl.castShadow = false; fl.receiveShadow = false;
+  const flat = (g, c, x, y, z) => { const o = mesh(g, new T.MeshLambertMaterial({ color: c }), x, y, z); o.castShadow = o.receiveShadow = false; return o; };
+  flat(box(700, 320, 4), '#f0c987', 0, 60, -230); flat(box(4, 320, 700), '#eabf7c', 290, 60, 0); flat(box(4, 320, 700), '#eabf7c', -290, 60, 0); flat(box(700, 320, 4), '#e8bb76', 0, 60, 260);
+  flat(box(560, 74, 50), '#e9efe4', 0, -58, -204); flat(box(566, 6, 56), '#8a5a3a', 0, -18, -203);            // Küchenzeile
+  for (let i = -6; i <= 6; i++) { flat(box(36, 58, 2), '#d3dfd2', i*42, -58, -178); flat(sph(1.8), '#b5552f', i*42+13, -40, -176); }
+  const win = new T.Mesh(new T.PlaneGeometry(120, 84), new T.MeshBasicMaterial({ fog: false, map: tex(256, 180, (g, w, h) => { const l = g.createLinearGradient(0,0,0,h); l.addColorStop(0,'#8fd0ee'); l.addColorStop(1,'#f4fbf2'); g.fillStyle = l; g.fillRect(0,0,w,h); g.fillStyle = '#7fb56b'; g.beginPath(); g.arc(60,210,80,0,7); g.arc(200,220,95,0,7); g.fill(); g.fillStyle = '#fff'; [[70,50],[95,42],[118,52],[190,72],[208,66]].forEach(a => { g.beginPath(); g.arc(a[0],a[1],16,0,7); g.fill(); }); }) }));
+  win.position.set(-60, 72, -227); scene.add(win);
+  [[-60,72,4,90],[-122,72,5,96],[2,72,5,96]].forEach(a => flat(box(a[2], a[3], 5), '#fffaf0', a[0], a[1], -225)); [28,72,116].forEach(y => flat(box(128, y === 72 ? 4 : 6, 6), '#fffaf0', -60, y, -225));
+  [['#c8452f',70,14],['#eec04a',96,11],['#3f7f8a',118,13]].forEach(a => flat(cyl(a[2], a[2], a[2]*2.1), a[0], a[1], -15+a[2]*1.05, -204));
+  [[-60,1],[58,1],[-50,-1]].forEach(([x, s]) => { flat(box(56, 9, 6), '#c4824c', x, 30, s*88); flat(box(50, 5, 4), '#b97a48', x, 4, s*88); for (const o of [-25, -12.5, 0, 12.5, 25]) flat(box(Math.abs(o) > 20 ? 6 : 4, 66, 4), '#b97a48', x+o, -4, s*88); flat(box(52, 6, 46), '#b97a48', x, -36, s*66); });  // Stühle
+
+  // Tisch mit Karodecke
+  const cloth = tex(128, 128, g => { g.fillStyle = '#2f8f8c'; g.fillRect(0,0,128,128); g.fillStyle = '#ffffff30'; g.fillRect(0,0,64,128); g.fillRect(0,0,128,64); g.strokeStyle = '#0000000c'; for (let i = 0; i < 128; i += 4) { g.beginPath(); g.moveTo(i,0); g.lineTo(i,128); g.moveTo(0,i); g.lineTo(128,i); g.stroke(); } }, 176/16, 104/16);
+  const top = mesh(new T.PlaneGeometry(176, 104), mat('#fff', { map: cloth, roughness: 0.95 })); top.rotation.x = -HP; top.castShadow = false;
+  const side = (w, x, z, r) => { const m = cloth.clone(); m.repeat.set(w/16, 1); const o = mesh(new T.PlaneGeometry(w, 15), mat('#d7ebe6', { map: m, roughness: 1 }), x, -7.5, z); o.rotation.y = r; o.castShadow = false; };
+  side(176, 0, 52, 0); side(176, 0, -52, Math.PI); side(104, 88, 0, HP); side(104, -88, 0, -HP);
+  const hem = mat('#fff6e3'); mesh(box(176.8, .35, .8), hem, 0, 0, 52); mesh(box(176.8, .35, .8), hem, 0, 0, -52); mesh(box(.8, .35, 104), hem, 88, 0, 0); mesh(box(.8, .35, 104), hem, -88, 0, 0);
+
+  // Strecke: Packpapier mit Klebeband-Rand
+  const ribbon = (i0, len, half, y, map, per, o = {}) => {
+    const v = [], uv = [], ix = [];
+    for (let i = 0; i <= len; i++) { const q = S.at(i0+i), c = Math.cos(q.h), s = Math.sin(q.h); v.push(q.x+c*half, y, q.z-s*half, q.x-c*half, y, q.z+s*half); uv.push(0, i/per, 1, i/per); if (i < len) { const a = i*2; ix.push(a, a+2, a+1, a+1, a+2, a+3); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
+    const m = mesh(g, mat('#fff', { map, roughness: 0.9, side: T.DoubleSide, ...o })); m.castShadow = false; return m;
+  };
+  const road = tex(256, 256, (g, w, h) => { g.fillStyle = '#d9ae74'; g.fillRect(0,0,w,h); for (let i = 0; i < 700; i++) { g.fillStyle = rnd() > .5 ? '#c4955a55' : '#ecc99855'; g.fillRect(rnd()*w, rnd()*h, 1+rnd()*12, 1); }
+    for (let k = 0; k < 4; k++) { g.fillStyle = k%2 ? '#fff6e3' : '#e2412e'; g.fillRect(0, k*64, 17, 64); g.fillRect(w-17, k*64, 17, 64); } g.fillStyle = '#fff6e3cc'; g.fillRect(w/2-4, 20, 8, 88); g.fillRect(w/2-4, 148, 8, 88); });
+  ribbon(0, S.track.N, S.HALF, 0.05, road, S.track.N/Math.round(S.track.N/14));
+  ribbon(S.START-1, 3, S.HALF-.4, 0.09, tex(160, 48, g => { for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i+j)%2 ? '#2a1a12' : '#fff'; g.fillRect(i*16, j*16, 16, 16); } }), 3);
+  const arrow = tex(64, 64, g => { g.fillStyle = '#ffcf4a'; g.fillRect(0,0,64,64); g.fillStyle = '#e2412e'; g.beginPath(); g.moveTo(4,44); g.lineTo(32,14); g.lineTo(60,44); g.lineTo(60,58); g.lineTo(32,28); g.lineTo(4,58); g.fill(); });
+  const padMeshes = S.PADS.map(p => ribbon(p.i, p.len, p.half, 0.1, arrow, 2.4, { emissive: '#ffb02a', emissiveIntensity: .25 }));
+
+  // Toast-Rampe
+  for (const r of S.RAMPS) {
+    const q = S.at(r.i), g = new T.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.h; scene.add(g);
+    const wedge = (h, w, l, m, y) => { const s = new T.Shape([new T.Vector2(0,0), new T.Vector2(l,0), new T.Vector2(l,h)]); const e = new T.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }); const o = mesh(e, m, w/2, y, 0, g); o.rotation.y = -HP; return o; };
+    wedge(r.h, r.half*2, r.len, mat('#a5672f'), 0); wedge(r.h, r.half*2-1, r.len-.5, mat('#f0c27a', { roughness: .95 }), .05).position.z = .3;
+    const b = mesh(box(3, .3, 2.6), '#ffe27a', 0, r.h*.55+.12, r.len*.52, g); b.rotation.x = -Math.atan(r.h/r.len);
+  }
+  // Startbanner zwischen zwei Bleistiften
+  { const q = S.at(S.START), g = new T.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.h; scene.add(g);
+    for (const s of [-1, 1]) { mesh(cyl(.45, .45, 9, 6), '#ffb52e', s*(S.HALF+1.2), 4.9, 0, g); mesh(cyl(0, .45, 1.2, 6), '#f1d2a2', s*(S.HALF+1.2), 10, 0, g); mesh(box(2.2, 1.1, 2.2), '#e98a9b', s*(S.HALF+1.2), .55, 0, g); }
+    const t = tex(512, 96, (c, w, h) => { c.fillStyle = '#fff6e3'; c.fillRect(0,0,w,h); for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) if ((i+j)%2) { c.fillStyle = '#2a1a12'; c.fillRect(i*16, j*8, 16, 8); c.fillRect(i*16, h-16+j*8, 16, 8); } c.fillStyle = '#e2412e'; c.font = '900 54px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('START', w/2, h/2+3); });
+    const b = mesh(new T.PlaneGeometry(S.HALF*2+2.4, 2.3), mat('#fff', { map: t }), 0, 8, -.05, g); b.rotation.y = Math.PI; mesh(new T.PlaneGeometry(S.HALF*2+2.4, 2.3), mat('#fff', { map: t }), 0, 8, .05, g); }
+
+  // Zuckerwürfel
+  { const m = new T.InstancedMesh(box(2, 1.8, 2), mat('#fffdf6', { roughness: .85 }), S.CUBES.length), o = new T.Object3D(); m.castShadow = m.receiveShadow = true;
+    S.CUBES.forEach((c, i) => { o.position.set(c.x, .9, c.z); o.rotation.y = c.a + (rnd()-.5)*.5; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); scene.add(m); }
+
+  // Gegenstände
+  const lathe = pts => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 36);
+  const label = (txt, bg, fg) => tex(512, 128, (g, w, h) => { g.fillStyle = bg; g.fillRect(0,0,w,h); g.fillStyle = fg; g.font = '900 62px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w/4, h/2); g.fillText(txt, w*3/4, h/2); });
+  const make = {
+    mug(g, r) { const m = mat('#e2412e', { roughness: .3, side: T.DoubleSide }); mesh(lathe([[0,.3],[r*.78,.3],[r*.8,0],[r*.84,1],[r*.84,11],[r*.76,11],[r*.76,2]]), m, 0, 0, 0, g); mesh(cyl(r*.77, r*.77, .2), '#4a2716', 0, 9.3, 0, g); const h = mesh(new T.TorusGeometry(3, .75, 12, 28), m, r*.95, 5.6, 0, g); h.scale.y = 1.15; for (const y of [3, 8.6]) mesh(cyl(r*.848, r*.848, .5), '#fff6e3', 0, y, 0, g); },
+    cup(g, r) { mesh(cyl(r, r*.8, .5), mat('#fffaf0', { roughness: .3 }), 0, .3, 0, g); mesh(lathe([[0,.5],[r*.4,.5],[r*.62,3],[r*.68,5.6],[r*.62,5.6],[r*.5,3]]), mat('#f4b8b0', { roughness: .3, side: T.DoubleSide }), 0, 0, 0, g); mesh(cyl(r*.6, r*.6, .1), '#b8702c', 0, 4.8, 0, g); },
+    bowl(g, r) { mesh(lathe([[0,0],[r*.5,0],[r*.55,.7],[r*.9,3.4],[r,5.8],[r*.94,5.8],[r*.82,3.6],[0,2]]), mat('#f3f7f2', { roughness: .25, side: T.DoubleSide }), 0, 0, 0, g); mesh(cyl(r*.9, r*.9, .1), '#fffef8', 0, 4.8, 0, g);
+      const c = ['#e2412e','#ffcf4a','#e98a3a','#7bb661']; for (let i = 0; i < 26; i++) { const a = rnd()*6.3, d = Math.sqrt(rnd())*r*.75; const o = mesh(new T.TorusGeometry(.55, .27, 8, 14), c[i%4], Math.cos(a)*d, 5, Math.sin(a)*d, g); o.rotation.set(HP+(rnd()-.5), rnd(), 0); } mesh(cyl(r*.985, r*.94, .7), '#2f6fa3', 0, 5, 0, g).scale.set(1.012, 1, 1.012); g.children.pop(); },
+    orange(g, r) { mesh(sph(r), mat('#f58a1f', { roughness: .55 }), 0, r*.96, 0, g); mesh(cyl(.25, .35, .4, 8), '#5f7f3a', 0, r*1.95, 0, g); },
+    egg(g, r) { mesh(cyl(r*.7, r*.5, 2.6), '#ffcf4a', 0, 1.3, 0, g); const e = mesh(sph(r*.72), mat('#f3d3b3'), 0, 4, 0, g); e.scale.y = 1.32; },
+    jam(g, r) { mesh(cyl(r*.86, r*.86, 7), mat('#a3182f', { roughness: .15 }), 0, 3.6, 0, g); mesh(cyl(r*.88, r*.88, 3.4), mat('#fff', { map: label('Kirsche', '#fff6e3', '#a3182f') }), 0, 3.6, 0, g); mesh(cyl(r*.95, r*.95, 1.8), mat('#fff', { map: tex(64, 16, c => { c.fillStyle = '#fff'; c.fillRect(0,0,64,16); c.fillStyle = '#e2412e'; for (let i = 0; i < 4; i++) c.fillRect(i*16,0,8,16); }, 6, 1) }), 0, 7.9, 0, g); },
+    milk(g, r) { const w = r*1.3, m = mat('#fff', { map: tex(128, 192, (c, W, H) => { c.fillStyle = '#fdfdf8'; c.fillRect(0,0,W,H); c.fillStyle = '#3a86b8'; c.fillRect(0,H*.55,W,H*.45); c.beginPath(); c.arc(30,H*.56,24,0,7); c.arc(85,H*.55,30,0,7); c.fill(); c.font = '900 34px system-ui'; c.textAlign = 'center'; c.fillText('Milch', W/2, 58); }) }); mesh(box(w, 13, w), m, 0, 6.5, 0, g); const t = mesh(cyl(.1, w*.707, 4, 4), '#fdfdf8', 0, 15, 0, g); t.rotation.y = Math.PI/4; mesh(box(w, 2, .5), '#3a86b8', 0, 17, 0, g); },
+    salt(g, r) { mesh(cyl(r*.6, r*.85, 6), mat('#fbfbf5', { roughness: .3 }), 0, 3, 0, g); const c = mesh(sph(r*.62), mat('#c8ccd0', { metalness: .5, roughness: .35 }), 0, 6, 0, g); c.scale.y = .7; },
+    pepper(g, r) { mesh(cyl(r*.6, r*.85, 6), mat('#3a3030', { roughness: .3 }), 0, 3, 0, g); const c = mesh(sph(r*.62), mat('#c8ccd0', { metalness: .5, roughness: .35 }), 0, 6, 0, g); c.scale.y = .7; },
+    books(g, r) { ['#d9553c','#eec04a','#35668f'].forEach((c, i) => { const b = new T.Group(); b.position.y = i*2.2; b.rotation.y = [.2,-.15,.45][i]; g.add(b); mesh(box(r*1.5, 2, r*1.12), c, 0, 1, 0, b); mesh(box(r*1.46, 1.5, r*1.13), '#fff6e3', .25, 1, .12, b); }); }
+  };
+  S.PROPS.forEach(p => { const g = new T.Group(); g.position.set(p[1], 0, p[2]); g.rotation.y = rnd()*.8-.4; scene.add(g); make[p[0]](g, p[3]); });
+  // Krümel und Besteck (nur Deko)
+  { const m = new T.InstancedMesh(new T.IcosahedronGeometry(.32, 0), mat('#c98c4a'), 130), o = new T.Object3D(); m.castShadow = true; for (let i = 0; i < 130; i++) { const q = i < 70 ? { x: S.at(S.RAMPS[0].i+rnd()*16-4).x, z: -42+(rnd()-.5)*16 } : { x: (rnd()-.5)*168, z: (rnd()-.5)*98 }; o.position.set(q.x, .15, q.z); o.scale.setScalar(.4+rnd()); o.rotation.set(rnd()*6, rnd()*6, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } scene.add(m);
+    const st = mat('#cfd6da', { metalness: .6, roughness: .3 }), sp = new T.Group(); sp.position.set(-16, .3, -31.5); sp.rotation.y = -1.45; scene.add(sp); mesh(box(1, .4, 13), st, 0, 0, 0, sp); const b = mesh(sph(2), st, 0, .1, 8, sp); b.scale.set(1, .3, 1.5); }
+
+  bake(scene);
+  // Kart: Sardinendose, Kronkorken-Räder, Korken als Fahrer
+  const kart = new T.Group(), body = new T.Group(); scene.add(kart); kart.add(body);
+  const wheels = [];
+  { const tin = mat('#e2412e', { roughness: .32, metalness: .1 }), steel = mat('#d8dde0', { metalness: .55, roughness: .3 }), cork = mat('#d19a62', { roughness: .95 });
+    const round = (w, l, r) => { const s = new T.Shape(), x = w/2, y = l/2; s.moveTo(-x+r,-y); s.lineTo(x-r,-y); s.quadraticCurveTo(x,-y,x,-y+r); s.lineTo(x,y-r); s.quadraticCurveTo(x,y,x-r,y); s.lineTo(-x+r,y); s.quadraticCurveTo(-x,y,-x,y-r); s.lineTo(-x,-y+r); s.quadraticCurveTo(-x,-y,-x+r,-y); return s; };
+    const ex = (w, l, r, h, m, y) => { const o = mesh(new T.ExtrudeGeometry(round(w, l, r), { depth: h, bevelEnabled: false, curveSegments: 6 }), m, 0, y+h, 0, body); o.rotation.x = HP; return o; };
+    ex(1.7, 2.9, .5, .62, tin, .38); ex(1.84, 3.04, .55, .1, steel, .96); ex(1.4, 1.2, .3, .05, mat('#8f2417'), 1.02).position.z = -.2;
+    const key = mesh(new T.TorusGeometry(.3, .07, 8, 18), steel, 0, 1.35, -1.35, body); mesh(cyl(.06, .06, .5, 8), steel, 0, 1.05, -1.35, body); body.key = key;
+    mesh(new T.CircleGeometry(.36, 24), '#fff6e3', 0, 1.075, .95, body).rotation.x = -HP;
+    mesh(cyl(.42, .46, 1.25), cork, 0, 1.65, -.25, body);
+    const h = mesh(new T.SphereGeometry(.5, 24, 12, 0, 7, 0, HP), mat('#ffcf4a', { roughness: .3 }), 0, 2.18, -.25, body); mesh(cyl(.52, .52, .09), '#2a1a12', 0, 2.2, -.25, body); h.scale.y = .95;
+    for (const s of [-1, 1]) { mesh(sph(.12), '#fff', s*.17, 1.93, .15, body); mesh(sph(.065), '#1a1210', s*.17, 1.93, .25, body); const a = mesh(cyl(.07, .07, .75, 8), cork, s*.42, 1.5, .1, body); a.rotation.set(1.1, 0, s*.3); }
+    const sw = mesh(new T.TorusGeometry(.28, .06, 8, 18), '#2a1a12', 0, 1.42, .42, body); sw.rotation.x = -.5; body.sw = sw;
+    const sc = mesh(box(.95, .16, .95), '#35668f', 0, 1.32, -.25, body); const tail = mesh(box(.22, .1, .9), '#35668f', .2, 1.36, -.95, body); body.tail = tail;
+    const wg = cyl(.46, .46, .36, 18); wg.rotateZ(HP); const cap = cyl(.3, .3, .4, 14); cap.rotateZ(HP);
+    for (const [x, z] of [[-1,.95],[1,.95],[-1,-.95],[1,-.95]]) { const p = new T.Group(), w = new T.Group(); p.position.set(x, .46, z); p.add(w); kart.add(p); mesh(wg, mat('#2f2a2a', { flatShading: true }), 0, 0, 0, w); mesh(cap, '#ffcf4a', 0, 0, 0, w); mesh(box(.42, .08, .42), '#fff6e3', 0, 0, 0, w); wheels.push([p, w, z > 0]); }
+    kart.traverse(o => { o.castShadow = o.receiveShadow = false; });
+    bake(body, [body.key, body.sw, body.tail]); wheels.forEach(([, w]) => { w.children[0].material = mat('#2f2a2a'); bake(w); });
+  }
+  const blob = new T.Mesh(new T.PlaneGeometry(3.6, 4.6), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tex(64, 64, g => { const r = g.createRadialGradient(32,32,8,32,32,32); r.addColorStop(0,'#0a0503b0'); r.addColorStop(1,'#0a050300'); g.fillStyle = r; g.fillRect(0,0,64,64); }) })); blob.geometry.rotateX(-HP); scene.add(blob);
+  const flames = [-.45, .45].map(x => { const f = new T.Mesh(new T.ConeGeometry(.26, 1.5, 10), new T.MeshBasicMaterial({ color: '#ffb52e' })); f.rotation.x = -HP; f.position.set(x, .75, -2.1); body.add(f); return f; });
+
+  // Partikel: Krümel, Funken, Staub
+  const PN = 90, parts = Array.from({ length: PN }, () => ({ t: 0 })), pm = new T.InstancedMesh(box(.22, .22, .22), new T.MeshBasicMaterial(), PN); pm.frustumCulled = false; scene.add(pm);
+  let pi = 0; const o3 = new T.Object3D(), col = new T.Color();
+  for (let i = 0; i < PN; i++) pm.setColorAt(i, col);
+  const spawn = (x, y, z, vx, vy, vz, c, life, sz = 1) => { const p = parts[pi]; Object.assign(p, { x, y, z, vx, vy, vz, t: life, m: life, sz }); pm.setColorAt(pi, col.set(c)); pm.instanceColor.needsUpdate = true; pi = (pi+1) % PN; };
+  const burst = (k, c, n) => { for (let i = 0; i < n; i++) { const a = Math.random()*6.3, v = 3+Math.random()*7; spawn(k.x, k.y+.6, k.z, Math.cos(a)*v, 4+Math.random()*6, Math.sin(a)*v, c, .6, 1.3); } };
+
+  // Statisches nicht jedes Bild neu berechnen
+  scene.updateMatrixWorld(true); const moving = new Set(); [kart, blob, cam].forEach(o => o.traverse(c => moving.add(c))); scene.traverse(o => { if (!moving.has(o)) o.matrixAutoUpdate = false; });
+  R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;
+  let rollNow = 0, camH = null, yaw = 0, spin = 0, fov = 62, shake = 0, ratio = Math.min(1.75, devicePixelRatio || 1), slow = 0, seenF = 0, W = 2, H = 1, lean = 0;
+  const cp = new T.Vector3(), look = new T.Vector3();
+  const api = {
+    resize(w, h) { W = w; H = h; R.setPixelRatio(ratio); R.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); },
+    ratio: () => ratio,
+    // Alles einmal unsichtbar vorab zeichnen, damit beim ersten Turbo oder Sprung nichts nachgeladen wird
+    warm() { const c = [], f = []; scene.traverse(o => { if (o.frustumCulled) { c.push(o); o.frustumCulled = false; } if (!o.visible) { f.push(o); o.visible = true; } }); R.render(scene, cam); c.forEach(o => o.frustumCulled = true); f.forEach(o => o.visible = false); },
+    reset() { camH = null; }, burst, shake(a) { shake = a; },
+    info: () => R.info.render, probe: () => [cam.position.x, cam.position.z, rollNow],
+    draw(k, dt, mode, t, rollA) { rollNow = rollA;
+      // Bei zu wenig Leistung die Auflösung senken; läuft schon auf dem Startbild, damit es im Rennen nicht mehr springt
+      if (++seenF > 45) { if (dt > .021 && dt < .2) slow++; else slow = Math.max(0, slow-.7); if (slow > 24 && ratio > 1) { ratio = Math.max(1, ratio-.25); slow = 0; seenF = 15; api.resize(W, H); } }
+      kart.position.set(k.x, k.y, k.z); kart.rotation.y = k.h;
+      yaw += ((k.drift ? -k.drift*.42 : 0) - yaw) * Math.min(1, dt*9); lean += (k.steer*(k.drift ? .16 : .09)*Math.min(1, Math.abs(k.v)/15) - lean)*Math.min(1, dt*8);
+      kart.rotation.y += yaw; body.rotation.z = lean; body.rotation.x = k.air ? -Math.max(-.3, Math.min(.3, k.vy*.03)) : (k.y > .02 && !k.fall ? -.23 : -Math.min(.07, k.boost*.1)); if (k.fall) kart.rotation.x = k.fall*3; else kart.rotation.x = 0;
+      body.position.y = Math.sin(t*38)*.018*Math.min(1, Math.abs(k.v)/8+.4); body.key.rotation.y = t*(2+Math.abs(k.v)*.3); body.sw.rotation.z = -k.steer*1.1; body.tail.rotation.y = Math.sin(t*13)*.25; body.tail.rotation.x = Math.sin(t*17)*.12;
+      spin += k.v*dt/.46; wheels.forEach(([p, w, f]) => { p.rotation.y = f ? -k.steer*.45 : 0; w.rotation.x = spin; });
+      flames.forEach(f => { f.visible = k.boost > 0; f.scale.setScalar(.8+Math.random()*.5); });
+      padMeshes.forEach(p => p.material.emissiveIntensity = .3+.25*Math.sin(t*6));
+      blob.visible = !k.fall; blob.position.set(k.x, .13+(k.air ? 0 : k.y), k.z); blob.rotation.y = kart.rotation.y; blob.scale.setScalar(1/(1+k.y*.12));
+      const s = Math.sin(k.h), c = Math.cos(k.h);
+      if (mode !== 'pause' && !k.air && !k.fall) {
+        if (k.drift) { const cc = k.charge > S.CFG.spark2 ? '#ff7a1a' : k.charge > S.CFG.spark1 ? '#59d2ff' : '#fff1d0'; for (const w of [-1, 1]) if (Math.random() < .55) spawn(k.x-s*1.2+c*w, k.y+.2, k.z-c*1.2-s*w, (Math.random()-.5)*5-s*3, 2+Math.random()*4, (Math.random()-.5)*5-c*3, cc, .3, k.charge > S.CFG.spark1 ? 1 : .6); }
+        else if (k.off && Math.abs(k.v) > 6 && Math.random() < .4) spawn(k.x-s, .2, k.z-c, (Math.random()-.5)*4, 3, (Math.random()-.5)*4, '#bfe0da', .4, .8);
+      }
+      parts.forEach((p, i) => { if (!(p.t > 0)) { if (p.gone) return; p.gone = true; } else p.gone = false; if (p.t > 0) { if (mode !== 'pause') { p.t -= dt; p.vy -= 22*dt; p.x += p.vx*dt; p.y = Math.max(.1, p.y+p.vy*dt); p.z += p.vz*dt; } o3.position.set(p.x, p.y, p.z); o3.rotation.set(p.t*9, p.t*7, 0); o3.scale.setScalar(Math.max(0, p.sz*p.t/p.m)); } else o3.scale.setScalar(0); o3.updateMatrix(); pm.setMatrixAt(i, o3.matrix); }); pm.instanceMatrix.needsUpdate = true;
+      // Kamera
+      if (mode === 'title') { const a = .62+Math.sin(t*.25)*.3; cp.set(k.x+Math.sin(a+k.h)*7.5, 3.4+Math.sin(t*.4)*.4, k.z+Math.cos(a+k.h)*7.5); cam.position.copy(cp); const side = W/H*1.35, vx = k.x-cp.x, vz = k.z-cp.z, l = Math.hypot(vx, vz); look.set(k.x+vz/l*side, 1.7, k.z-vx/l*side); cam.fov = 48; cam.lookAt(look); }
+      else {
+        const target = mode === 'end' ? k.h+Math.PI*.8+Math.sin(t*.3)*.4 : k.dir - (k.drift ? k.drift*.1 : 0);
+        if (camH === null) camH = target; camH += S.wrap(target-camH)*(1-Math.exp(-(mode === 'end' ? 2 : 6.5)*dt));
+        const d = 7.4+k.boost*.7, cs = Math.sin(camH), cc = Math.cos(camH); shake = Math.max(0, shake-dt*2.5);
+        if (!k.fall) cam.position.set(k.x-cs*d, k.y*.6+3.9+(Math.random()-.5)*shake*.5, k.z-cc*d);
+        look.set(k.x+cs*5, (k.fall ? k.y : k.y*.6)+1.2, k.z+cc*5); cam.lookAt(look);
+        const f = 60+Math.max(0, k.v-15)*.45+(k.boost > 0 ? 7 : 0); fov += (f-fov)*Math.min(1, dt*5); cam.fov = fov; if (rollA && mode !== 'end') cam.rotateZ(-rollA);
+      }
+      cam.updateProjectionMatrix(); R.render(scene, cam);
+    },
+    mapView() { cam.position.set(0, 125, 1); cam.lookAt(0, 0, 0); cam.fov = 50; cam.updateProjectionMatrix(); R.render(scene, cam); }
+  };
+  return api;
+}
+/* ===== STEUERUNG, TON UND ABLAUF ===== */
+const $ = id => document.getElementById(id), stage = $('stage');
+const KEY = 'tischflitzer1', store = { sens: 28, touch: false, roll: true, snd: true, fps: false, best: null, bestT: null };
+try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
+const phone = matchMedia('(pointer:coarse)').matches;
+const view = makeView(THREE, $('c'));
+let mode = 'title', k = SIM.newKart(), T0 = 0, count = 0, msgT = 0, acc = 0, last = performance.now();
+
+/* --- Bühne: bleibt immer im Querformat und fest zum Gerät, auch wenn das Handy den Bildschirm dreht.
+   hold = wie das Gerät gehalten wird (90 = obere Handykante links, 270 = rechts). --- */
+let hold = 90, locked = false, gyro = false, up = null, quarter = 0;
+const scrA = () => ((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360;
+function layout() {
+  const w = innerWidth, h = innerHeight; quarter = 0;
+  if (phone) {
+    const a = scrA(), wide = w > h, natWide = (a % 180 === 0) === wide;       // natWide: Tablet, das von Haus aus quer ist
+    if (natWide && hold % 180) hold = 0; if (!natWide && hold % 180 === 0) hold = 90;
+    if (!locked) { if (up && Math.abs(natWide ? up.y : up.x) > .35) hold = natWide ? (up.y > 0 ? 0 : 180) : (up.x > 0 ? 90 : 270); else if (wide) hold = a; }
+    quarter = ((hold - a + 360) % 360) / 90;
+  }
+  const odd = quarter % 2, W = odd ? h : w, H = odd ? w : h;
+  Object.assign(stage.style, { width: W+'px', height: H+'px', transform: `translate(-50%,-50%) rotate(${quarter*90}deg)` });
+  const cs = getComputedStyle($('probe')), e = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft];
+  ['--t','--r','--b','--l'].forEach((n, i) => stage.style.setProperty(n, e[(i + quarter) % 4]));
+  view.resize(W, H);
+}
+for (const ev of ['resize', 'orientationchange']) addEventListener(ev, () => { layout(); setTimeout(layout, 300); });
+
+/* --- Neigungssensor: Schwerkraft im Gerätekoordinatensystem, funktioniert aufrecht wie zurückgelehnt --- */
+let raw = 0, tilt = 0, rollT = 0, zero = 0, steer = 0;
+const seen = { o: 0, m: 0 };
+function feel(x, y) {
+  up = { x, y };
+  if (!gyro) { gyro = true; setTouch(store.touch); }
+  const t = hold*Math.PI/180, s = Math.max(-1, Math.min(1, up.y*Math.sin(t) - up.x*Math.cos(t)));
+  raw = Math.asin(s)*180/Math.PI;
+  if (!locked && hold % 180 && (up.x > .35 && hold !== 90 || up.x < -.35 && hold !== 270)) layout();
+}
+addEventListener('deviceorientation', e => {
+  if (e.beta == null || e.gamma == null) return;
+  seen.o++; const b = e.beta*Math.PI/180, g = e.gamma*Math.PI/180; feel(-Math.cos(b)*Math.sin(g), Math.sin(b));
+});
+addEventListener('devicemotion', e => {
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null || seen.o) return;
+  seen.m++; const l = Math.hypot(a.x, a.y, a.z) || 1, f = (typeof DeviceMotionEvent.requestPermission === 'function' ? -1 : 1)/l; feel(a.x*f, a.y*f);   // iOS zählt andersherum
+});
+const calibrate = () => { tilt = raw; zero = gyro ? Math.max(-15, Math.min(15, tilt)) : 0; };
+
+/* --- Finger und Tasten --- */
+const inp = { steer: 0, drift: false, brake: false }, keys = {};
+const bindPad = (id, n) => { const el = $(id), set = v => e => { e.preventDefault(); inp[n] = v; el.classList.toggle('on', v); if (v) try { el.setPointerCapture(e.pointerId); } catch {} }; el.addEventListener('pointerdown', set(true)); for (const t of ['pointerup','pointercancel','lostpointercapture']) el.addEventListener(t, set(false)); };
+bindPad('drift', 'drift'); bindPad('brake', 'brake');
+let thumb = null, thumbV = 0;
+$('stick').addEventListener('pointerdown', e => { thumb = { id: e.pointerId, x: e.clientX, y: e.clientY }; $('stick').setPointerCapture(e.pointerId); });
+$('stick').addEventListener('pointermove', e => { if (!thumb || e.pointerId !== thumb.id) return; const a = quarter*Math.PI/2; thumbV = Math.max(-1, Math.min(1, ((e.clientX-thumb.x)*Math.cos(a) + (e.clientY-thumb.y)*Math.sin(a))/60)); });
+for (const t of ['pointerup','pointercancel']) $('stick').addEventListener(t, () => { thumb = null; thumbV = 0; });
+addEventListener('keydown', e => { keys[e.key] = 1; if (e.key === 'Escape') mode === 'race' ? pause() : mode === 'pause' && resume(); if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => { delete keys[e.key]; });
+for (const t of ['contextmenu','gesturestart','dblclick']) document.addEventListener(t, e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (!e.target.closest?.('.card')) e.preventDefault(); }, { passive: false });
+
+const touchOn = () => store.touch || (phone && !gyro);
+function setTouch(v) { store.touch = v; $('stick').hidden = !touchOn(); stage.classList.toggle('touch', touchOn()); $('useTouch').checked = touchOn(); }
+function readInput(dt) {
+  let s = 0;
+  tilt += (raw-tilt)*(1-Math.exp(-dt*24)); { const d = tilt-zero, a = Math.max(0, Math.abs(d)-1)*Math.sign(d); rollT += (a-rollT)*(1-Math.exp(-dt*9)); }
+  if (touchOn()) s = thumbV;
+  else if (gyro) { const d = tilt-zero, a = Math.max(0, Math.abs(d)-1.5)/(store.sens-1.5); s = Math.sign(d)*Math.min(1, a)**1.15; }
+  const kd = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0); if (kd) s = kd;
+  steer += (s-steer)*(1-Math.exp(-(kd || touchOn() ? 12 : 26)*dt));
+  return { steer, drift: inp.drift || !!keys[' '], brake: inp.brake || !!keys.ArrowDown || !!keys.s };
+}
+
+/* --- Ton (vollständig im Browser erzeugt) --- */
+let ac, eng, engG, squeal, master;
+function audio() {
+  if (ac) { ac.resume?.(); return; }
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  ac = new A(); master = ac.createGain(); master.gain.value = store.snd ? .5 : 0; master.connect(ac.destination);
+  const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; engG = ac.createGain(); engG.gain.value = 0; f.connect(engG); engG.connect(master);
+  eng = [1, 1.51].map(m => { const o = ac.createOscillator(); o.type = m === 1 ? 'sawtooth' : 'triangle'; o.m = m; o.connect(f); o.start(); return o; });
+  const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1;
+  const n = ac.createBufferSource(); n.buffer = b; n.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 3; squeal = ac.createGain(); squeal.gain.value = 0; n.connect(bp); bp.connect(squeal); squeal.connect(master); n.start();
+}
+const beep = (f0, f1, d, type = 'square', v = .25) => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t+d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t+d); o.connect(g); g.connect(master); o.start(); o.stop(t+d); };
+const buzz = n => { try { navigator.vibrate?.(n); } catch {} };
+function engine() { if (!ac) return; const on = mode === 'race' || mode === 'count' || mode === 'end', t = ac.currentTime; engG.gain.setTargetAtTime(on ? .11 : 0, t, .08); eng.forEach(o => o.frequency.setTargetAtTime((55+Math.abs(k.v)*4.2+(k.boost > 0 ? 45 : 0))*o.m, t, .05)); squeal.gain.setTargetAtTime(mode === 'race' && k.drift && !k.air ? .16 : 0, t, .04); }
+
+/* --- Ablauf --- */
+const fmt = s => { const t = Math.floor(s*100+.5), c = t % 6000; return Math.floor(t/6000)+':'+String(Math.floor(c/100)).padStart(2,'0')+'.'+String(c%100).padStart(2,'0'); };
+const say = (t, d = 1, small) => { $('msg').textContent = t; $('msg').className = small ? 's' : ''; msgT = d; };
+const show = id => { for (const s of ['title','pause','end','sensor']) $(s).hidden = s !== id; $('hud').hidden = !!id; };
+const bestT = () => { $('best').textContent = store.best ? 'Beste Runde '+fmt(store.best) : ''; };
+function startRace() { k = SIM.newKart(); steer = 0; acc = 0; view.reset(); mode = 'count'; count = 3.6; show(null); bestT(); layout(); locked = true; say('', 0); }
+function pause() { if (mode === 'race' || mode === 'count') { mode = 'pause'; show('pause'); $('hud').hidden = true; } }
+function resume() { mode = 'count'; count = 1.8; locked = false; layout(); locked = true; show(null); }
+
+/* Bewegungssensor freigeben. Safari erlaubt die Frage nur direkt beim Tippen, deshalb kommt sie IMMER zuerst,
+   ohne vorher auf irgendetwas zu warten. Gibt zurück, woran es lag: 'ok', 'nein', 'rahmen', 'http', 'stumm'. */
+const framed = (() => { try { return self !== top; } catch { return true; } })();
+let answer = '-', perms = null;
+(async () => { try { perms = await window.claude?.use?.('permissions'); } catch {} })();
+const wait = () => new Promise(r => { let n = 0; const i = setInterval(() => { if (gyro || ++n > 14) { clearInterval(i); r(gyro); } }, 100); });
+async function unlock() {
+  if (gyro) return 'ok';
+  const ask = [window.DeviceOrientationEvent, window.DeviceMotionEvent].filter(d => typeof d?.requestPermission === 'function').map(d => { try { return d.requestPermission(); } catch (e) { return Promise.reject(e); } });
+  if (ask.length) { const a = await Promise.allSettled(ask); answer = a.map(x => x.value || x.reason?.name || 'Fehler').join('/'); }
+  if (await wait()) return 'ok';
+  if (perms) { try { const st = await perms.state('motion'); answer += ' '+st; if (st !== 'granted' && st !== 'unavailable' && st !== 'denied') { await perms.request(['motion']); if (await wait()) return 'ok'; } } catch {} }
+  return !isSecureContext ? 'http' : framed ? 'rahmen' : answer.includes('denied') ? 'nein' : 'stumm';
+}
+const WHY = {
+  rahmen: 'Diese Seite läuft in einem Rahmen, und dort gibt das iPhone die Neigung nicht weiter. Öffne das Spiel über deine eigene Adresse, zum Beispiel GitHub Pages, direkt in Safari.',
+  nein: 'Der Zugriff auf Bewegung wurde abgelehnt. Schließe Safari ganz, öffne das Spiel neu und tippe bei der Frage auf „Erlauben“.',
+  http: 'Die Neigung gibt es nur über eine sichere Adresse, die mit https beginnt.',
+  stumm: 'Das Handy meldet keine Neigung. Öffne das Spiel direkt in Safari oder Chrome, nicht in der Vorschau einer anderen App.'
+};
+let after = null, busy = false;
+async function needTilt(next) {        // next läuft, sobald Neigung klappt oder der Daumen gewählt wurde
+  after = next; if (busy) return; busy = true;
+  const res = await unlock(); busy = false;
+  if (res === 'ok') { store.touch = false; save(); setTouch(false); next(); return; }
+  $('why').textContent = WHY[res]; $('diag').textContent = `Diagnose: ${res}, Antwort ${answer}, Rahmen ${framed ? 'ja' : 'nein'}, Signale ${seen.o}/${seen.m}`;
+  show('sensor');
+}
+$('retry').onclick = () => needTilt(after);
+$('thumbs').onclick = () => { store.touch = true; save(); setTouch(true); after?.(); };
+$('go').onclick = () => {
+  audio(); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {}
+  if (phone && !gyro && !store.touch) { $('go').textContent = 'Moment …'; needTilt(startRace).finally(() => $('go').textContent = 'Losfahren'); }
+  else { setTouch(store.touch); startRace(); }
+};
+$('pauseB').onclick = pause; $('resume').onclick = resume; $('again').onclick = $('again2').onclick = () => { locked = false; startRace(); };
+$('calib').onclick = () => { locked = false; layout(); setTimeout(() => { calibrate(); $('calib').textContent = gyro ? 'Ausgerichtet' : 'Kein Sensor'; setTimeout(() => $('calib').textContent = 'Neigung neu ausrichten', 1400); }, 150); };
+const sensT = () => $('sensT').textContent = store.sens < 23 ? 'direkt' : store.sens < 35 ? 'normal' : 'ruhig';
+$('sens').value = store.sens; sensT(); $('sens').oninput = e => { store.sens = +e.target.value; sensT(); save(); };
+$('useTouch').onchange = e => { if (!e.target.checked && phone && !gyro) needTilt(() => show('pause')); else { setTouch(e.target.checked); save(); } };
+$('roll').checked = store.roll; $('roll').onchange = e => { store.roll = e.target.checked; save(); };
+$('showFps').checked = store.fps; $('fps').hidden = !store.fps; $('showFps').onchange = e => { store.fps = e.target.checked; $('fps').hidden = !store.fps; save(); };
+$('snd').checked = store.snd; $('snd').onchange = e => { store.snd = e.target.checked; if (master) master.gain.value = store.snd ? .5 : 0; save(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); ac?.suspend?.(); } else ac?.resume?.(); });
+
+{ const d = 'M'+SIM.track.pts.filter((_, i) => i%4 === 0).map(p => p.x.toFixed(1)+' '+p.z.toFixed(1)).join('L')+'Z'; $('map').querySelectorAll('path').forEach(p => p.setAttribute('d', d)); }
+const dot = $('dot'), knob = $('gauge').firstChild; let knobC = '#fff';
+const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+
+const EV = {
+  hop: () => beep(260, 420, .09, 'triangle'), jump: () => beep(300, 700, .25, 'triangle'), land: () => { beep(140, 60, .12, 'triangle', .5); view.shake(.5); buzz(15); },
+  boost: () => { beep(220, 900, .35, 'sawtooth', .2); view.burst(k, '#ffb52e', 10); buzz(25); }, hit: () => { beep(120, 50, .16, 'square', .4); view.shake(1); view.burst(k, '#fff6e3', 8); buzz(45); },
+  fall: () => { beep(700, 90, .9, 'triangle'); say('Vom Tisch gefallen!', 1.2, true); }, lap: () => { beep(660, 990, .22); const l = k.laps.at(-1); say(k.lap === SIM.CFG.laps-1 ? 'Letzte Runde! '+fmt(l) : fmt(l), 1.8, true); record(l); },
+  finish: () => { [523,659,784,1047].forEach((f, i) => setTimeout(() => beep(f, f, .25), i*130)); finish(); }
+};
+let newBest = false;
+function record(l) { if (!store.best || l < store.best) { newBest = true; store.best = l; save(); bestT(); } }
+function finish() {
+  record(Math.min(...k.laps)); const isT = !store.bestT || k.time < store.bestT, old = store.bestT; if (isT) { store.bestT = k.time; save(); }
+  mode = 'end'; $('hud').hidden = true;
+  $('total').textContent = fmt(k.time); $('endH').textContent = isT && old ? 'Neue Bestzeit!' : 'Im Ziel!';
+  $('laps').replaceChildren(...k.laps.map((l, i) => { const e = document.createElement('li'); e.textContent = `Runde ${i+1}: ${fmt(l)}`; return e; }), (() => { const e = document.createElement('li'); e.textContent = 'Beste Runde: '+fmt(store.best); return e; })());
+  setTimeout(() => { if (mode === 'end') show('end'); }, 1300);
+}
+
+// Zwischen zwei Rechenschritten überblenden, damit Kart und Kamera gleichmäßig gleiten
+const old = {}, shown = {}, LERP = ['x', 'y', 'z'], TURN = ['h', 'dir'];
+const keep = () => { for (const n of LERP) old[n] = k[n]; for (const n of TURN) old[n] = k[n]; old.k = k; };
+function smooth() {
+  Object.assign(shown, k); if (old.k !== k || Math.hypot(k.x-old.x, k.z-old.z) > 2) return shown;
+  const a = Math.min(1, acc*120); for (const n of LERP) shown[n] = old[n]+(k[n]-old[n])*a; for (const n of TURN) shown[n] = old[n]+SIM.wrap(k[n]-old[n])*a; return shown;
+}
+// Leistungsanzeige
+let mN = 0, mT = 0, mBad = 0, fps = 0, bad = 0, hudT = 0;
+function meter(dt) { mN++; mT += dt; if (dt > .025) mBad++; if (mT > 1) { fps = Math.round(mN/mT); bad = mBad; mN = mT = mBad = 0; if (store.fps) $('fps').textContent = `${fps} Bilder/s · ${bad} Hänger · Auflösung ${view.ratio().toFixed(2)}`; } }
+
+function frame(now) {
+  let dt = Math.min(.1, Math.max(.001, (now-last)/1000)); last = now;
+  meter(dt);
+  for (const f of [1/120, 1/60, 1/30]) if (Math.abs(dt-f) < .0015) dt = f;         // Safari misst nur auf ganze Millisekunden, das glätten if (mode !== 'pause') T0 += dt;
+  let i = readInput(dt);
+  if (mode === 'count') {
+    const b = Math.ceil(count); count -= dt; const n = Math.ceil(count);
+    if (n !== b && n > 0 && n <= 3 || msgT <= 0 && n <= 3 && n > 0 && $('msg').textContent !== String(n)) { if (!$('msg').classList.contains('s') || msgT <= 0) say(String(n), 1); beep(440, 440, .15); }
+    if (count <= 0) { if (k.time === 0) calibrate(); mode = 'race'; say('Los!', .8); beep(880, 880, .4); }
+  }
+  if (mode === 'race' || mode === 'end') {
+    if (window.__bot) i = window.__bot(k);
+    if (mode === 'end') { const q = SIM.at(k.idx+12); i = { steer: Math.max(-1, Math.min(1, -2.5*SIM.wrap(Math.atan2(q.x-k.x, q.z-k.z)-k.h))), drift: false, brake: k.v > 11 }; }
+    acc += dt; while (acc >= 1/120) { keep(); SIM.step(k, i, 1/120); acc -= 1/120; if (k.ev.length) { const ev = k.ev; k.ev = []; ev.forEach(e => EV[e]?.()); } }
+  }
+  if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').textContent = ''; }
+  if (mode === 'race' && k.wrong > 1.2 && msgT <= 0) say('Falsche Richtung', .4, true);
+  if (mode === 'race' || mode === 'count') {
+    // Anzeigen nur 10-mal pro Sekunde und nur bei Änderung neu schreiben
+    if ((hudT -= dt) <= 0) { hudT = .1; put('time', fmt(k.time).slice(0, -1)); put('lap', `Runde ${Math.min(k.lap+1, SIM.CFG.laps)} von ${SIM.CFG.laps}`);
+      const c = k.charge > SIM.CFG.spark2 ? '#ff7a1a' : k.charge > SIM.CFG.spark1 ? '#59d2ff' : '#fff'; if (c !== knobC) knob.style.background = knobC = c; }
+    dot.style.transform = `translate3d(${(k.x*.6).toFixed(1)}px,${(k.z*.6).toFixed(1)}px,0)`; }
+  if (!$('hud').hidden) knob.style.transform = `translate3d(${(i.steer*64).toFixed(1)}px,0,0)`;
+  if (mode === 'pause') put('live', gyro ? `Neigung gerade: ${Math.abs(Math.round(tilt-zero))}° ${tilt-zero < -1 ? 'links' : tilt-zero > 1 ? 'rechts' : ''}` : 'Kein Neigungssensor aktiv');
+  engine();
+  view.draw(smooth(), dt, mode, T0, store.roll && gyro && !touchOn() ? rollT*Math.PI/180*.5 : 0);
+  if (!window.__stop) requestAnimationFrame(frame);
+}
+layout(); view.warm(); setTouch(store.touch); $('go').disabled = false; $('go').textContent = 'Losfahren';
+if (!phone) $('hint').textContent = 'Gemacht fürs Handy. Zum Testen am PC: Pfeiltasten lenken, Leertaste driftet.';
+requestAnimationFrame(frame);
+// Liegt das Spiel neben dem Würfelspiel, speichert dessen Offline-Cache auch diese Seite. Eigenen Eintrag löschen, damit Updates ankommen.
+if (location.pathname.endsWith('tischflitzer.html')) setTimeout(async () => { try { for (const n of await caches.keys()) await (await caches.open(n)).delete(location.href, { ignoreSearch: true }); } catch {} }, 4000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body></html>
