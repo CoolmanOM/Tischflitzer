@@ -112,40 +112,44 @@ import * as THREE from './three.module.min.js';
 const SIM = (() => {
   // ---- Werte zum Abstimmen des Fahrgefühls ----
   const CFG = {
-    maxSpeed: 27, accel: 1.15, offroad: 13, boostSpeed: 39, brake: 34, reverse: -8,
+    maxSpeed: 32, accel: 1.15, offroad: 15, boostSpeed: 46, brake: 40, reverse: -8,
     turn: 1.75, driftTurn: 1.75, grip: 9, driftGrip: 3.2, gravity: 46,
     spark1: 0.75, spark2: 1.6, boost1: 0.7, boost2: 1.35, laps: 3
   };
-  const HALF = 5.2;                       // halbe Streckenbreite
+  const HALF = 7.8;                       // halbe Streckenbreite
+  const SIZE = 2, PROP = 1.8;             // Vergrößerung der Strecken und der Gegenstände
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
   /* ===== STRECKEN =====
      points: [x, z, Höhe]; bank: wie stark Kurven überhöht sind (0 = flach); start/ramps/pads: [x, z, Höhe]
-     props: [Art, x, z, Radius] */
+     Alle Maße gelten vor der Vergrößerung mit SIZE; tall streckt zusätzlich die Höhen.
+     gaps: Lücke in der Fahrbahn mit Sprungschanze davor
+     props: [Art, x, z, Radius, eigener Maßstab] */
   const TRACKS = [
-    { id: 'kueche', name: 'Frühstückstisch', info: 'Flach und flott', table: [88, 52], theme: 'kueche', bank: 0, start: [-22, 40],
-      points: [[-34,41],[6,41],[44,40],[68,31],[75,14],[66,-1],[44,-3],[26,9],[6,17],[-13,10],[-17,-6],[0,-18],[28,-19],[49,-20],[60,-31],[45,-42],[10,-42],[-26,-41],[-60,-39],[-76,-26],[-70,-8],[-54,3],[-55,15],[-65,26],[-54,40]],
-      ramps: [[-8,-41]], pads: [[20,40],[18,-41.5],[-73,-14]],
+    { id: 'kueche', name: 'Frühstückstisch', info: 'Flach und flott', table: [88, 52], theme: 'kueche', bank: 0, tall: 2, gaps: [], start: [-22, 40],
+      points: [[-34,41],[-2,41],[20,41,4.5],[44,40],[68,31],[75,14],[66,-1],[44,-3],[26,9],[6,17],[-13,10],[-17,-6],[0,-18],[28,-19],[49,-20],[60,-31],[45,-42],[22,-42,4.5],[0,-42],[-26,-41],[-60,-39],[-76,-26],[-70,-8],[-54,3],[-55,15],[-65,26],[-54,40]],
+      ramps: [[-14,-41],[4,-18]], pads: [[-4,41],[42,-42],[-73,-14],[26,9]],
       props: [['mug',54,18,6.5],['bowl',-27,24,7],['orange',36,-11,2.6],['orange',12,2,3.6],['jam',-1,-31,4],['milk',-36,-21,6.5],['salt',-55,-22,3],['pepper',-48,-19,3],['egg',30,26,4],['books',-34,-2,7],['orange',74,-36,4.4],['egg',-82,46,3.4],['cup',8,29,5],['jam',74,-20,5]] },
-    { id: 'schreibtisch', name: 'Schreibtisch', info: 'Brücke und Hügel', table: [104, 62], theme: 'schreibtisch', bank: .36, start: [-38, 50],
+    { id: 'schreibtisch', name: 'Schreibtisch', info: 'Brücke und Hügel', table: [104, 62], theme: 'schreibtisch', bank: .5, tall: 2.6, gaps: [[38,-3,7]], start: [-38, 50],
       points: [[-50,50],[-10,50],[34,50],[72,44],[90,22],[74,0,3],[42,-3,7],[5,-2,8.6],[-32,-6,7],[-62,-18,3],[-86,-32,1],[-70,-51,0],[-36,-51,6.4],[-2,-51,0],[34,-51,7],[70,-51,0],[89,-45,0],[90,-31,0],[68,-23,0],[34,-24,0],[8,-15,0],[-3,8,0],[-14,26,.5],[-42,27,7],[-70,16,1.5],[-91,30,0],[-78,49,0]],
-      ramps: [[66,-23.5]], pads: [[8,50],[-16,-52.4,2],[-58,22,3.4]],
+      ramps: [[62,-23.5],[14,50]], pads: [[-8,50],[-16,-52,3],[-58,22,3.4],[64,-1,5],[50,-51,3]],
       props: [['keys',38,20,9],['pens',62,24,5],['mug',20,36,6.5],['calc',-78,-6,8],['notes',-46,-34,6],['globe',-20,-28,8],['eraser',26,-37,4],['tape',-60,38,5],['lamp',60,-37,5],['eraser',-28,10,4],['books',14,16,6],['tape',96,-54,5],['notes',-30,39,4]] },
-    { id: 'werkbank', name: 'Werkbank', info: 'Schraube nach oben', table: [110, 60], theme: 'werkbank', bank: .5, start: [-48, 48],
+    { id: 'werkbank', name: 'Werkbank', info: 'Schraube nach oben', table: [110, 60], theme: 'werkbank', bank: .62, tall: 2.2, gaps: [[36,-26,13]], start: [-48, 48],
       points: [[-60,48],[-24,48],[4,48,6],[34,48],[66,49],[92,34,0],[93,8,.6],[72,-12,2],[48,2,5],[54,26,7.6],[78,28,9.6],[91,8,11.4],[70,-14,13],[38,-26,13],[8,-36,6],[-20,-28,12],[-48,-40,4],[-80,-42,10],[-97,-22,5],[-80,-2,1],[-46,-6,8.6],[-14,-4,1],[12,6,0],[6,24,0],[-22,28,0],[-52,20,0],[-78,22,0],[-97,34,0],[-84,48,0]],
-      ramps: [[-34,26.5]], pads: [[-24,48],[28,-29,10.6],[-66,-3,4.6]],
-      props: [['can',69,8,7],['nut',30,24,5],['screw',28,2,4],['hammer',-42,-22,7],['spool',-8,-17,5],['measure',36,36,4],['can',30,-44,6],['blocks',-66,-22,7],['nut',-16,13,5],['spool',-60,35,5],['screw',-6,36,3.5],['can',98,-42,8],['blocks',62,-42,7],['nut',-98,8,4]] },
-    { id: 'torte', name: 'Geburtstagstafel', info: 'Rund um die Torte', table: [104, 64], theme: 'torte', bank: .42, start: [-40, 53],
+      ramps: [[-34,26.5],[44,48]], pads: [[-18,48],[56,-19,13],[-66,-3,4.6],[-6,26],[-34,-35,8]],
+      props: [['can',69,8,7,2.5],['nut',30,24,5],['screw',28,2,4],['hammer',-42,-22,7],['spool',-8,-17,5],['measure',36,36,4],['can',30,-44,6],['blocks',-66,-22,7],['nut',-16,13,5],['spool',-60,35,5],['screw',-6,36,3.5],['can',98,-42,8],['blocks',62,-42,7],['nut',-98,8,4]] },
+    { id: 'torte', name: 'Geburtstagstafel', info: 'Rund um die Torte', table: [104, 64], theme: 'torte', bank: .56, tall: 2.3, gaps: [[-20,-37,9]], start: [-40, 53],
       points: [[-56,53],[-18,53],[24,53],[62,53],[88,40,0],[90,15,7],[82,-7,.5],[90,-29,7],[72,-50,0],[40,-47,0],[14,-29,.6],[-16,-23,2.4],[-29,2,4.4],[-12,26,6.2],[14,26,7.8],[29,2,9.4],[16,-24,10.8],[-14,-34,10.6],[-44,-47,5],[-76,-46,10],[-91,-24,4],[-72,-6,1],[-56,12,8],[-72,28,1],[-90,38,0],[-80,52,0]],
-      ramps: [[55,-49.5]], pads: [[0,53],[-29,-40,8.8],[86,4,1]],
-      props: [['cake',0,0,15],['gift',58,18,7],['cupcake',58,-14,5],['macaron',44,34,4],['lolly',66,34,3],['gift',-54,-22,7],['balloon',-40,30,3],['cupcake',-30,41,4.5],['icecream',22,40,4.5],['macaron',56,-34,4],['lolly',-96,-54,3],['candy',44,-4,3.4],['candy',-42,-2,3.4],['balloon',98,-56,3],['macaron',-92,8,4]] }
+      ramps: [[55,-49.5],[20,53]], pads: [[-4,53],[86,4,1],[-2,-30,11],[-62,2,4],[30,-40,0]],
+      props: [['cake',0,0,15,2.35],['gift',58,18,7],['cupcake',58,-14,5],['macaron',44,34,4],['lolly',66,34,3],['gift',-54,-22,7],['balloon',-40,30,3],['cupcake',-30,41,4.5],['icecream',22,40,4.5],['macaron',56,-34,4],['lolly',-96,-54,3],['candy',44,-4,3.4],['candy',-42,-2,3.4],['balloon',98,-56,3],['macaron',-92,8,4]] }
   ];
 
+  const GAP = 15;                         // Länge einer Lücke
   let T, track, START, RAMPS, PADS, CUBES, COLL, PROPS, TABLE;
   function buildTrack(def) {
-    let p = []; const n = def.points.length, S = 40;
+    const pts = def.points.map(q => [q[0]*SIZE, q[1]*SIZE, (q[2]||0)*def.tall]); let p = []; const n = pts.length, S = 40;
     for (let i = 0; i < n; i++) {
-      const [a, b, c, d] = [-1, 0, 1, 2].map(k => def.points[(i + k + n) % n]);
+      const [a, b, c, d] = [-1, 0, 1, 2].map(k => pts[(i + k + n) % n]);
       for (let s = 0; s < S; s++) { const t = s / S; p.push([0, 1, 2].map(k => { const A = a[k]||0, B = b[k]||0, C = c[k]||0, D = d[k]||0; return 0.5 * (2*B + (C-A)*t + (2*A-5*B+4*C-D)*t*t + (3*B-A-3*C+D)*t*t*t); })); }
     }
     for (let r = 0; r < 700; r++) p = p.map((q, i) => { const a = p[(i+p.length-1)%p.length], b = p[(i+1)%p.length]; return [0, 1, 2].map(k => k < 2 || r < 260 ? (a[k]+2*q[k]+b[k])/4 : q[k]); });
@@ -154,15 +158,17 @@ const SIM = (() => {
     for (let i = 0, j = 0; i < N; i++) { const d = i * L / N; while (cum[j+1] < d) j++; const f = (d - cum[j]) / (cum[j+1] - cum[j]), a = p[j], b = p[(j+1)%p.length]; o.push({ x: a[0]+(b[0]-a[0])*f, z: a[1]+(b[1]-a[1])*f, y: Math.max(0, a[2]+(b[2]-a[2])*f) }); }
     o.forEach((q, i) => { const a = o[ring(i-1)], b = o[ring(i+1)]; q.h = Math.atan2(b.x-a.x, b.z-a.z); });
     // Überhöhung aus der Krümmung, weich ein- und ausgeblendet; die Innenkante bleibt unten
-    let tb = o.map((q, i) => { const k = wrap(o[ring(i+4)].h - o[ring(i-4)].h) / 8; return -Math.sign(k) * Math.min(1, Math.max(0, Math.abs(k)-.012)*22) * def.bank; });
-    for (let r = 0; r < 60; r++) tb = tb.map((v, i) => (tb[ring(i-1)] + 2*v + tb[ring(i+1)]) / 4);
+    let tb = o.map((q, i) => { const k = wrap(o[ring(i+4)].h - o[ring(i-4)].h) / 8 * SIZE; return -Math.sign(k) * Math.min(1, Math.max(0, Math.abs(k)-.012)*22) * def.bank; });
+    for (let r = 0; r < 170; r++) tb = tb.map((v, i) => (tb[ring(i-1)] + 2*v + tb[ring(i+1)]) / 4);
     o.forEach((q, i) => { q.tb = tb[i]; q.y += HALF * Math.abs(tb[i]); });
-    let ys = o.map(q => q.y); for (let r = 0; r < 25; r++) ys = ys.map((v, i) => (ys[ring(i-1)] + 2*v + ys[ring(i+1)]) / 4);
+    let ys = o.map(q => q.y); for (let r = 0; r < 70; r++) ys = ys.map((v, i) => (ys[ring(i-1)] + 2*v + ys[ring(i+1)]) / 4);
     o.forEach((q, i) => q.y = Math.max(ys[i], HALF*Math.abs(q.tb))); o.forEach((q, i) => q.sl = (o[ring(i+1)].y - o[ring(i-1)].y) / (2*L/N));
     o.forEach((q, i) => {
       q.rl = q.y + HALF*q.tb > .7; q.rr = q.y - HALF*q.tb > .7;           // Leitplanke links / rechts
-      q.bridge = o.some((w, j) => Math.min(ring(i-j), ring(j-i)) > 30 && q.y - w.y > 4 && (w.x-q.x)**2 + (w.z-q.z)**2 < (2*HALF+2.5)**2);
+      q.bridge = o.some((w, j) => Math.min(ring(i-j), ring(j-i)) > 45 && q.y - w.y > 4 && (w.x-q.x)**2 + (w.z-q.z)**2 < (2*HALF+2.5)**2);
     });
+    // Lücken; kurz davor wird nicht zurückgesetzt, sonst fehlt der Anlauf
+    for (const g of def.gaps) { let b = 0, bd = 1e9; o.forEach((q, i) => { const d = (q.x-g[0]*SIZE)**2 + (q.z-g[1]*SIZE)**2 + 4*(q.y-g[2]*def.tall)**2; if (d < bd) { bd = d; b = i; } }); g.i = b; for (let j = 0; j < GAP; j++) o[ring(b+j)].gap = true; for (let j = -60; j < GAP+2; j++) o[ring(b+j)].noSafe = true; }
     return { pts: o, N, L, d: L/N };
   }
   // Nächster Streckenpunkt; die Höhe zählt mit, damit Brücke und Straße darunter getrennt bleiben
@@ -175,21 +181,29 @@ const SIM = (() => {
     const a = f < 0 ? w : q, b = f < 0 ? q : w, t = f < 0 ? 1-u : u, t2 = t*t, t3 = t2*t;
     const cy = (2*t3-3*t2+1)*a.y + (t3-2*t2+t)*D*a.sl + (3*t2-2*t3)*b.y + (t3-t2)*D*b.sl, tb = a.tb+(b.tb-a.tb)*t;
     let h = cy + s*tb, sl = a.sl+(b.sl-a.sl)*t, ramp = false;
-    if (Math.abs(q.y) < 1.5) for (const r of RAMPS) { const [rf, rs] = local(r, x, z); if (rf > 0 && rf < r.len && Math.abs(rs) < r.half) { h += r.h*rf/r.len; sl += r.h/r.len; ramp = true; } }
+    for (const r of RAMPS) { if (Math.abs(n.i-r.i) > 24) continue; const [rf, rs] = local(r, x, z); if (rf > 0 && rf < r.len && Math.abs(rs) < r.half) { h += r.h*rf/r.len; sl += r.h/r.len; ramp = true; } }
     return { i: n.i, q, s, y: h, sl, tb, ramp, h: q.h };
   }
 
+  // Freie Flächen mit weiteren Gegenständen des Themas füllen (immer gleich verteilt)
+  function scatter() {
+    let s = 11; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647, kinds = T.props.filter(p => !p[4]);
+    for (let t = 0, c = 0; t < 900 && c < 14; t++) { const p = kinds[Math.floor(rnd()*kinds.length)], r = p[3]*PROP, x = (rnd()*2-1)*(TABLE.x-r-2), z = (rnd()*2-1)*(TABLE.z-r-2);
+      if (track.pts.every(q => (q.x-x)**2+(q.z-z)**2 > (HALF+r+4)**2) && PROPS.every(o => Math.hypot(o[1]-x, o[2]-z) > o[3]+r+5)) { PROPS.push([p[0], x, z, r, PROP, p[3]]); c++; } }
+  }
+
   function use(n) {
-    T = TRACKS[n]; track = buildTrack(T); TABLE = { x: T.table[0], z: T.table[1] }; RAMPS = []; PROPS = T.props;
-    const ix = p => nearest(p[0], p[1], p[2] || 0).i;
-    START = ix(T.start); RAMPS = T.ramps.map(p => ({ i: ix(p), len: 8, h: 1.9, half: 4.2 })); PADS = T.pads.map(p => ({ i: ix(p), len: 6, half: 2.6 }));
+    T = TRACKS[n]; track = buildTrack(T); TABLE = { x: T.table[0]*SIZE, z: T.table[1]*SIZE }; RAMPS = [];
+    const ix = p => nearest(p[0]*SIZE, p[1]*SIZE, (p[2] || 0)*T.tall).i;
+    PROPS = T.props.map(([a, x, z, r, m = PROP]) => [a, x*SIZE, z*SIZE, r*m, m, r]); scatter();
+    START = ix(T.start); RAMPS = [...T.ramps.map(ix), ...T.gaps.map(g => g.i-13)].map(i => ({ i, len: 13, h: 3.4, half: 6.4 })); PADS = T.pads.map(p => ({ i: ix(p), len: 9, half: 3.9 }));
     CUBES = [];                            // Zuckerwürfel u. Ä. als Bande an flachen Kurven
     for (let i = 0; i < track.N; i += 3) {
-      const k = wrap(at(i+6).h - at(i-6).h) / 12, q = at(i); if (Math.abs(k) < 0.045 || q.y > .3) continue;
-      const s = Math.sign(k), x = q.x - Math.cos(q.h)*s*(HALF+1.6), z = q.z + Math.sin(q.h)*s*(HALF+1.6);
-      if (Math.abs(x) < TABLE.x-1.5 && Math.abs(z) < TABLE.z-1.5 && track.pts.every(w => (w.x-x)**2+(w.z-z)**2 > (HALF+1.2)**2) && !CUBES.some(c => Math.hypot(c.x-x, c.z-z) < 2.3) && PROPS.every(p => Math.hypot(p[1]-x, p[2]-z) > p[3]+1.3)) CUBES.push({ x, z, r: 1.15, a: q.h });
+      const k = wrap(at(i+6).h - at(i-6).h) / 12 * SIZE, q = at(i); if (Math.abs(k) < 0.045 || q.y > .3) continue;
+      const s = Math.sign(k), x = q.x - Math.cos(q.h)*s*(HALF+2), z = q.z + Math.sin(q.h)*s*(HALF+2);
+      if (Math.abs(x) < TABLE.x-1.5 && Math.abs(z) < TABLE.z-1.5 && track.pts.every(w => (w.x-x)**2+(w.z-z)**2 > (HALF+1.5)**2) && !CUBES.some(c => Math.hypot(c.x-x, c.z-z) < 3.1) && PROPS.every(p => Math.hypot(p[1]-x, p[2]-z) > p[3]+1.3)) CUBES.push({ x, z, r: 1.5, a: q.h });
     }
-    COLL = [...PROPS.map(p => ({ x: p[1], z: p[2], r: p[3] })), ...CUBES];
+    COLL = [...PROPS.map(p => ({ x: p[1], z: p[2], r: p[3], top: 9 })), ...CUBES.map(c => ({ ...c, top: 3 }))];
     Object.assign(api, { def: T, index: n, track, START, RAMPS, PADS, CUBES, PROPS, TABLE });
   }
 
@@ -227,7 +241,7 @@ const SIM = (() => {
     k.boost = Math.max(0, k.boost - dt);
     if (inp.brake) k.v = Math.max(C.reverse, k.v - C.brake*dt*(k.v > 0 ? 1 : 0.4));
     else if (!k.air) {
-      const tgt = k.boost > 0 ? C.boostSpeed : k.off ? C.offroad : C.maxSpeed * (1 - 0.06*Math.abs(st)) * (1 - Math.max(-.3, Math.min(.24, k.gp*.85)));   // bergauf langsamer, bergab schneller
+      const tgt = k.boost > 0 ? C.boostSpeed : k.off ? C.offroad : C.maxSpeed * (1 - 0.06*Math.abs(st)) * (1 - Math.max(-.36, Math.min(.24, k.gp*.75)));   // bergauf langsamer, bergab schneller
       k.v += (tgt - k.v) * (1 - Math.exp(-(k.boost > 0 ? 4 : k.v > tgt ? 1.9 : C.accel)*dt));
     }
     const ox = k.x, oz = k.z;
@@ -235,7 +249,7 @@ const SIM = (() => {
 
     if (Math.abs(k.x) > TABLE.x || Math.abs(k.z) > TABLE.z) { k.fall = dt; k.vy = Math.max(k.vy, 2); k.ev.push('fall'); return; }
     // Höhe: Fahrbahn, Steilkurven, Rampen, Brücken
-    let p = surf(k.x, k.z, k.y); const reach = Math.abs(p.s) < HALF+.9, under = p.q.bridge && k.y < p.y-2.5;
+    let p = surf(k.x, k.z, k.y); const reach = Math.abs(p.s) < HALF+.9 && !p.q.gap, under = p.q.bridge && k.y < p.y-2.5;
     let on = reach && !under, g = on ? p.y : 0;
     if (g - k.y > 0.9) { k.x = ox; k.z = oz; if (Math.abs(k.v) > 6) k.ev.push('hit'); k.v *= -0.35; p = surf(ox, oz, k.y); on = false; g = k.air ? 0 : k.y; }
     // Leitplanken an hohen Kanten
@@ -261,7 +275,7 @@ const SIM = (() => {
     // Neben einer hohen Strecke gelandet: zurücksetzen
     k.lost = !on && !k.air && at(k.safe).y > 1.6 ? k.lost+dt : 0; if (k.lost > .5) { k.fall = .6; k.vy = 0; k.v = 0; k.lost = 0; return; }
 
-    if (k.y < 5) for (const c of COLL) {
+    for (const c of COLL) { if (k.y > c.top) continue;
       const dx = k.x-c.x, dz = k.z-c.z, d = Math.hypot(dx, dz), m = c.r+0.95;
       if (d < m && d > 0) {
         const nx = dx/d, nz = dz/d; k.x = c.x+nx*m; k.z = c.z+nz*m;
@@ -275,8 +289,8 @@ const SIM = (() => {
         }
       }
     }
-    const n = nearest(k.x, k.z, k.y); k.idx = n.i; k.off = !on && !k.air || n.d > HALF + 0.3 && !k.air;
-    if (n.d < HALF && on && !k.air) k.safe = n.i;
+    const n = nearest(k.x, k.z, k.y); k.idx = n.i; k.off = !k.air && (!on || n.d > HALF+.3);
+    if (n.d < HALF && on && !k.air && !at(n.i).noSafe) k.safe = n.i;
     if (!k.air) for (const p of PADS) { const [f, s] = local(p, k.x, k.z); if (Math.abs(at(p.i).y-k.y) < 4 && f > 0 && f < p.len && Math.abs(s) < p.half+0.6) { if (k.boost < 0.6) k.ev.push('boost'); k.boost = Math.max(k.boost, 0.9); } }
     k.wrong = Math.cos(k.h - at(n.i).h) < -0.3 ? k.wrong + dt : 0;
 
@@ -304,7 +318,7 @@ function makeView(THREE, canvas, smoothEdges) {
   // Kantenglättung zusammen mit powerPreference 'high-performance' bremst manche iPhones auf 20 Bilder/s (WebKit-Fehler 276959)
   const R = new T.WebGLRenderer({ canvas, antialias: smoothEdges, alpha: false, stencil: false });
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
-  const cam = new T.PerspectiveCamera(62, 2, 0.3, 700);
+  const cam = new T.PerspectiveCamera(62, 2, 0.5, 1500);
   let ratio = Math.min(smoothEdges ? 1.75 : 2, devicePixelRatio || 1), W = 2, H = 1, world = null;
   const resize = (w, h) => { W = w; H = h; R.setPixelRatio(ratio); R.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); };
   return { resize, ratio: () => ratio, info: () => R.info.render,
@@ -313,10 +327,10 @@ function makeView(THREE, canvas, smoothEdges) {
 
   function makeWorld() {
   const Y = THEMES[S.def.theme], TX = S.TABLE.x, TZ = S.TABLE.z;
-  const scene = new T.Scene(); scene.background = new T.Color(Y.air); scene.fog = new T.Fog(Y.air, 170, 520);
+  const scene = new T.Scene(); scene.background = new T.Color(Y.air); scene.fog = new T.Fog(Y.air, 300, 1000);
   scene.add(new T.HemisphereLight('#fff3dc', '#7d9a90', 1.7));
-  const sun = new T.DirectionalLight('#ffe3b0', 3.1); sun.position.set(-70, 105, -75); sun.castShadow = true;
-  Object.assign(sun.shadow.camera, { left: -TX*1.2, right: TX*1.2, top: TZ*1.5, bottom: -TZ*1.5, near: 10, far: 280 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.12;
+  const sun = new T.DirectionalLight('#ffe3b0', 3.1); sun.position.set(-150, 225, -160); sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -TX*1.2, right: TX*1.2, top: TZ*1.5, bottom: -TZ*1.5, near: 20, far: 620 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.3;
   scene.add(sun);
 
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
@@ -344,17 +358,18 @@ function makeView(THREE, canvas, smoothEdges) {
   };
 
   // Raum
+  const room = new T.Group(); room.scale.setScalar(1.95); scene.add(room);
   const tiles = tex(128, 128, (g) => { g.fillStyle = Y.floor[0]; g.fillRect(0,0,128,128); g.fillStyle = Y.floor[1]; g.fillRect(0,0,64,64); g.fillRect(64,64,64,64); }, 9, 9);
-  const fl = mesh(new T.PlaneGeometry(900, 900), new T.MeshLambertMaterial({ map: tiles }), 0, -95, 0); fl.rotation.x = -HP; fl.castShadow = false; fl.receiveShadow = false;
-  const flat = (g, c, x, y, z) => { const o = mesh(g, new T.MeshLambertMaterial({ color: c }), x, y, z); o.castShadow = o.receiveShadow = false; return o; };
+  const fl = mesh(new T.PlaneGeometry(900, 900), new T.MeshLambertMaterial({ map: tiles }), 0, -95, 0, room); fl.rotation.x = -HP; fl.castShadow = false; fl.receiveShadow = false;
+  const flat = (g, c, x, y, z) => { const o = mesh(g, new T.MeshLambertMaterial({ color: c }), x, y, z, room); o.castShadow = o.receiveShadow = false; return o; };
   flat(box(700, 320, 4), Y.wall[0], 0, 60, -230); flat(box(4, 320, 700), Y.wall[1], 290, 60, 0); flat(box(4, 320, 700), Y.wall[1], -290, 60, 0); flat(box(700, 320, 4), Y.wall[2], 0, 60, 260);
   flat(box(560, 74, 50), '#e9efe4', 0, -58, -204); flat(box(566, 6, 56), '#8a5a3a', 0, -18, -203);            // Küchenzeile
   for (let i = -6; i <= 6; i++) { flat(box(36, 58, 2), '#d3dfd2', i*42, -58, -178); flat(sph(1.8), '#b5552f', i*42+13, -40, -176); }
   const win = new T.Mesh(new T.PlaneGeometry(120, 84), new T.MeshBasicMaterial({ fog: false, map: tex(256, 180, (g, w, h) => { const l = g.createLinearGradient(0,0,0,h); l.addColorStop(0,'#8fd0ee'); l.addColorStop(1,'#f4fbf2'); g.fillStyle = l; g.fillRect(0,0,w,h); g.fillStyle = '#7fb56b'; g.beginPath(); g.arc(60,210,80,0,7); g.arc(200,220,95,0,7); g.fill(); g.fillStyle = '#fff'; [[70,50],[95,42],[118,52],[190,72],[208,66]].forEach(a => { g.beginPath(); g.arc(a[0],a[1],16,0,7); g.fill(); }); }) }));
-  win.position.set(-60, 72, -227); scene.add(win);
+  win.position.set(-60, 72, -227); room.add(win);
   [[-60,72,4,90],[-122,72,5,96],[2,72,5,96]].forEach(a => flat(box(a[2], a[3], 5), '#fffaf0', a[0], a[1], -225)); [28,72,116].forEach(y => flat(box(128, y === 72 ? 4 : 6, 6), '#fffaf0', -60, y, -225));
   [['#c8452f',70,14],['#eec04a',96,11],['#3f7f8a',118,13]].forEach(a => flat(cyl(a[2], a[2], a[2]*2.1), a[0], a[1], -15+a[2]*1.05, -204));
-  [[-60,1],[58,1],[-50,-1]].forEach(([x, s0]) => { const s = s0*(TZ+34)/86; flat(box(56, 9, 6), '#c4824c', x, 30, s*88); flat(box(50, 5, 4), '#b97a48', x, 4, s*88); for (const o of [-25, -12.5, 0, 12.5, 25]) flat(box(Math.abs(o) > 20 ? 6 : 4, 66, 4), '#b97a48', x+o, -4, s*88); flat(box(52, 6, 46), '#b97a48', x, -36, s*66); });  // Stühle
+  [[-60,1],[58,1],[-50,-1]].forEach(([x, s0]) => { const s = s0*(TZ/1.95+30)/86; flat(box(56, 9, 6), '#c4824c', x, 30, s*88); flat(box(50, 5, 4), '#b97a48', x, 4, s*88); for (const o of [-25, -12.5, 0, 12.5, 25]) flat(box(Math.abs(o) > 20 ? 6 : 4, 66, 4), '#b97a48', x+o, -4, s*88); flat(box(52, 6, 46), '#b97a48', x, -36, s*66); });  // Stühle
 
   // Tischplatte: Karodecke, Holz oder Punkte
   const cloth = tex(256, 256, g => { const [a, b] = Y.cloth; g.fillStyle = a; g.fillRect(0,0,256,256); g.fillStyle = b;
@@ -368,14 +383,14 @@ function makeView(THREE, canvas, smoothEdges) {
 
   // Strecke: Packpapier mit Klebeband-Rand
   const ribbon = (i0, len, half, y, map, per, o = {}) => {
-    const v = [], uv = [], ix = [];
-    for (let i = 0; i <= len; i++) { const q = S.at(i0+i), c = Math.cos(q.h), s = Math.sin(q.h); v.push(q.x+c*half, q.y+half*q.tb+y, q.z-s*half, q.x-c*half, q.y-half*q.tb+y, q.z+s*half); uv.push(0, i/per, 1, i/per); if (i < len) { const a = i*2; ix.push(a, a+2, a+1, a+1, a+2, a+3); } }
+    const v = [], uv = [], ix = [], hole = i => S.at(i0+i).gap && S.at(i0+i+1).gap;
+    for (let i = 0; i <= len; i++) { const q = S.at(i0+i), c = Math.cos(q.h), s = Math.sin(q.h); v.push(q.x+c*half, q.y+half*q.tb+y, q.z-s*half, q.x-c*half, q.y-half*q.tb+y, q.z+s*half); uv.push(0, i/per, 1, i/per); if (i < len && !hole(i)) { const a = i*2; ix.push(a, a+2, a+1, a+1, a+2, a+3); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
     const m = mesh(g, mat('#fff', { map, roughness: 0.9, side: T.DoubleSide, ...o })); m.castShadow = false; return m;
   };
   const road = tex(256, 256, (g, w, h) => { g.fillStyle = Y.road[0]; g.fillRect(0,0,w,h); for (let i = 0; i < 700; i++) { g.fillStyle = rnd() > .5 ? Y.road[1] : Y.road[2]; g.fillRect(rnd()*w, rnd()*h, 1+rnd()*12, 1); }
     for (let k = 0; k < 4; k++) { g.fillStyle = Y.edge[k%2]; g.fillRect(0, k*64, 17, 64); g.fillRect(w-17, k*64, 17, 64); } g.fillStyle = Y.line; g.fillRect(w/2-4, 20, 8, 88); g.fillRect(w/2-4, 148, 8, 88); });
-  ribbon(0, S.track.N, S.HALF, 0.05, road, S.track.N/Math.round(S.track.N/14));
+  ribbon(0, S.track.N, S.HALF, 0.05, road, S.track.N/Math.round(S.track.N/20));
   ribbon(S.START-1, 3, S.HALF-.4, 0.09, tex(160, 48, g => { for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i+j)%2 ? '#2a1a12' : '#fff'; g.fillRect(i*16, j*16, 16, 16); } }), 3);
   const arrow = tex(64, 64, g => { g.fillStyle = '#ffcf4a'; g.fillRect(0,0,64,64); g.fillStyle = '#e2412e'; g.beginPath(); g.moveTo(4,44); g.lineTo(32,14); g.lineTo(60,44); g.lineTo(60,58); g.lineTo(32,28); g.lineTo(4,58); g.fill(); });
   const padMeshes = S.PADS.map(p => ribbon(p.i, p.len, p.half, 0.1, arrow, 2.4, { emissive: '#ffb02a', emissiveIntensity: .25 }));
@@ -384,30 +399,30 @@ function makeView(THREE, canvas, smoothEdges) {
   { const N = S.track.N, H0 = S.HALF, bed = [], rails = [[], []];
     const P = (q, s, y) => [q.x+Math.cos(q.h)*s, y, q.z-Math.sin(q.h)*s], eh = (q, s) => q.y+s*q.tb;
     const quad = (o, a, b, c, d) => o.push(...a, ...b, ...c, ...a, ...c, ...d);
-    for (let i = 0; i < N; i++) { const a = S.at(i), b = S.at(i+1);
+    for (let i = 0; i < N; i++) { const a = S.at(i), b = S.at(i+1); if (a.gap !== b.gap) quad(bed, P(a,H0,eh(a,H0)), P(a,-H0,eh(a,-H0)), P(a,-H0,a.bridge ? eh(a,-H0)-.9 : 0), P(a,H0,a.bridge ? eh(a,H0)-.9 : 0)); if (a.gap && b.gap) continue;
       for (const s of [H0, -H0]) { const ha = eh(a, s), hb = eh(b, s); if (Math.max(ha, hb) < .12) continue; const la = a.bridge || b.bridge ? ha-.9 : -.05, lb = a.bridge || b.bridge ? hb-.9 : -.05;
         quad(bed, P(a,s,ha+.03), P(b,s,hb+.03), P(b,s,lb), P(a,s,la));
-        if (s > 0 ? a.rl && b.rl : a.rr && b.rr) { const g = Math.sign(s), o = rails[(i>>2)%2], i0 = s-g*.12, i1 = s+g*.42; quad(o, P(a,i0,ha), P(b,i0,hb), P(b,i0,hb+.95), P(a,i0,ha+.95)); quad(o, P(a,i0,ha+.95), P(b,i0,hb+.95), P(b,i1,hb+.95), P(a,i1,ha+.95)); quad(o, P(a,i1,ha+.95), P(b,i1,hb+.95), P(b,i1,hb-.3), P(a,i1,ha-.3)); } }
+        if (s > 0 ? a.rl && b.rl : a.rr && b.rr) { const g = Math.sign(s), o = rails[(i>>2)%2], i0 = s-g*.12, i1 = s+g*.42; quad(o, P(a,i0,ha), P(b,i0,hb), P(b,i0,hb+1.25), P(a,i0,ha+1.25)); quad(o, P(a,i0,ha+1.25), P(b,i0,hb+1.25), P(b,i1,hb+1.25), P(a,i1,ha+1.25)); quad(o, P(a,i1,ha+1.25), P(b,i1,hb+1.25), P(b,i1,hb-.3), P(a,i1,ha-.3)); } }
       if (a.bridge || b.bridge) quad(bed, P(a,H0,eh(a,H0)-.9), P(b,H0,eh(b,H0)-.9), P(b,-H0,eh(b,-H0)-.9), P(a,-H0,eh(a,-H0)-.9));
       if (a.bridge && i%14 === 0) for (const s of [H0+1.3, -H0-1.3]) { const p = P(a, s, 0); if (S.track.pts.every(w => w.y > a.y-4 || Math.hypot(w.x-p[0], w.z-p[2]) > H0+1)) { const h = eh(a, s); mesh(cyl(.75, .95, h+.6, 10), Y.rail[1], p[0], h/2-.3, p[2]); } } }
     const solid = (v, c) => { if (!v.length) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); const m = mesh(g, mat(c, { side: T.DoubleSide })); m.receiveShadow = false; return m; };
     solid(bed, Y.bed); rails.forEach((v, i) => solid(v, Y.rail[i])); }
   // Toast-Rampe
   for (const r of S.RAMPS) {
-    const q = S.at(r.i), g = new T.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.h; scene.add(g);
+    const q = S.at(r.i), g = new T.Group(); g.position.set(q.x, q.y+.06, q.z); g.rotation.set(-Math.atan(q.sl), q.h, Math.atan(q.tb), 'YXZ'); scene.add(g);
     const wedge = (h, w, l, m, y) => { const s = new T.Shape([new T.Vector2(0,0), new T.Vector2(l,0), new T.Vector2(l,h)]); const e = new T.ExtrudeGeometry(s, { depth: w, bevelEnabled: false }); const o = mesh(e, m, w/2, y, 0, g); o.rotation.y = -HP; return o; };
     wedge(r.h, r.half*2, r.len, mat('#a5672f'), 0); wedge(r.h, r.half*2-1, r.len-.5, mat('#f0c27a', { roughness: .95 }), .05).position.z = .3;
-    const b = mesh(box(3, .3, 2.6), '#ffe27a', 0, r.h*.55+.12, r.len*.52, g); b.rotation.x = -Math.atan(r.h/r.len);
+    const b = mesh(box(4.4, .4, 3.8), '#ffe27a', 0, r.h*.55+.12, r.len*.52, g); b.rotation.x = -Math.atan(r.h/r.len);
   }
   // Startbanner zwischen zwei Bleistiften
   { const q = S.at(S.START), g = new T.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.h; scene.add(g);
-    for (const s of [-1, 1]) { mesh(cyl(.45, .45, 9, 6), Y.rail[0], s*(S.HALF+1.2), 4.9, 0, g); mesh(cyl(0, .45, 1.2, 6), '#f1d2a2', s*(S.HALF+1.2), 10, 0, g); mesh(box(2.2, 1.1, 2.2), '#e98a9b', s*(S.HALF+1.2), .55, 0, g); }
+    for (const s of [-1, 1]) { mesh(cyl(.6, .6, 13, 6), Y.rail[0], s*(S.HALF+1.2), 6.9, 0, g); mesh(cyl(0, .6, 1.6, 6), '#f1d2a2', s*(S.HALF+1.2), 14.2, 0, g); mesh(box(2.2, 1.1, 2.2), '#e98a9b', s*(S.HALF+1.2), .55, 0, g); }
     const t = tex(512, 96, (c, w, h) => { c.fillStyle = '#fff6e3'; c.fillRect(0,0,w,h); for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) if ((i+j)%2) { c.fillStyle = '#2a1a12'; c.fillRect(i*16, j*8, 16, 8); c.fillRect(i*16, h-16+j*8, 16, 8); } c.fillStyle = '#e2412e'; c.font = '900 54px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('START', w/2, h/2+3); });
-    const b = mesh(new T.PlaneGeometry(S.HALF*2+2.4, 2.3), mat('#fff', { map: t }), 0, 8, -.05, g); b.rotation.y = Math.PI; mesh(new T.PlaneGeometry(S.HALF*2+2.4, 2.3), mat('#fff', { map: t }), 0, 8, .05, g); }
+    const b = mesh(new T.PlaneGeometry(S.HALF*2+2.4, 3.4), mat('#fff', { map: t }), 0, 11.2, -.05, g); b.rotation.y = Math.PI; mesh(new T.PlaneGeometry(S.HALF*2+2.4, 3.4), mat('#fff', { map: t }), 0, 11.2, .05, g); }
 
   // Zuckerwürfel
-  if (S.CUBES.length) { const m = new T.InstancedMesh(box(2, 1.8, 2), mat(Y.cube), S.CUBES.length), o = new T.Object3D(); m.castShadow = m.receiveShadow = true;
-    S.CUBES.forEach((c, i) => { o.position.set(c.x, .9, c.z); o.rotation.y = c.a + (rnd()-.5)*.5; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); scene.add(m); }
+  if (S.CUBES.length) { const m = new T.InstancedMesh(box(2.7, 2.4, 2.7), mat(Y.cube), S.CUBES.length), o = new T.Object3D(); m.castShadow = m.receiveShadow = true;
+    S.CUBES.forEach((c, i) => { o.position.set(c.x, 1.2, c.z); o.rotation.y = c.a + (rnd()-.5)*.5; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); scene.add(m); }
 
   // Gegenstände
   const lathe = pts => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 36);
@@ -452,10 +467,10 @@ function makeView(THREE, canvas, smoothEdges) {
     candy(g, r) { mesh(sph(r*.62), '#ff5f86', 0, r*.62, 0, g); for (const s of [-1, 1]) { const m = mesh(new T.ConeGeometry(r*.45, r*.6, 10), '#ffd9e2', s*r*.75, r*.62, 0, g); m.rotation.z = s*HP; } },
     books(g, r) { ['#d9553c','#eec04a','#35668f'].forEach((c, i) => { const b = new T.Group(); b.position.y = i*2.2; b.rotation.y = [.2,-.15,.45][i]; g.add(b); mesh(box(r*1.5, 2, r*1.12), c, 0, 1, 0, b); mesh(box(r*1.46, 1.5, r*1.13), '#fff6e3', .25, 1, .12, b); }); }
   };
-  S.PROPS.forEach(p => { const g = new T.Group(); g.position.set(p[1], 0, p[2]); g.rotation.y = rnd()*.8-.4; scene.add(g); make[p[0]](g, p[3]); });
+  S.PROPS.forEach(p => { const g = new T.Group(); g.position.set(p[1], 0, p[2]); g.rotation.y = rnd()*.8-.4; g.scale.setScalar(p[4]); scene.add(g); make[p[0]](g, p[5]); });
   // Krümel und Besteck (nur Deko)
-  { const m = new T.InstancedMesh(new T.IcosahedronGeometry(.32, 0), mat(Y.crumb), 130), o = new T.Object3D(); m.castShadow = true; for (let i = 0; i < 130; i++) { const near = i < 70 && Y === THEMES.kueche, q = near ? { x: S.at(S.RAMPS[0].i+rnd()*16-4).x, z: -42+(rnd()-.5)*16 } : { x: (rnd()-.5)*(TX*2-8), z: (rnd()-.5)*(TZ*2-6) }; if (!near && S.track.pts.some(w => Math.hypot(w.x-q.x, w.z-q.z) < S.HALF+1)) { o.scale.setScalar(0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); continue; } o.position.set(q.x, .15, q.z); o.scale.setScalar(.4+rnd()); o.rotation.set(rnd()*6, rnd()*6, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } scene.add(m);
-    if (Y === THEMES.kueche) { const st = mat('#cfd6da', { metalness: .6, roughness: .3 }), sp = new T.Group(); sp.position.set(-16, .3, -31.5); sp.rotation.y = -1.45; scene.add(sp); mesh(box(1, .4, 13), st, 0, 0, 0, sp); const b = mesh(sph(2), st, 0, .1, 8, sp); b.scale.set(1, .3, 1.5); } }
+  { const m = new T.InstancedMesh(new T.IcosahedronGeometry(.32, 0), mat(Y.crumb), 130), o = new T.Object3D(); m.castShadow = true; for (let i = 0; i < 130; i++) { const near = i < 70 && Y === THEMES.kueche, q = near ? { x: S.at(S.RAMPS[0].i+rnd()*16-4).x, z: S.at(S.RAMPS[0].i).z+(rnd()-.5)*22 } : { x: (rnd()-.5)*(TX*2-8), z: (rnd()-.5)*(TZ*2-6) }; if (!near && S.track.pts.some(w => Math.hypot(w.x-q.x, w.z-q.z) < S.HALF+1)) { o.scale.setScalar(0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); continue; } o.position.set(q.x, .15, q.z); o.scale.setScalar(.4+rnd()); o.rotation.set(rnd()*6, rnd()*6, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); } scene.add(m);
+    if (Y === THEMES.kueche) { const st = mat('#cfd6da', { metalness: .6, roughness: .3 }), sp = new T.Group(); sp.position.set(-32, .3, -62); sp.scale.setScalar(1.8); sp.rotation.y = -1.45; scene.add(sp); mesh(box(1, .4, 13), st, 0, 0, 0, sp); const b = mesh(sph(2), st, 0, .1, 8, sp); b.scale.set(1, .3, 1.5); } }
 
   bake(scene);
   // Kart: Sardinendose, Kronkorken-Räder, Korken als Fahrer
@@ -521,12 +536,12 @@ function makeView(THREE, canvas, smoothEdges) {
       else {
         const target = mode === 'end' ? k.h+Math.PI*.8+Math.sin(t*.3)*.4 : k.dir - (k.drift ? k.drift*.1 : 0);
         if (camH === null) camH = target; camH += S.wrap(target-camH)*(1-Math.exp(-(mode === 'end' ? 2 : 6.5)*dt));
-        const d = 7.4+k.boost*.7, cs = Math.sin(camH), cc = Math.cos(camH); shake = Math.max(0, shake-dt*2.5);
+        const d = 8.2+k.boost*.9, cs = Math.sin(camH), cc = Math.cos(camH); shake = Math.max(0, shake-dt*2.5);
         if (cy === null) { cy = k.y; cPitch = 0; } cPitch += ((k.air || k.fall ? cPitch*.6 : k.gp)-cPitch)*Math.min(1, dt*4.5);
         cy += (k.y-cy)*(1-Math.exp(-dt*(k.air ? 5 : 16)));   // Sprünge weich, Hügel direkt
-        if (!k.fall) cam.position.set(k.x-cs*d, cy-cPitch*d*.8+3.9+(Math.random()-.5)*shake*.5, k.z-cc*d);
+        if (!k.fall) cam.position.set(k.x-cs*d, cy-cPitch*d*.8+4.3+(Math.random()-.5)*shake*.5, k.z-cc*d);
         look.set(k.x+cs*5, (k.fall ? k.y : cy)+1.2+cPitch*4, k.z+cc*5); cam.lookAt(look);
-        const f = 60+Math.max(0, k.v-15)*.45+(k.boost > 0 ? 7 : 0); fov += (f-fov)*Math.min(1, dt*5); cam.fov = fov; if (mode !== 'end') cam.rotateZ(-rollA - tip*.45);
+        const f = 61+Math.max(0, k.v-15)*.45+(k.boost > 0 ? 8 : 0); fov += (f-fov)*Math.min(1, dt*5); cam.fov = fov; if (mode !== 'end') cam.rotateZ(-rollA - tip*.45);
       }
       cam.updateProjectionMatrix(); R.render(scene, cam);
     },
@@ -539,10 +554,10 @@ function makeView(THREE, canvas, smoothEdges) {
 const $ = id => document.getElementById(id), stage = $('stage');
 const KEY = 'tischflitzer1', store = { sens: 28, touch: false, roll: true, snd: true, fps: false, aa: false, map: 0, times: {} };
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
-if (store.best) { store.times.kueche ||= { best: store.best, bestT: store.bestT }; delete store.best; delete store.bestT; }   // Zeiten aus der ersten Version übernehmen
+if (store.best) { store.times.kueche ||= { best: store.best, bestT: store.bestT }; delete store.best; delete store.bestT; }   // Zeiten aus der ersten Version; die Endung 2 steht für die großen Strecken
 if (!SIM.TRACKS[store.map]) store.map = 0;
 SIM.use(store.map);
-const rec = () => store.times[SIM.def.id] ||= {};
+const rec = () => store.times[SIM.def.id+'2'] ||= {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 const phone = matchMedia('(pointer:coarse)').matches;
 const view = makeView(THREE, $('c'), store.aa); view.load();
@@ -687,7 +702,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 // Streckenwahl
 let mapS = .6;
 function drawMap() { const X = SIM.TABLE.x+4, Z = SIM.TABLE.z+4, d = 'M'+SIM.track.pts.filter((_, i) => i%4 === 0).map(p => p.x.toFixed(1)+' '+p.z.toFixed(1)).join('L')+'Z'; $('map').setAttribute('viewBox', `${-X} ${-Z} ${2*X} ${2*Z}`); $('map').querySelectorAll('path').forEach(p => p.setAttribute('d', d)); mapS = Math.min(108/(2*X), 68/(2*Z)); }
-function chips() { $('tracks').replaceChildren(...SIM.TRACKS.map((t, i) => { const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), z = store.times[t.id]?.best; n.textContent = t.name; s.textContent = z ? 'Beste Runde '+fmt(z) : t.info; b.append(n, s); b.setAttribute('aria-pressed', i === store.map); b.onclick = () => pick(i); return b; })); }
+function chips() { $('tracks').replaceChildren(...SIM.TRACKS.map((t, i) => { const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), z = store.times[t.id+'2']?.best; n.textContent = t.name; s.textContent = z ? 'Beste Runde '+fmt(z) : t.info; b.append(n, s); b.setAttribute('aria-pressed', i === store.map); b.onclick = () => pick(i); return b; })); }
 function pick(i) { if (i !== store.map) { store.map = i; save(); SIM.use(i); view.load(); drawMap(); k = SIM.newKart(); old.k = null; layout(); view.warm(); } chips(); }
 function menu() { locked = false; k = SIM.newKart(); view.reset(); mode = 'title'; chips(); show('title'); layout(); }
 const dot = $('dot'), knob = $('gauge').firstChild; let knobC = '#fff';
