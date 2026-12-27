@@ -88,7 +88,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
     <h2>Pause</h2>
     <div class="row"><button id="resume" class="big">Weiter</button><button id="again" class="sec">Neustart</button><button id="calib" class="sec">Neigung neu ausrichten</button></div>
     <div class="row"><label>Lenkung <input id="sens" type="range" min="14" max="50" step="1"> <span id="sensT"></span></label><span id="live"></span></div>
-    <div class="row"><label><input id="useTouch" type="checkbox"> Mit Daumen lenken</label><label><input id="roll" type="checkbox"> Horizont gleicht Neigung aus</label><label><input id="snd" type="checkbox"> Ton</label><label><input id="showFps" type="checkbox"> Leistung anzeigen</label></div>
+    <div class="row"><label><input id="useTouch" type="checkbox"> Mit Daumen lenken</label><label><input id="roll" type="checkbox"> Horizont gleicht Neigung aus</label><label><input id="snd" type="checkbox"> Ton</label><label><input id="aa" type="checkbox"> Kanten glätten (kostet Leistung)</label><label><input id="showFps" type="checkbox"> Leistung anzeigen</label></div>
   </div></section>
   <section id="sensor" class="screen" hidden><div class="card">
     <h2>Neigung klappt hier noch nicht</h2><p id="why"></p>
@@ -240,9 +240,10 @@ const SIM = (() => {
   return { CFG, TABLE, HALF, track, at, nearest, wrap, START, PROPS, RAMPS, PADS, CUBES, newKart, step };
 })();
 /* ===== GRAFIK: Küchentisch, Strecke, Kart ===== */
-function makeView(THREE, canvas) {
+function makeView(THREE, canvas, smoothEdges) {
   const T = THREE, S = SIM, HP = Math.PI/2;
-  const R = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' });
+  // Kantenglättung zusammen mit powerPreference 'high-performance' bremst manche iPhones auf 20 Bilder/s (WebKit-Fehler 276959)
+  const R = new T.WebGLRenderer({ canvas, antialias: smoothEdges, alpha: false, stencil: false });
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
   const scene = new T.Scene(); scene.background = new T.Color('#f3d9ae'); scene.fog = new T.Fog('#f3d9ae', 150, 480);
   const cam = new T.PerspectiveCamera(62, 2, 0.3, 700);
@@ -380,7 +381,7 @@ function makeView(THREE, canvas) {
   // Statisches nicht jedes Bild neu berechnen
   scene.updateMatrixWorld(true); const moving = new Set(); [kart, blob, cam].forEach(o => o.traverse(c => moving.add(c))); scene.traverse(o => { if (!moving.has(o)) o.matrixAutoUpdate = false; });
   R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;
-  let rollNow = 0, camH = null, yaw = 0, spin = 0, fov = 62, shake = 0, ratio = Math.min(1.75, devicePixelRatio || 1), slow = 0, seenF = 0, W = 2, H = 1, lean = 0;
+  let rollNow = 0, camH = null, yaw = 0, spin = 0, fov = 62, shake = 0, ratio = Math.min(smoothEdges ? 1.75 : 2, devicePixelRatio || 1), slow = 0, seenF = 0, W = 2, H = 1, lean = 0;
   const cp = new T.Vector3(), look = new T.Vector3();
   const api = {
     resize(w, h) { W = w; H = h; R.setPixelRatio(ratio); R.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); },
@@ -424,11 +425,11 @@ function makeView(THREE, canvas) {
 }
 /* ===== STEUERUNG, TON UND ABLAUF ===== */
 const $ = id => document.getElementById(id), stage = $('stage');
-const KEY = 'tischflitzer1', store = { sens: 28, touch: false, roll: true, snd: true, fps: false, best: null, bestT: null };
+const KEY = 'tischflitzer1', store = { sens: 28, touch: false, roll: true, snd: true, fps: false, aa: false, best: null, bestT: null };
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 const phone = matchMedia('(pointer:coarse)').matches;
-const view = makeView(THREE, $('c'));
+const view = makeView(THREE, $('c'), store.aa);
 let mode = 'title', k = SIM.newKart(), T0 = 0, count = 0, msgT = 0, acc = 0, last = performance.now();
 
 /* --- Bühne: bleibt immer im Querformat und fest zum Gerät, auch wenn das Handy den Bildschirm dreht.
@@ -561,6 +562,7 @@ const sensT = () => $('sensT').textContent = store.sens < 23 ? 'direkt' : store.
 $('sens').value = store.sens; sensT(); $('sens').oninput = e => { store.sens = +e.target.value; sensT(); save(); };
 $('useTouch').onchange = e => { if (!e.target.checked && phone && !gyro) needTilt(() => show('pause')); else { setTouch(e.target.checked); save(); } };
 $('roll').checked = store.roll; $('roll').onchange = e => { store.roll = e.target.checked; save(); };
+$('aa').checked = store.aa; $('aa').onchange = e => { store.aa = e.target.checked; save(); location.reload(); };
 $('showFps').checked = store.fps; $('fps').hidden = !store.fps; $('showFps').onchange = e => { store.fps = e.target.checked; $('fps').hidden = !store.fps; save(); };
 $('snd').checked = store.snd; $('snd').onchange = e => { store.snd = e.target.checked; if (master) master.gain.value = store.snd ? .5 : 0; save(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); ac?.suspend?.(); } else ac?.resume?.(); });
@@ -593,10 +595,11 @@ function smooth() {
   const a = Math.min(1, acc*120); for (const n of LERP) shown[n] = old[n]+(k[n]-old[n])*a; for (const n of TURN) shown[n] = old[n]+SIM.wrap(k[n]-old[n])*a; return shown;
 }
 // Leistungsanzeige
-let mN = 0, mT = 0, mBad = 0, fps = 0, bad = 0, hudT = 0;
-function meter(dt) { mN++; mT += dt; if (dt > .025) mBad++; if (mT > 1) { fps = Math.round(mN/mT); bad = mBad; mN = mT = mBad = 0; if (store.fps) $('fps').textContent = `${fps} Bilder/s · ${bad} Hänger · Auflösung ${view.ratio().toFixed(2)}`; } }
+let mJs = 0, mN = 0, mT = 0, mBad = 0, fps = 0, bad = 0, hudT = 0;
+function meter(dt) { mN++; mT += dt; if (dt > .025) mBad++; if (mT > 1) { fps = Math.round(mN/mT); bad = mBad; const js = mJs/mN; mJs = 0; mN = mT = mBad = 0; if (store.fps) $('fps').textContent = `${fps} Bilder/s · ${bad} Hänger · Rechnen ${js.toFixed(1)} ms · Auflösung ${view.ratio().toFixed(2)}${store.aa ? ' · geglättet' : ''}`;  } }
 
 function frame(now) {
+  const t0 = performance.now();
   let dt = Math.min(.1, Math.max(.001, (now-last)/1000)); last = now;
   meter(dt);
   for (const f of [1/120, 1/60, 1/30]) if (Math.abs(dt-f) < .0015) dt = f;         // Safari misst nur auf ganze Millisekunden, das glätten if (mode !== 'pause') T0 += dt;
@@ -622,6 +625,7 @@ function frame(now) {
   if (mode === 'pause') put('live', gyro ? `Neigung gerade: ${Math.abs(Math.round(tilt-zero))}° ${tilt-zero < -1 ? 'links' : tilt-zero > 1 ? 'rechts' : ''}` : 'Kein Neigungssensor aktiv');
   engine();
   view.draw(smooth(), dt, mode, T0, store.roll && gyro && !touchOn() ? rollT*Math.PI/180*.5 : 0);
+  mJs += performance.now()-t0;
   if (!window.__stop) requestAnimationFrame(frame);
 }
 layout(); view.warm(); setTouch(store.touch); $('go').disabled = false; $('go').textContent = 'Losfahren';
