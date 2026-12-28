@@ -1,7 +1,9 @@
 // Erst das Netz fragen (damit Updates sofort ankommen), ohne Netz aus dem Speicher
 const CACHE = 'tischflitzer';
+// Frühstückstisch und Kart sofort speichern; die anderen Strecken, sobald man sie einmal geöffnet hat
 const FILES = ['./', 'index.html', 'three.module.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
-  ...['atlas.webp', 'raum.webp', 'tisch.webp', 'strasse.webp', 'cloth.webp', 'road.webp', 'garden.webp', 'umgebung.webp', 'netze.json', 'netze.bin.gz'].map(n => 'assets/kueche/'+n)];
+  ...['kart.webp', 'netze.json', 'netze.bin.gz'].map(n => 'assets/kart/'+n),
+  ...['atlas.webp', 'raum.webp', 'tisch.webp', 'strasse.webp', 'cloth.webp', 'road.webp', 'garden.webp', 'umgebung.webp', 'rand.webp', 'randlicht.webp', 'netze.json', 'netze.bin.gz'].map(n => 'assets/kueche/'+n)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

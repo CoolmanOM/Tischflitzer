@@ -193,8 +193,57 @@ for r in range(ROWS):
             f=bm.faces.new((prev[0],prev[1],c[1],c[0])); f.normal_update()
             for l,(s,j) in zip(f.loops,((0,i-1),(1,i-1),(1,i),(0,i))): l[ut].uv=(s,j/per); l[ul].uv=(.004+.992*(j-a0)/(a1-a0),(r+.03+.94*s)/ROWS)
         prev=c
-o=bm2(bm,M('road','#fff',img='/home/claude/kart/bl/road.png')); strasse=o
+o=bm2(bm,M('road','#fff',img='/home/claude/kart/bl/r_kueche.png')); strasse=o
 if o.data.polygons[0].normal.z<0: o.data.flip_normals()
+def heli(pts,r,mats,tw=.5,seg=16,baender=4):
+    # Rohr mit sauber mitlaufenden Spiralstreifen
+    P=[Vector(p) for p in pts]; Q=[P[0]]; 
+    for a,b in zip(P,P[1:]):
+        n=max(1,int((b-a).length/(r*.9))); Q+=[a.lerp(b,k/n) for k in range(1,n+1)]
+    P=Q; n=len(P); bm=bmesh.new(); rows=[]; L=0; f=len(mats)*2
+    for i,p in enumerate(P):
+        if i: L+=(p-P[i-1]).length
+        t=(P[min(n-1,i+1)]-P[max(0,i-1)]).normalized(); s=t.cross(Vector((0,0,1))); s=s.normalized() if s.length>.01 else Vector((1,0,0)); w=s.cross(t); rows.append([bm.verts.new(p+(s*math.cos(a)+w*math.sin(a))*r) for a in[2*math.pi*k/seg+L*tw/r*.5 for k in range(seg)]])
+    for i in range(n-1):
+        for k in range(seg): q=bm.faces.new((rows[i][k],rows[i][(k+1)%seg],rows[i+1][(k+1)%seg],rows[i+1][k])); q.material_index=(k*baender//seg)%len(mats)
+    a=bm.faces.new(rows[0][::-1]); b=bm.faces.new(rows[-1]); a.material_index=b.material_index=1; bmesh.ops.recalc_face_normals(bm,faces=bm.faces); o=bm2(bm,mats[0],True); [o.data.materials.append(m) for m in mats[1:]]; return o
+
+# --- Leitplanken mit eigener, sauberer Streifen-Oberfläche ---
+RAND=[]
+def rand(L,r): RAND.append(([Vector(p) for p in L],r))
+def bau_rand():
+    global cur
+    if not RAND: return
+    alt=cur; cur='rand'; G['rand']=[]; SEG=14; bm=bmesh.new(); ut=bm.loops.layers.uv.new('tile'); ul=bm.loops.layers.uv.new('licht'); R0=RAND[0][1]; um=2*math.pi*R0; n=2048; teile=[]; p=30.
+    laenge=lambda P:[0]+[sum((b-a).length for a,b in zip(P[:k+1],P[1:k+1])) for k in range(1,len(P))]
+    data=[(P,laenge(P)) for P,_ in RAND]
+    while True:   # größte Auflösung suchen, bei der alles in ein Bild passt
+        W=(n-8)/p; hz=um*p+5; reihen=int(n//hz); x=0; y=0; plan=[]; ok=True
+        for P,S in data:
+            a=0
+            while a<len(P)-1:
+                b=a+1
+                while b<len(P)-1 and S[b+1]-S[a]<=W-x: b+=1
+                if S[b]-S[a]>W-x:
+                    y+=1; x=0; continue
+                plan.append((P,S,a,b,x,y)); x+=S[b]-S[a]+8/p; a=b
+                if x>W-3: y+=1; x=0
+        if y<reihen: break
+        p*=.97
+    for P,S,a,b,x,y in plan:
+        prev=None
+        for i in range(a,b+1):
+            t=(P[min(len(P)-1,i+1)]-P[max(0,i-1)]).normalized(); s=t.cross(Vector((0,0,1))).normalized(); w=s.cross(t); c=[bm.verts.new(P[i]+(s*math.cos(q)+w*math.sin(q))*R0) for q in[-math.pi/2+2*math.pi*k/SEG for k in range(SEG+1)]]
+            if prev:
+                for k in range(SEG):
+                    fc=bm.faces.new((prev[k],prev[k+1],c[k+1],c[k]))
+                    for l,(kk,ii) in zip(fc.loops,((k,i-1),(k+1,i-1),(k+1,i),(k,i))): l[ut].uv=(S[ii]/STREIF,kk/SEG); l[ul].uv=((4+(x+S[ii]-S[a])*p)/n,(y*hz+2+kk/SEG*um*p)/n)
+            prev=c
+    o=bm2(bm,M('rand','#ffffff',rough=RANDR,img='/home/claude/kart/bl/s_%s.png'%ID),True); m=o.data; f=m.polygons[3]; 
+    P=RAND[0][0]; 
+    if f.normal.dot(f.center-min(P,key=lambda q:(q-f.center).length))<0: m.flip_normals()
+    m.normals_split_custom_set([(0,0,0)]*len(m.loops)) if 0 else None; print('Rand',len(plan),'Stücke',round(p,1),'Pixel je Einheit'); cur=alt
+STREIF,RANDR=5.2,.42
 cur='atlas'
 def strip(rows,mat,smooth=False):
     bm=bmesh.new(); pv=None
@@ -215,9 +264,10 @@ for s in(1,-1):   # Unterbau und Strohhalm-Leitplanken
         elif seg: wall(seg,i); seg=[]
         if q(i)[6 if s>0 else 7]: rail.append(at(i,s*(H+.15),.72))
         elif rail:
-            if len(rail)>3: tube(rail,.72,None,seg=12,mats=(strohr,strohw),stripe=3.2)
+            if len(rail)>3: (rand(rail,.72),[sph(.70,strohr,Matrix.Translation(e),14,9) for e in(rail[0],rail[-1])])
             rail=[]
     if seg: wall(seg,N)
+bau_rand()
 for c in D['CUBES']: 
     a=random.uniform(-.25,.25); box(2.7,2.7,2.4,zucker,T(c['x'],-c['z'],1.2,rz=c['a']+a),.28,2)
 for rp in D['RAMPS']:
@@ -260,7 +310,7 @@ for x,y,a in((-34,62,.2),(120,-88,2.9),(-128,-6,1.3),(30,-52,.5),(-60,-28,.3),(6
 # --- Tisch ---
 cur='tisch'; bm=bmesh.new(); ut=bm.loops.layers.uv.new('tile'); ul=bm.loops.layers.uv.new('licht'); f=bm.faces.new([bm.verts.new(v) for v in((-TX,-TZ,0),(TX,-TZ,0),(TX,TZ,0),(-TX,TZ,0))])
 for l in f.loops: c=l.vert.co; l[ut].uv=(c.x/16,c.y/16); l[ul].uv=((c.x+TX)/2/TX,(c.y+TZ)/2/TZ)
-tisch=bm2(bm,M('cloth','#fff',img='/home/claude/kart/bl/cloth.png'),False)
+tisch=bm2(bm,M('cloth','#fff',img='/home/claude/kart/bl/t_kueche.png'),False)
 # --- Küche ---
 cur='raum'; F=-185; wand=M('wand','#efd3a4','#f5dfb8',.012,.9); wandg=M('wandg','#7fa58f','#8cb29b',.012,.9); diele=M('diele','#9c6a3e','#c08c58',.05,.5,(1,.12,1)); fuge=M('fuge','#6e4526',rough=.8); front=M('front','#7fa99a','#8bb5a5',.02,.4); platte=M('platte','#8a5630','#ab7444',.06,.35,(.15,1,1)); rahm=M('rahm','#f7efdf','#fffaf0',.05,.4); vorh=M('vorh','#e8a98a','#f3c3a5',.03,.9); terr=M('terr','#b9613c','#cf7b52',.08,.8); kach=M('kach','#eef0e6','#fbfaf2',.06,.2); buch=[M('b%d'%i,c,rough=.7) for i,c in enumerate(('#b5452f','#dca33a','#35726f','#5b6f9c','#e9d9b8','#8c4a5a'))]; himmel=M('decke','#f2e4c8','#f8eed8',.02,.9); licht=M('licht','#fff1c8',rough=.6)
 Wx,Wb,Wf,Wt=565,448,-507,330
@@ -354,7 +404,7 @@ strip([[Vector((*c,0)),Vector((*(c+n*.9),-1)),Vector((*(c+n*(1.6+math.sin(i*.55)
 # --- Garten hinter dem Fenster ---
 cur='aussen'; bm=bmesh.new(); ut=bm.loops.layers.uv.new('tile'); f=bm.faces.new([bm.verts.new(v) for v in((wx0-160,Wb+90,wz0-90),(wx1+160,Wb+90,wz0-90),(wx1+160,Wb+90,wz1+90),(wx0-160,Wb+90,wz1+90))])
 for l,uv in zip(f.loops,((0,0),(1,0),(1,1),(0,1))): l[ut].uv=uv
-bm2(bm,M('garden','#fff',img='/home/claude/kart/bl/garden.png'),False)
+bm2(bm,M('garden','#fff',img='/home/claude/kart/bl/g_kueche.png'),False)
 # --- Licht ---
 S=Vector((-190,205,205)).normalized(); l=bpy.data.lights.new('s','SUN'); l.energy=7.2; l.color=(1,.79,.53); l.angle=.034; so=bpy.data.objects.new('s',l); so.rotation_euler=S.to_track_quat('Z','Y').to_euler(); sc.collection.objects.link(so)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=next(n for n in w.node_tree.nodes if n.type=='BACKGROUND'); bg.inputs[0].default_value=(.74,.82,1,1); bg.inputs[1].default_value=.40
@@ -372,5 +422,6 @@ for y in(-60,75): bar((-400,y),(400,y),5)
 for i in range(120): 
     a=R()*6.28; d=R()**.7; c=Vector((-232+math.cos(a)*d*75,-10+math.sin(a)*d*110)); sph(8,mt,Matrix.Translation(C+u*c.x+v*c.y)@T(rx=R()*3,ry=R()*3,s=(1.4,.7,.1)),8,5)
 for o in G['gobo']: o.visible_camera=False; o.visible_diffuse=False
+THEMA=dict(sonne=[-190,205,205],licht=[1,.79,.53])
 sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.max_bounces=5; sc.cycles.diffuse_bounces=4; sc.cycles.caustics_reflective=False
 print('Objekte',{k:(len(v),sum(len(o.data.polygons) for o in v)) for k,v in G.items()})

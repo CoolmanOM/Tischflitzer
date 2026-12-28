@@ -1,0 +1,90 @@
+# --- Küche ---
+cur='raum'; F=-185; wand=M('wand','#efd3a4','#f5dfb8',.012,.9); wandg=M('wandg','#7fa58f','#8cb29b',.012,.9); diele=M('diele','#9c6a3e','#c08c58',.05,.5,(1,.12,1)); fuge=M('fuge','#6e4526',rough=.8); front=M('front','#7fa99a','#8bb5a5',.02,.4); platte=M('platte','#8a5630','#ab7444',.06,.35,(.15,1,1)); rahm=M('rahm','#f7efdf','#fffaf0',.05,.4); vorh=M('vorh','#e8a98a','#f3c3a5',.03,.9); terr=M('terr','#b9613c','#cf7b52',.08,.8); kach=M('kach','#eef0e6','#fbfaf2',.06,.2); buch=[M('b%d'%i,c,rough=.7) for i,c in enumerate(('#b5452f','#dca33a','#35726f','#5b6f9c','#e9d9b8','#8c4a5a'))]; himmel=M('decke','#f2e4c8','#f8eed8',.02,.9); licht=M('licht','#fff1c8',rough=.6)
+Wx,Wb,Wf,Wt=565,448,-507,330
+for i in range(30): box(2*Wx,31.4,4,diele,T(0,Wf+16+i*32,F-2+(i%3)*.15),.5,1)
+box(2*Wx,970,3,fuge,T(0,-30,F-4),0)
+wx0,wx1,wz0,wz1=-330,70,22,250   # Fensteröffnung
+box(wx0+Wx,8,Wt-F,wand,T((wx0-Wx)/2,Wb,(Wt+F)/2),0); box(Wx-wx1,8,Wt-F,wand,T((wx1+Wx)/2,Wb,(Wt+F)/2),0); box(wx1-wx0,8,wz0-F,wand,T((wx0+wx1)/2,Wb,(wz0+F)/2),0); box(wx1-wx0,8,Wt-wz1,wand,T((wx0+wx1)/2,Wb,(Wt+wz1)/2),0)
+for x in(Wx,-Wx): box(8,960,Wt-F,wandg if x<0 else wand,T(x,-30,(Wt+F)/2),0)
+box(2*Wx,8,Wt-F,wand,T(0,Wf,(Wt+F)/2),0)
+dec=box(2*Wx,970,6,himmel,T(0,-30,Wt),0); balk=[box(2*Wx,20,22,holz,T(0,y,Wt-12),2) for y in(-380,-190,0,190,380)]
+for x in(wx0,wx1,(wx0+wx1)/2,(wx0*3+wx1)/4,(wx0+wx1*3)/4): box(12 if x in(wx0,wx1) else 8,14,wz1-wz0,rahm,T(x,Wb-3,(wz0+wz1)/2),1.5,2)
+for z in(wz0,wz1,wz0+(wz1-wz0)*.62): box(wx1-wx0+12,14,12 if z in(wz0,wz1) else 7,rahm,T((wx0+wx1)/2,Wb-3,z),1.5,2)
+box(wx1-wx0+50,34,7,rahm,T((wx0+wx1)/2,Wb-16,wz0-6),2)
+for x0,x1 in((wx0-62,wx0+26),(wx1-26,wx1+62)):
+    rows=[]
+    for j in range(14): z=wz1+30-j/13*(wz1+30-wz0+34); pin=1-.32*math.exp(-((j-9)/2.2)**2); rows.append([Vector(((x0+x1)/2+(t/40-.5)*(x1-x0)*pin,Wb-26+math.sin(t*.95)*6*pin,z)) for t in range(41)])
+    strip(rows,vorh,True)
+tube([(wx0-85,Wb-26,wz1+32),(wx1+85,Wb-26,wz1+32)],3,holzd,seg=10)
+def topf(x,y,z,r,art): 
+    global X; X=T(x,y,z,s=r); lathe(curve([(0,0),(.62,0),(.68,.1),(.9,1.25)],3)+[(1,1.25),(1.0,1.5),(.86,1.5),(.84,1.3),(0,1.3)],terr,None,24)
+    if art==0:
+        for i in range(46): a=R()*6.28; e=R()*1.2; sph(.3,[gruen,gruend][i%2],T(math.cos(a)*e*.95,math.sin(a)*e*.95,1.7+R()*1.5*(1.3-e*.6),rx=R(),rz=R()*6,s=(1.2,.7,.35)),8,5)
+    else:
+        for i in range(11): a=i*.6; l=1.6+R()*1.4; tube(curve([(0,0,1.3),(math.cos(a)*.4,math.sin(a)*.4,1.3+l*.7),(math.cos(a)*(.8+R()*.6),math.sin(a)*(.8+R()*.6),1.3+l*(.8+R()*.3))],4),[.05,.1,.15,.19,.2,.18,.14,.07,.02],[gruen,gruend][i%2],seg=5)
+    X=Matrix()
+for i,(x,r) in enumerate(((-290,17),(-232,13),(-60,14),(20,18))): topf(x,Wb-22,wz0-3,r,i%2)
+# Küchenzeile
+top=-34; box(1010,92,8,platte,T(-40,Wb-48,top-4),2,2); box(990,74,14,fuge,T(-40,Wb-44,F+7),0)
+for i in range(12):
+    x=-40-990/2+41+i*82.5; box(79,78,top-F-22,front,T(x,Wb-44,(top+F)/2+3),2,2); box(60,5,top-F-52,M('front2','#729c8d','#7ea899',.02,.4),T(x,Wb-85,(top+F)/2-6),2,2); sph(3.4,holz,T(x+(26 if i%2 else -26),Wb-90,top-34),14,9)
+for i in range(18):
+    for j in range(2): box(26.5,3,26.5,kach,T(108+i*28,Wb-7,top+16+j*28),.8,1)
+def regal(x,y,z,w,rot_=0,n=9,was=0):
+    global X; X=T(x,y,z,rz=rot_); box(w,34,5,holz,T(0,0,0),1.2,2)
+    for s in(-1,1): box(4,28,18,holzd,T(s*w*.4,2,-11),1,1)
+    k=-w/2+14
+    while k<w/2-12:
+        c=int(R()*5) if was==0 else was
+        if c==0: r=9; lathe(curve([(0,0),(r,0),(r,18),(r*.8,22)],3),[honig,marm,teig,gruend,creme][int(R()*5)],T(k+r,0,2.5),20); lathe([(r*.85,22),(r*.9,23),(r*.9,28),(0,28)],holzd,T(k+r,0,2.5),20); k+=r*2+5
+        elif c==1: 
+            for b in range(int(3+R()*4)): t=5+R()*5; hh=28+R()*16; box(t,24,hh,buch[int(R()*6)],T(k+t/2,0,2.5+hh/2),.6,1); k+=t+.4
+            k+=5
+        elif c==2: r=10; 
+        if c==2: 
+            for b in range(4): lathe(curve([(0,b*3),(r*.5,b*3),(r*1.05,b*3+7),(r*1.0,b*3+7),(0,b*3+2)],3),[weiss,teal,creme,rosa][b],T(k+r,0,2.5),22)
+            k+=r*2+6
+        elif c==3: r=8; X2=X; topf(X2.translation.x+math.cos(rot_)*(k+r),X2.translation.y+math.sin(rot_)*(k+r),z+2.5,8,int(R()*2)); X=X2; k+=r*2+6
+        elif c==4: r=9; lathe(curve([(0,0),(r*.8,0),(r,3),(r,14),(r*.9,15),(r*.85,13)],3),[rot,blau,gelb,teal][int(R()*4)],T(k+r,0,2.5),22); torus(5,1.3,rot if 0 else creme,T(k+r*2.1,0,10,rx=math.pi/2),16,6); k+=r*2+12
+    X=Matrix()
+for z in(70,130,190): regal(260,Wb-24,z,300)
+for z in(-60,0,60,120): regal(Wx-24,-60,z,380,-math.pi/2)
+regal(-Wx+24,150,90,220,math.pi/2); regal(-Wx+24,150,150,220,math.pi/2)
+for z in(-90,-30,30,90): regal(-300,Wf+24,z,260,math.pi,was=1 if z<40 else 0)
+# Kühlschrank, Wasserkessel, Lampen, Bilder, Uhr
+kuehl=M('kuehl','#e58d73','#ec9c83',.02,.25); box(120,96,300,kuehl,T(485,Wb-56,F+150),16,5); box(112,4,3,fuge,T(485,Wb-105,F+205),0); 
+for z in(228,150): tube([(440,Wb-106,F+z),(440,Wb-112,F+z+4),(440,Wb-112,F+z+34),(440,Wb-106,F+z+38)],2.4,metall,seg=8)
+X=T(180,Wb-52,top,s=1.0); lathe(curve([(0,0),(22,0),(25,4),(22,20),(12,30),(0,32)],4),rot,None,30); sph(3.5,holzd,T(0,0,35),12,8); tube(curve([(20,0,10),(32,0,18),(36,0,27)],4),[4,3.8,3.5,3.2,3,2.8,2.6,2.4,2.2],rot,seg=8); tube(curve([(-15,0,26),(-14,0,44),(14,0,44),(15,0,26)],5),2,holzd,seg=8); X=Matrix()
+box(70,34,34,holz,T(-430,Wb-50,top+17),8,4); box(60,3,22,holzd,T(-430,Wb-68,top+17),4,2)
+X=T(-160,Wb-34,top); tube(curve([(0,0,0),(0,0,30),(0,-10,42),(0,-24,38),(0,-26,28)],5),2.6,metall,seg=10); box(70,40,3,metall,T(0,-14,1),1,1); X=Matrix()
+for x in(-120,0,120): tube([(x,10,Wt),(x,10,232)],.8,tinte,seg=6); lathe(curve([(4,34),(9,32),(26,14),(34,0),(32,0),(24,12),(6,29)],4),[rot,creme,teal][(x+120)//120],T(x,10,200),32); sph(9,licht,T(x,10,204),16,10)
+def bild(x,y,z,w,h,r,c1,c2): 
+    global X; X=T(x,y,z,rz=r); box(w,4,h,holzd,None,1.5,2); box(w-10,2,h-10,papier,T(0,-2.4,0),.3,1); sph(min(w,h)*.24,c1,T(-w*.08,-3.2,h*.05,s=(1,.06,1)),18,10); sph(min(w,h)*.15,c2,T(w*.16,-3.6,-h*.1,s=(1.3,.06,1)),16,8); X=Matrix()
+bild(-Wx+8,-120,70,110,140,math.pi/2,orange,gruen); bild(-Wx+8,-260,100,90,90,math.pi/2,beere,gruend); bild(120,Wf+8,80,190,130,math.pi,teal,gelb); bild(330,Wf+8,110,110,140,math.pi,rosa,honig); bild(Wx-8,240,90,120,150,-math.pi/2,blaub,gruen)
+X=T(-450,Wb-8,130,rx=math.pi/2); lathe(curve([(0,0),(34,0),(36,3),(34,7),(30,6)],3),rot,None,36); lathe([(30,4),(0,4)],papier); box(2.4,20,1,tinte,T(0,8,5),.3,1); box(2.4,14,1,tinte,T(6,3,5,rz=-1.2),.3,1); X=Matrix()
+# Sofa-Bank vorne, Stühle
+box(330,90,60,M('sofa','#c8694a','#d57d5d',.03,.95),T(260,Wf+60,F+45),14,5); box(330,34,80,M('sofa','#c8694a'),T(260,Wf+34,F+95),14,5)
+for i in range(3): box(70,26,64,[gelb,creme,teal][i],T(160+i*95,Wf+72,F+105,rx=-.25,rz=(i-1)*.12),10,4)
+def stuhl(x,y,r):
+    global X; X=T(x,y,F,rz=r); o=[]
+    o.append(box(104,92,8,holz,T(0,0,112),3,3)); o.append(box(94,82,9,[rot,teal,gelb][int(R()*3)],T(0,0,119),4,3))
+    for sx in(-1,1):
+        o.append(tube([(sx*46,40,0),(sx*46,42,112),(sx*44,52,250)],[4,5,4],holz,seg=10)); o.append(tube([(sx*46,-40,0),(sx*44,-38,110)],4.5,holz,seg=10))
+    o.append(tube(curve([(-50,52,246),(-26,58,258),(26,58,258),(50,52,246)],5),7.5,holz,seg=12)); 
+    for k in range(5): o.append(tube([((k-2)*18,46,150),((k-2)*18.5,56,252)],3,holz,seg=8))
+    o.append(tube(curve([(-46,46,150),(0,50,150),(46,46,150)],4),4,holz,seg=8)); X=Matrix(); return o
+back=[]
+for x in(-95,90): back+=stuhl(x,TZ+56,0)
+for x in(-80,105): stuhl(x,-TZ-56,math.pi)
+stuhl(TX+62,6,-math.pi/2); stuhl(-TX-62,-10,math.pi/2)
+box(2*TX-10,2*TZ-10,8,holz,T(0,0,-6),2,2)
+for x in(-1,1):
+    for y in(-1,1): box(16,16,170,holz,T(x*(TX-26),y*(TZ-26),-95),3,2)
+# Überhang der Tischdecke, leicht gewellt
+hang=M('hang','#5a9c93','#d9d3bd',.12,.95,(1,1,.02),lo=.48,hi=.52,detail=0); ring=[]
+per_=[(-TX,-TZ),(TX,-TZ),(TX,TZ),(-TX,TZ)]
+for k in range(4):
+    a=Vector(per_[k]); b=Vector(per_[(k+1)%4]); n=int((b-a).length/3); 
+    for i in range(n): t=i/n; c=a.lerp(b,t); d=(b-a).normalized(); ring.append((c,Vector((d.y,-d.x)),k*50+i))
+ring.append((ring[0][0],ring[0][1],ring[0][2]))
+strip([[Vector((*c,0)),Vector((*(c+n*.9),-1)),Vector((*(c+n*(1.6+math.sin(i*.55)*.7)),-12)),Vector((*(c+n*(2+math.sin(i*.55)*1.9)),-27))] for c,n,i in ring],hang,True)

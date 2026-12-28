@@ -1,6 +1,6 @@
-import sys,time; exec(open('/home/claude/kart/bl/szene.py').read())
+import sys,time; ID=sys.argv[1]; exec(open('/home/claude/kart/bl/'+('szene.py' if ID=='kueche' else 'welt.py')).read())
 import numpy as np
-OUT='/home/claude/kart/bl/out/'; import os; os.makedirs(OUT,exist_ok=True); t0=time.time(); log=lambda *a:print(round(time.time()-t0),*a,flush=True)
+OUT='/home/claude/kart/bl/out/'+ID+'/'; import os; os.makedirs(OUT,exist_ok=True); t0=time.time(); log=lambda *a:print(round(time.time()-t0),*a,flush=True)
 def join(g):
     dg=bpy.context.evaluated_depsgraph_get(); obs=G[g]; keep=[]
     for o in obs:
@@ -14,7 +14,7 @@ def join(g):
         if len(v)>1: bpy.ops.object.join()
         out.append(bpy.context.view_layer.objects.active)
     return out
-J={g:join(g) for g in('atlas','raum','glas','gobo')}; J['strasse']=G['strasse']; J['tisch']=G['tisch']; J['aussen']=G['aussen']; log('verbunden',{k:len(v) for k,v in J.items()})
+J={g:join(g) for g in('atlas','raum','glas','gobo') if G[g]}; J.setdefault('glas',[]); J['strasse']=G['strasse']; J['tisch']=G['tisch']; J['aussen']=G['aussen']; J['rand']=G.get('rand',[]); log('verbunden',{k:len(v) for k,v in J.items()})
 def unwrap(obs,margin):
     bpy.ops.object.select_all(action='DESELECT'); 
     for o in obs:
@@ -48,15 +48,18 @@ def dump(obs,name):
         rr=np.array([ROUGH.get(m.name,.6) if m else .6 for m in me.materials] or [.6],np.float32)[mi].repeat(3)
         p=co[vi[tl]]; n=no[tl]; V.append(np.hstack([p[:,[0,2]],-p[:,[1]],n[:,[0,2]],-n[:,[1]],uvs[0][tl],uvs[1][tl],rr[:,None]]))
     np.save(OUT+name+'_netz.npy',np.vstack(V)); log(name,'Netz',sum(len(v) for v in V)//3)
-for g in('atlas','raum','glas','strasse','tisch','aussen'): dump(J[g],g)
+for g in('atlas','raum','glas','strasse','tisch','aussen','rand'):
+    if J[g]: dump(J[g],g)
+json.dump(dict(THEMA,rows=ROWS),open(OUT+'thema.json','w'))
 for o in J['glas']: o.hide_render=True
-Q=float(sys.argv[-1]) if sys.argv[-1].replace('.','').isdigit() else 1
+Q=float(sys.argv[-1]) if len(sys.argv)>2 and sys.argv[-1].replace('.','').isdigit() else 1
 B={'DIRECT','INDIRECT'}; sz=lambda n:int(n*(1 if Q>=1 else .25)); sp=lambda n:max(2,int(n*Q))
 NUR='nur_atlas' in sys.argv
 bake(J['atlas'],'atlas_farbe',sz(4096),sz(4096),sp(4),{'COLOR'})
 if not NUR: bake(J['raum'],'raum_farbe',sz(4096),sz(4096),sp(4),{'COLOR'})
-if not NUR: bake(J['tisch'],'tisch_licht',sz(3072),sz(1816),sp(28),B); bake(J['strasse'],'strasse_licht',sz(2048),sz(2048),sp(28),B)
+if not NUR: bake(J['tisch'],'tisch_licht',sz(3072),sz(1816),sp(28),B); bake(J['strasse'],'strasse_licht',sz(2048 if ID=='kueche' else 2560),sz(2048 if ID=='kueche' else 2560),sp(28),B)
 bake(J['atlas'],'atlas_licht',sz(2560),sz(2560),sp(28),B)
+if J['rand']: bake(J['rand'],'rand_licht',2048 if Q>=1 else 512,2048 if Q>=1 else 512,sp(28),B)
 if NUR: log('fertig'); sys.exit()
 bake(J['raum'],'raum_licht',sz(2048),sz(2048),sp(24),B)
 # Rundumbild für Spiegelungen
