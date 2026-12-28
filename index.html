@@ -119,6 +119,7 @@ const SIM = (() => {
     turn: 1.75, driftTurn: 1.75, grip: 9, driftGrip: 3.2, gravity: 46,
     spark1: 0.75, spark2: 1.6, boost1: 0.7, boost2: 1.35, laps: 3
   };
+  const WID = 1.35, LEN = 1.95, INNER = 6.95;   // halbe Kartbreite und -länge, Innenkante der Banden
   const HALF = 7.8;                       // halbe Streckenbreite
   const SIZE = 2, PROP = 1.8;             // Vergrößerung der Strecken und der Gegenstände
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -219,14 +220,14 @@ const SIM = (() => {
   function newKart() {
     const q = at(START - 4);
     return { x: q.x, z: q.z, y: q.y, vy: 0, vg: 0, dv: 0, g: q.y, gp: 0, gr: 0, h: q.h, v: 0, dir: q.h, steer: 0, air: false, drift: 0, charge: 0, boost: 0, hold: false,
-      off: false, fall: 0, safe: START - 4, idx: START - 4, rel: track.N-4, cp: 0, miss: false, astray: 0, hitT: 0, s: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
+      off: false, fall: 0, safe: START - 4, idx: START - 4, rel: track.N-4, cp: 0, miss: false, astray: 0, hitT: 0, rub: 0, ext: WID, s: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
   }
   // An einer Wand entlanggleiten statt hängen bleiben; (nx, nz) zeigt von der Wand weg
   function slide(k, nx, nz, dt) {
     const vx = Math.sin(k.dir)*k.v, vz = Math.cos(k.dir)*k.v, vn = vx*nx+vz*nz; if (vn >= 0) return;
     const back = k.v < 0 ? -1 : 1; let tx = -nz, tz = nx, vt = vx*tx+vz*tz; if (Math.abs(vt) < 1.5) vt = (Math.sin(k.h)*tx+Math.cos(k.h)*tz)*back; if (vt < 0) { tx = -tx; tz = -tz; vt = -vt; }
-    const hit = -vn, v = Math.abs(k.v), sp = Math.max(vt*(1-Math.min(.2, Math.max(0, hit-4)*.011)), Math.min(v, 10)); if (vt < 1.5) vt = 0;
-    k.v = back*sp*(1-.12*dt); k.dir = Math.atan2((tx+nx*.05)*back, (tz+nz*.05)*back); if (back > 0) k.h += wrap(k.dir-k.h)*Math.min(1, dt*9);
+    const hit = -vn, v = Math.abs(k.v), sp = Math.max(vt*(1-Math.min(.42, Math.max(0, hit-2)*.024)), Math.min(v, 8)); if (vt < 1.5) vt = 0;
+    k.v = back*sp; k.rub = .15; k.dir = Math.atan2((tx+nx*.05)*back, (tz+nz*.05)*back); if (back > 0) k.h += wrap(k.dir-k.h)*Math.min(1, dt*9);
     if (hit > 9 && k.hitT <= 0) { k.ev.push('hit'); k.hitT = .4; } if (hit > 16) { k.drift = 0; k.charge = 0; }
   }
   function step(k, inp, dt) {
@@ -236,7 +237,7 @@ const SIM = (() => {
       if (k.fall > 1.1) { const q = at(k.safe); Object.assign(k, { x: q.x, z: q.z, y: q.y+3, vg: 0, dv: 0, astray: 0, miss: false, rel: ((k.safe-START)%track.N+track.N)%track.N, vy: 0, h: q.h, dir: q.h, v: 0, fall: 0, air: true, drift: 0, charge: 0, boost: 0 }); for (let j = 0; j < 130; j += 4) if (at(k.safe+j).gap) k.boost = 1.6; k.ev.push('respawn'); }   // vor einer Lücke mit Schwung
       return;
     }
-    k.hitT = Math.max(0, k.hitT-dt);
+    k.hitT = Math.max(0, k.hitT-dt); k.rub = Math.max(0, k.rub-dt); if (k.rub) k.v *= 1-.55*dt;      // Schleifen an der Bande bremst
     if (inp.reset) { k.fall = .75; k.v = 0; k.vy = 3; k.ev.push('reset'); return; }          // Knopf „Zurück zur Strecke“
     const st = Math.max(-1, Math.min(1, inp.steer)); k.steer = st;
     // Driften: Knopf halten + lenken, loslassen = Turbo
@@ -248,7 +249,7 @@ const SIM = (() => {
       k.drift = 0; k.charge = 0;
     }
     let rate;
-    if (k.drift) { const a = st * k.drift; rate = k.drift * C.driftTurn * (0.72 + (a > 0 ? .62 : 1.06)*a);   // voll gegengelenkt: leicht in die Gegenrichtung
+    if (k.drift) { const a = st * k.drift; rate = k.drift * C.driftTurn * (0.72 + (a > 0 ? .62 : 1.15)*a);   // voll gegengelenkt: leicht in die Gegenrichtung
       if (!k.air) k.charge += dt * (0.75 + 0.45*Math.max(0, a)); }
     else rate = st * C.turn * Math.min(1, Math.abs(k.v)/9) * (k.v < 0 ? -1 : 1);
     if (k.air) rate *= 0.6;
@@ -269,16 +270,18 @@ const SIM = (() => {
     if (Math.abs(k.x) > TABLE.x || Math.abs(k.z) > TABLE.z) { k.fall = dt; k.vy = Math.max(k.vy, 2); k.ev.push('fall'); return; }
     // Höhe: Fahrbahn, Steilkurven, Rampen, Brücken
     let p = surf(k.x, k.z, k.y); const reach = Math.abs(p.s) < HALF+.9 && !p.q.gap, under = p.q.bridge && k.y < p.y-2.5;
-    let on = reach && !under, g = on ? p.y : 0;
-    if (g - k.y > 0.9) {                   // gegen etwas Hohes gefahren
+    // So weit ragt das sichtbare Kart zur Seite: quer im Drift mehr als geradeaus
+    const quer = k.h - (k.drift ? k.drift*.42 : 0) - p.h; k.ext += (WID*Math.abs(Math.cos(quer))+LEN*Math.abs(Math.sin(quer)) - k.ext)*Math.min(1, dt*10);
+    let on = reach && !under, g = on ? p.y : 0; const wall = !under && !p.q.gap && !on && Math.abs(p.s) < HALF+.3+k.ext && p.q.y+Math.sign(p.s)*HALF*p.tb-k.y > .9;
+    if (g - k.y > 0.9 || wall) {                   // gegen etwas Hohes gefahren
       const ps = surf(ox, oz, k.y).s, sd = Math.sign(p.s) || 1;
       if (Math.abs(ps) > HALF+.4 || Math.abs(p.s) > HALF-.2) {      // seitlich an den Unterbau: außen entlanggleiten
-        const e = (HALF+1-Math.abs(p.s))*sd; k.x += Math.cos(p.h)*e; k.z -= Math.sin(p.h)*e; slide(k, Math.cos(p.h)*sd, -Math.sin(p.h)*sd, dt);
+        const e = (HALF+.3+k.ext-Math.abs(p.s))*sd; k.x += Math.cos(p.h)*e; k.z -= Math.sin(p.h)*e; slide(k, Math.cos(p.h)*sd, -Math.sin(p.h)*sd, dt);
       } else { k.x = ox; k.z = oz; if (k.v > 6 && k.hitT <= 0) { k.ev.push('hit'); k.hitT = .4; } k.v *= -.3; }
       p = surf(k.x, k.z, k.y); on = false; g = k.air ? 0 : k.y > .9 ? k.y : 0;
     }
     // Leitplanken an hohen Kanten; sie halten auch, wenn das Kart gerade über eine Kuppe springt
-    const lim = HALF-.6, side = Math.sign(p.s);
+    const lim = INNER-k.ext, side = Math.sign(p.s);
     if (on && Math.abs(p.s) > lim && (side > 0 ? p.q.rl : p.q.rr) && k.y < p.y+9) {
       const e = (Math.abs(p.s)-lim)*side, ch = Math.cos(p.h), sh = Math.sin(p.h); k.x -= ch*e; k.z += sh*e; slide(k, -ch*side, sh*side, dt); p = surf(k.x, k.z, k.y); g = p.y;
     }
@@ -295,7 +298,7 @@ const SIM = (() => {
     }
     k.onRamp = p.ramp;
     for (const c of COLL) { if (k.y > c.top) continue;
-      const dx = k.x-c.x, dz = k.z-c.z, d = Math.hypot(dx, dz), m = c.r+0.95;
+      const dx = k.x-c.x, dz = k.z-c.z, d = Math.hypot(dx, dz), m = c.r+1.2;
       if (d < m && d > 0) {
         const nx = dx/d, nz = dz/d; k.x = c.x+nx*m; k.z = c.z+nz*m; slide(k, nx, nz, dt);
       }
@@ -319,7 +322,8 @@ const SIM = (() => {
     // Rücksetzpunkt nur zwischen dem letzten und dem nächsten Checkpoint merken
     const lo = k.cp ? CPS[k.cp-1] : -1, hi = k.cp < CPS.length ? CPS[k.cp] : track.N, right = rel >= lo && rel < hi || k.time < 5 || !k.cp && rel > track.N-15;
     if (right && n.d < HALF && on && !k.air && !at(n.i).noSafe) k.safe = n.i;
-    k.astray = (k.off || !right) && !k.fall ? k.astray+dt : 0;
+    const ahead = rel >= hi && rel < track.N-60;                      // Checkpoint ausgelassen (zurückgefahren zählt nicht)
+    k.astray = (k.off || ahead) && !k.fall ? k.astray+dt : 0;
   }
   const api = { CFG, HALF, TRACKS, at, nearest, wrap, surf, use, newKart, step };
   use(0); return api;
