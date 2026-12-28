@@ -54,6 +54,7 @@ p{margin:0 0 14px}
 #drift{right:calc(20px + var(--r));width:112px;height:112px;background:#e2412ecc;font-size:20px}
 #brake{left:calc(20px + var(--l));width:84px;height:84px;background:#2a1a1299;font-size:15px}
 .pad.on{transform:scale(.92);filter:brightness(1.25)}
+#back{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(46px + var(--b));background:var(--butter);color:var(--ink);font-weight:800;border-radius:14px;min-height:46px;padding:8px 20px;box-shadow:0 4px 0 #b98a1c;text-shadow:none}
 #gauge{position:absolute;left:50%;bottom:calc(14px + var(--b));width:150px;height:12px;margin-left:-75px;border-radius:9px;background:#2a1a1288}
 #gauge b{position:absolute;top:-4px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 0 #0006}
 #msg{position:absolute;left:0;right:0;top:24%;text-align:center;font-size:64px;font-weight:900;line-height:1}
@@ -79,10 +80,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
   <div id="hud" hidden>
     <div id="stick" hidden></div>
     <div id="info"><div id="lap"></div><div id="time">0:00.0</div><div id="best"></div></div>
-    <svg id="map" viewBox="-90 -54 180 108" aria-hidden="true"><path fill="none" stroke="#2a1a12" stroke-width="13" stroke-linejoin="round"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg><i id="dot"></i>
+    <svg id="map" viewBox="-90 -54 180 108" aria-hidden="true"><path fill="none" stroke="#2a1a12" stroke-width="13" stroke-linejoin="round"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><g id="marks"></g></svg><i id="dot"></i>
     <button id="pauseB" aria-label="Pause"><i></i></button>
     <button id="brake" class="pad">Bremse</button><button id="drift" class="pad">Drift</button>
-    <div id="fps" hidden></div><div id="gauge"><b></b></div><div id="msg"></div>
+    <div id="fps" hidden></div><button id="back" hidden>Zurück zur Strecke</button><div id="gauge"><b></b></div><div id="msg"></div>
   </div>
   <section id="title" class="screen"><div class="l">
     <h1>Tischflitzer</h1>
@@ -114,7 +115,7 @@ import * as THREE from './three.module.min.js';
 const SIM = (() => {
   // ---- Werte zum Abstimmen des Fahrgefühls ----
   const CFG = {
-    maxSpeed: 32, accel: 1.15, offroad: 15, boostSpeed: 46, brake: 40, reverse: -8,
+    maxSpeed: 32, accel: 1.15, offroad: 19, boostSpeed: 46, brake: 40, reverse: -8,
     turn: 1.75, driftTurn: 1.75, grip: 9, driftGrip: 3.2, gravity: 46,
     spark1: 0.75, spark2: 1.6, boost1: 0.7, boost2: 1.35, laps: 3
   };
@@ -147,7 +148,7 @@ const SIM = (() => {
   ];
 
   const GAP = 15;                         // Länge einer Lücke
-  let T, track, START, RAMPS, PADS, CUBES, COLL, PROPS, TABLE;
+  let T, track, START, CPS, RAMPS, PADS, CUBES, COLL, PROPS, TABLE;
   function buildTrack(def) {
     const pts = def.points.map(q => [q[0]*SIZE, q[1]*SIZE, (q[2]||0)*def.tall]); let p = []; const n = pts.length, S = 40;
     for (let i = 0; i < n; i++) {
@@ -174,7 +175,10 @@ const SIM = (() => {
     return { pts: o, N, L, d: L/N };
   }
   // Nächster Streckenpunkt; die Höhe zählt mit, damit Brücke und Straße darunter getrennt bleiben
-  const nearest = (x, z, y = 0) => { const P = track.pts; let b = 0, bd = 1e9; for (let i = 0; i < P.length; i++) { const q = P[i], dx = q.x-x, dz = q.z-z, dy = q.y-y, d = dx*dx+dz*dz+4*dy*dy; if (d < bd) { bd = d; b = i; } } return { i: b, d: Math.hypot(P[b].x-x, P[b].z-z) }; };
+  const nearest = (x, z, y = 0) => { const P = track.pts; let b = 0, bd = 1e9; for (let i = 0; i < P.length; i++) { const q = P[i], dx = q.x-x, dz = q.z-z, dy = q.y-y, d = dx*dx+dz*dz+4*dy*dy; if (d < bd) { bd = d; b = i; } } 
+    // Auf steilen, schrägen Stücken liegt der grobe Treffer daneben; in der Umgebung nur nach Abstand in der Ebene verfeinern
+    let c = b, cd = 1e9; for (let j = -12; j <= 12; j++) { const n = ((b+j) % P.length + P.length) % P.length, q = P[n], d = (q.x-x)**2+(q.z-z)**2; if (d < cd) { cd = d; c = n; } }
+    return { i: c, d: Math.sqrt(cd) }; };
   const at = f => track.pts[((Math.round(f) % track.N) + track.N) % track.N];
   const local = (o, x, z) => { const q = at(o.i), dx = x-q.x, dz = z-q.z, s = Math.sin(q.h), c = Math.cos(q.h); return [dx*s + dz*c, dx*c - dz*s]; };
   // Fahrbahn unter einem Punkt: Höhe, Steigung sl, Querneigung tb; s = Abstand zur Mitte (links positiv)
@@ -206,22 +210,34 @@ const SIM = (() => {
       if (Math.abs(x) < TABLE.x-1.5 && Math.abs(z) < TABLE.z-1.5 && track.pts.every(w => (w.x-x)**2+(w.z-z)**2 > (HALF+1.5)**2) && !CUBES.some(c => Math.hypot(c.x-x, c.z-z) < 3.1) && PROPS.every(p => Math.hypot(p[1]-x, p[2]-z) > p[3]+1.3)) CUBES.push({ x, z, r: 1.5, a: q.h });
     }
     COLL = [...PROPS.map(p => ({ x: p[1], z: p[2], r: p[3], top: 9 })), ...CUBES.map(c => ({ ...c, top: 3 }))];
-    Object.assign(api, { def: T, index: n, track, START, RAMPS, PADS, CUBES, PROPS, TABLE });
+    // Drei Checkpoints, gleichmäßig verteilt; Lücken, Schanzen und enge Kurven werden gemieden
+    const N = track.N, away = (i, j) => Math.min(((i-j)%N+N)%N, ((j-i)%N+N)%N);
+    CPS = (T.checks || [.25, .5, .75]).map(f => { const want = START+Math.round(f*N); for (let d = 0; d < N*.12; d += 3) for (const g of [1, -1]) { const i = ((want+d*g)%N+N)%N; let ok = Math.abs(wrap(at(i+8).h-at(i-8).h)) < .3 && !at(i).bridge; for (let j = -45; ok && j <= 45; j += 3) if (at(i+j).gap) ok = false; for (const q of RAMPS) if (away(i, q.i) < 34) ok = false; for (const q of PADS) if (away(i, q.i) < 14) ok = false; if (ok) return ((i-START)%N+N)%N; } return ((want-START)%N+N)%N; });
+    Object.assign(api, { CPS, def: T, index: n, track, START, RAMPS, PADS, CUBES, PROPS, TABLE });
   }
 
   function newKart() {
     const q = at(START - 4);
-    return { x: q.x, z: q.z, y: q.y, vy: 0, vg: 0, dv: 0, g: q.y, gp: 0, gr: 0, lost: 0, h: q.h, v: 0, dir: q.h, steer: 0, air: false, drift: 0, charge: 0, boost: 0, hold: false,
-      off: false, fall: 0, safe: START - 4, idx: START - 4, sector: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
+    return { x: q.x, z: q.z, y: q.y, vy: 0, vg: 0, dv: 0, g: q.y, gp: 0, gr: 0, h: q.h, v: 0, dir: q.h, steer: 0, air: false, drift: 0, charge: 0, boost: 0, hold: false,
+      off: false, fall: 0, safe: START - 4, idx: START - 4, rel: track.N-4, cp: 0, miss: false, astray: 0, hitT: 0, s: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
   }
-  const SECT = 10;
+  // An einer Wand entlanggleiten statt hängen bleiben; (nx, nz) zeigt von der Wand weg
+  function slide(k, nx, nz, dt) {
+    const vx = Math.sin(k.dir)*k.v, vz = Math.cos(k.dir)*k.v, vn = vx*nx+vz*nz; if (vn >= 0) return;
+    const back = k.v < 0 ? -1 : 1; let tx = -nz, tz = nx, vt = vx*tx+vz*tz; if (Math.abs(vt) < 1.5) vt = (Math.sin(k.h)*tx+Math.cos(k.h)*tz)*back; if (vt < 0) { tx = -tx; tz = -tz; vt = -vt; }
+    const hit = -vn, v = Math.abs(k.v), sp = Math.max(vt*(1-Math.min(.2, Math.max(0, hit-4)*.011)), Math.min(v, 10)); if (vt < 1.5) vt = 0;
+    k.v = back*sp*(1-.12*dt); k.dir = Math.atan2((tx+nx*.05)*back, (tz+nz*.05)*back); if (back > 0) k.h += wrap(k.dir-k.h)*Math.min(1, dt*9);
+    if (hit > 9 && k.hitT <= 0) { k.ev.push('hit'); k.hitT = .4; } if (hit > 16) { k.drift = 0; k.charge = 0; }
+  }
   function step(k, inp, dt) {
     const C = CFG;
     if (k.fall > 0) {                      // vom Tisch gefallen
       k.fall += dt; k.time += dt; k.lapT += dt; k.vy -= C.gravity*dt; k.y += k.vy*dt; k.x += Math.sin(k.dir)*k.v*dt; k.z += Math.cos(k.dir)*k.v*dt;
-      if (k.fall > 1.1) { const q = at(k.safe); Object.assign(k, { x: q.x, z: q.z, y: q.y+3, vg: 0, dv: 0, lost: 0, vy: 0, h: q.h, dir: q.h, v: 0, fall: 0, air: true, drift: 0, charge: 0, boost: 0 }); k.ev.push('respawn'); }
+      if (k.fall > 1.1) { const q = at(k.safe); Object.assign(k, { x: q.x, z: q.z, y: q.y+3, vg: 0, dv: 0, astray: 0, miss: false, rel: ((k.safe-START)%track.N+track.N)%track.N, vy: 0, h: q.h, dir: q.h, v: 0, fall: 0, air: true, drift: 0, charge: 0, boost: 0 }); for (let j = 0; j < 130; j += 4) if (at(k.safe+j).gap) k.boost = 1.6; k.ev.push('respawn'); }   // vor einer Lücke mit Schwung
       return;
     }
+    k.hitT = Math.max(0, k.hitT-dt);
+    if (inp.reset) { k.fall = .75; k.v = 0; k.vy = 3; k.ev.push('reset'); return; }          // Knopf „Zurück zur Strecke“
     const st = Math.max(-1, Math.min(1, inp.steer)); k.steer = st;
     // Driften: Knopf halten + lenken, loslassen = Turbo
     const press = inp.drift && !k.hold; k.hold = inp.drift;
@@ -232,7 +248,8 @@ const SIM = (() => {
       k.drift = 0; k.charge = 0;
     }
     let rate;
-    if (k.drift) { const a = st * k.drift; rate = k.drift * C.driftTurn * (0.72 + 0.62*a); if (!k.air) k.charge += dt * (0.75 + 0.45*Math.max(0, a)); }
+    if (k.drift) { const a = st * k.drift; rate = k.drift * C.driftTurn * (0.72 + (a > 0 ? .62 : 1.06)*a);   // voll gegengelenkt: leicht in die Gegenrichtung
+      if (!k.air) k.charge += dt * (0.75 + 0.45*Math.max(0, a)); }
     else rate = st * C.turn * Math.min(1, Math.abs(k.v)/9) * (k.v < 0 ? -1 : 1);
     if (k.air) rate *= 0.6;
     if (k.tb && Math.sign(k.tb*Math.cos(k.h-k.qh)) === Math.sign(rate)) rate *= 1+.45*Math.abs(k.tb);   // Steilkurve hält besser
@@ -253,14 +270,17 @@ const SIM = (() => {
     // Höhe: Fahrbahn, Steilkurven, Rampen, Brücken
     let p = surf(k.x, k.z, k.y); const reach = Math.abs(p.s) < HALF+.9 && !p.q.gap, under = p.q.bridge && k.y < p.y-2.5;
     let on = reach && !under, g = on ? p.y : 0;
-    if (g - k.y > 0.9) { k.x = ox; k.z = oz; if (Math.abs(k.v) > 6) k.ev.push('hit'); k.v *= -0.35; p = surf(ox, oz, k.y); on = false; g = k.air ? 0 : k.y; }
-    // Leitplanken an hohen Kanten
+    if (g - k.y > 0.9) {                   // gegen etwas Hohes gefahren
+      const ps = surf(ox, oz, k.y).s, sd = Math.sign(p.s) || 1;
+      if (Math.abs(ps) > HALF+.4 || Math.abs(p.s) > HALF-.2) {      // seitlich an den Unterbau: außen entlanggleiten
+        const e = (HALF+1-Math.abs(p.s))*sd; k.x += Math.cos(p.h)*e; k.z -= Math.sin(p.h)*e; slide(k, Math.cos(p.h)*sd, -Math.sin(p.h)*sd, dt);
+      } else { k.x = ox; k.z = oz; if (k.v > 6 && k.hitT <= 0) { k.ev.push('hit'); k.hitT = .4; } k.v *= -.3; }
+      p = surf(k.x, k.z, k.y); on = false; g = k.air ? 0 : k.y > .9 ? k.y : 0;
+    }
+    // Leitplanken an hohen Kanten; sie halten auch, wenn das Kart gerade über eine Kuppe springt
     const lim = HALF-.6, side = Math.sign(p.s);
-    if (on && Math.abs(p.s) > lim && (side > 0 ? p.q.rl : p.q.rr) && k.y < p.y+2.4) {
-      const e = (Math.abs(p.s)-lim)*side, ch = Math.cos(p.h), sh = Math.sin(p.h); k.x -= ch*e; k.z += sh*e;
-      const rel = wrap(k.dir-p.h), out = Math.sin(rel)*k.v*side;
-      if (out > 0) { const along = Math.cos(rel) >= 0 ? 0 : Math.PI; k.dir = p.h+along+wrap(rel-along)*-.15; k.h += wrap(k.dir-k.h)*.3; k.v *= 1-Math.min(.35, out*.022); if (out > 7) { k.ev.push('hit'); k.drift = 0; k.charge = 0; } }
-      p = surf(k.x, k.z, k.y); g = p.y;
+    if (on && Math.abs(p.s) > lim && (side > 0 ? p.q.rl : p.q.rr) && k.y < p.y+9) {
+      const e = (Math.abs(p.s)-lim)*side, ch = Math.cos(p.h), sh = Math.sin(p.h); k.x -= ch*e; k.z += sh*e; slide(k, -ch*side, sh*side, dt); p = surf(k.x, k.z, k.y); g = p.y;
     }
     k.qh = p.h; k.tb = on ? p.tb : 0; k.g = g;
     const e = k.h-p.h, gp = on ? p.sl*Math.cos(e)+p.tb*Math.sin(e) : 0, gr = on ? p.tb*Math.cos(e)-p.sl*Math.sin(e) : 0, vg = k.v*(on ? p.sl*Math.cos(k.dir-p.h)+p.tb*Math.sin(k.dir-p.h) : 0);
@@ -269,40 +289,37 @@ const SIM = (() => {
     else {
       k.dv += ((k.vg-vg)/dt - k.dv)*.12;                                  // fällt die Bahn schneller weg als die Schwerkraft zieht: abheben
       if (g < k.y-.2) { k.air = true; k.vy = k.onRamp ? Math.max(0, k.v*.4) : Math.max(0, k.vg); k.ev.push('jump'); }
-      else if (k.dv > C.gravity*1.1 && k.v > 12) { k.air = true; k.vy = k.vg; if (k.vg > 3) k.ev.push('jump'); }
+      else if (k.dv > C.gravity*1.9 && k.v > 20) { k.air = true; k.vy = k.vg; if (k.vg > 3) k.ev.push('jump'); }
       else { k.y = g; k.vg = vg; }
       if (k.air) k.dv = 0;
     }
     k.onRamp = p.ramp;
-    // Neben einer hohen Strecke gelandet: zurücksetzen
-    k.lost = !on && !k.air && at(k.safe).y > 1.6 ? k.lost+dt : 0; if (k.lost > .5) { k.fall = .6; k.vy = 0; k.v = 0; k.lost = 0; return; }
-
     for (const c of COLL) { if (k.y > c.top) continue;
       const dx = k.x-c.x, dz = k.z-c.z, d = Math.hypot(dx, dz), m = c.r+0.95;
       if (d < m && d > 0) {
-        const nx = dx/d, nz = dz/d; k.x = c.x+nx*m; k.z = c.z+nz*m;
-        let vx = Math.sin(k.dir)*k.v, vz = Math.cos(k.dir)*k.v; const vn = vx*nx + vz*nz;
-        if (vn < 0) {
-          vx -= 1.25*vn*nx; vz -= 1.25*vn*nz;
-          const f = Math.sin(k.h)*vx + Math.cos(k.h)*vz, sp = Math.hypot(vx, vz)*0.94;
-          k.v = f >= 0 ? sp : -Math.min(6, sp); k.dir = Math.atan2(vx, vz) + (f < 0 ? Math.PI : 0);
-          k.h += wrap(k.dir - k.h)*0.25;
-          if (vn < -7) { k.ev.push('hit'); k.drift = 0; k.charge = 0; }
-        }
+        const nx = dx/d, nz = dz/d; k.x = c.x+nx*m; k.z = c.z+nz*m; slide(k, nx, nz, dt);
       }
     }
     const n = nearest(k.x, k.z, k.y); k.idx = n.i; k.off = !k.air && (!on || n.d > HALF+.3);
-    if (n.d < HALF && on && !k.air && !at(n.i).noSafe) k.safe = n.i;
+
     if (!k.air) for (const p of PADS) { const [f, s] = local(p, k.x, k.z); if (Math.abs(at(p.i).y-k.y) < 4 && f > 0 && f < p.len && Math.abs(s) < p.half+0.6) { if (k.boost < 0.6) k.ev.push('boost'); k.boost = Math.max(k.boost, 0.9); } }
     k.wrong = Math.cos(k.h - at(n.i).h) < -0.3 ? k.wrong + dt : 0;
 
-    // Runden: alle Abschnitte müssen der Reihe nach durchfahren werden
+    // Runden: drei Checkpoints der Reihe nach, dann über die Startlinie
     if (!k.done) { k.time += dt; k.lapT += dt; }
-    const rel = ((n.i - START) % track.N + track.N) % track.N, sec = Math.floor(rel / track.N * SECT);
-    if (sec === (k.sector + 1) % SECT) {
-      k.sector = sec;
-      if (sec === 0 && !k.done) { k.laps.push(k.lapT); k.lapT = 0; k.lap++; if (k.lap >= C.laps) { k.done = true; k.ev.push('finish'); } else k.ev.push('lap'); }
+    const rel = ((n.i-START) % track.N + track.N) % track.N, was = k.rel; k.rel = rel; k.s = p.s;
+    const near = Math.abs(p.s) < HALF+4 && k.y > at(n.i).y-Math.abs(p.s*p.tb)-2.5, fwd = d => d > 0 && d < 30;
+    if (near && !k.done) {
+      CPS.forEach((c, j) => { if (was < c && rel >= c && fwd(rel-was)) { if (j === k.cp) { k.cp++; k.miss = false; k.ev.push('check'); } else if (j > k.cp && !k.miss) { k.miss = true; k.ev.push('miss'); } } });
+      if (was > track.N-40 && rel < 40) {
+        if (k.cp === CPS.length) { k.cp = 0; k.miss = false; k.laps.push(k.lapT); k.lapT = 0; k.lap++; if (k.lap >= C.laps) { k.done = true; k.ev.push('finish'); } else k.ev.push('lap'); }
+        else if (k.time > 5 && !k.miss) { k.miss = true; k.ev.push('miss'); }
+      }
     }
+    // Rücksetzpunkt nur zwischen dem letzten und dem nächsten Checkpoint merken
+    const lo = k.cp ? CPS[k.cp-1] : -1, hi = k.cp < CPS.length ? CPS[k.cp] : track.N, right = rel >= lo && rel < hi || k.time < 5 || !k.cp && rel > track.N-15;
+    if (right && n.d < HALF && on && !k.air && !at(n.i).noSafe) k.safe = n.i;
+    k.astray = (k.off || !right) && !k.fall ? k.astray+dt : 0;
   }
   const api = { CFG, HALF, TRACKS, at, nearest, wrap, surf, use, newKart, step };
   use(0); return api;
@@ -600,6 +617,17 @@ function makeView(THREE, canvas, smoothEdges) {
 
   bake(scene);
   }
+  // Checkpoint-Tore: gelb = als Nächstes dran, grün = geschafft, blass = kommt noch
+  const gates = S.CPS.map((c, i) => {
+    const q = S.at(S.START+c), g = new T.Group(), w = S.HALF+1.5; g.position.set(q.x, 0, q.z); g.rotation.y = q.h; scene.add(g);
+    const paint = (bg, fg, t) => tex(512, 96, (x, W, H) => { x.fillStyle = bg; x.fillRect(0,0,W,H); x.fillStyle = fg; for (let k = 0; k < 16; k++) { x.beginPath(); x.moveTo(k*32, H); x.lineTo(k*32+16, H-16); x.lineTo(k*32+32, H); x.fill(); x.beginPath(); x.moveTo(k*32, 0); x.lineTo(k*32+16, 14); x.lineTo(k*32+32, 0); x.fill(); } x.font = '900 50px ui-rounded, system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, W/2, H/2+2); });
+    const maps = [paint('#f6efe0', '#b9a88d', 'CHECKPOINT '+(i+1)), paint('#ffc93a', '#8a2a14', 'CHECKPOINT '+(i+1)), paint('#4fae62', '#f4fff0', 'GESCHAFFT')];
+    const post = mat('#fff6e3', { roughness: .4 }), ball = mat('#ffc93a', { roughness: .3 }), COL = ['#d9ccb4', '#ffc93a', '#4fae62'], top = q.y+Math.abs(q.tb)*w+11.5;
+    for (const s of [-1, 1]) { const y = Math.max(0, q.y+s*w*q.tb-1.5); mesh(cyl(.42, .5, top-y, 14), post, s*w, (top+y)/2, 0, g); mesh(sph(1.0), ball, s*w, top+.6, 0, g); mesh(cyl(1.1, 1.3, .7, 18), ball, s*w, y+.35, 0, g); }
+    const band = [0, Math.PI].map(r => { const b = mesh(new T.PlaneGeometry(w*2-.8, 2.9, 24, 1), mat('#fff', { map: maps[0], roughness: .85 }), 0, top-1.6, r ? -.06 : .06, g), p = b.geometry.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, p.getY(k)-(1-(p.getX(k)/w)**2)*.8); b.geometry.computeVertexNormals(); b.rotation.y = r; return b; });
+    g.traverse(o => { o.castShadow = o.receiveShadow = false; }); let state = -1;
+    return { set(n) { if (n === state) return; state = n; ball.color.set(COL[n]); band.forEach(b => { b.material.map = maps[n]; }); }, free() { maps.forEach(m => m.dispose()); }, pulse(v) { ball.emissive.set(state === 1 ? '#ffb000' : '#000'); ball.emissiveIntensity = v; } };
+  });
   const K = B && KART;                     // neues Kart aus Blender
   // Kart: Sardinendose, Kronkorken-Räder, Korken als Fahrer
   const kart = new T.Group(), body = new T.Group(); scene.add(kart); kart.add(body);
@@ -645,7 +673,7 @@ function makeView(THREE, canvas, smoothEdges) {
   let rollNow = 0, camH = null, yaw = 0, spin = 0, fov = 62, shake = 0, lean = 0, pitch = 0, tip = 0, cy = null, cPitch = 0, rise = 0;
   const cp = new T.Vector3(), look = new T.Vector3();
   const api = {
-    dispose() { scene.traverse(o => { if (!o.userData.keep) o.geometry?.dispose(); const m = o.material; if (m) { if (!m.userData.keep) m.map?.dispose(); m.dispose(); } o.dispose?.(); }); sun.shadow.map?.dispose(); },
+    dispose() { gates.forEach(g => g.free()); scene.traverse(o => { if (!o.userData.keep) o.geometry?.dispose(); const m = o.material; if (m) { if (!m.userData.keep) m.map?.dispose(); m.dispose(); } o.dispose?.(); }); sun.shadow.map?.dispose(); },
     // Alles einmal unsichtbar vorab zeichnen, damit beim ersten Turbo oder Sprung nichts nachgeladen wird
     warm() { const c = [], f = []; scene.traverse(o => { if (o.frustumCulled) { c.push(o); o.frustumCulled = false; } if (!o.visible) { f.push(o); o.visible = true; } }); R.render(scene, cam); c.forEach(o => o.frustumCulled = true); f.forEach(o => o.visible = false); },
     reset() { camH = null; cy = null; }, burst, shake(a) { shake = a; },
@@ -664,6 +692,7 @@ function makeView(THREE, canvas, smoothEdges) {
       kart.rotation.y += yaw; body.rotation.z = lean; body.rotation.x = -Math.min(.07, k.boost*.1); if (k.fall) kart.rotation.x = k.fall*3; else kart.rotation.x = -pitch;
       body.position.y = Math.sin(t*38)*.018*Math.min(1, Math.abs(k.v)/8+.4); if (fig) fig.live(k, dt, mode, t); else { body.key.rotation.y = t*(2+Math.abs(k.v)*.3); body.sw.rotation.z = -k.steer*1.1; body.tail.rotation.y = Math.sin(t*13)*.25; body.tail.rotation.x = Math.sin(t*17)*.12; }
       spin += k.v*dt/.46; wheels.forEach(([p, w, f]) => { p.rotation.y = f ? -k.steer*.45 : 0; w.rotation.x = w.userData.back ? -spin : spin; });
+      gates.forEach((g, i) => { g.set(mode === 'title' ? 0 : i < k.cp ? 2 : i === k.cp ? 1 : 0); g.pulse(.45+.4*Math.sin(t*5)); });
       flames.forEach(f => { f.visible = k.boost > 0 && !K; f.scale.setScalar(.8+Math.random()*.5); });
       padMeshes.forEach(p => p.material.emissiveIntensity = (B ? .42 : .3)+.2*Math.sin(t*6));
       blob.visible = !k.fall; blob.position.set(k.x, k.g+.16, k.z); blob.rotation.set(-Math.atan(k.gp), kart.rotation.y, Math.atan(k.gr), 'YXZ'); blob.scale.setScalar(1/(1+Math.max(0, k.y-k.g)*.12));
@@ -854,6 +883,7 @@ document.addEventListener('touchmove', e => { if (!e.target.closest?.('.card')) 
 
 const touchOn = () => store.touch || (phone && !gyro);
 function setTouch(v) { store.touch = v; $('stick').hidden = !touchOn(); stage.classList.toggle('touch', touchOn()); $('useTouch').checked = touchOn(); }
+let wantReset = false; const takeReset = () => { const w = wantReset && mode === 'race'; wantReset = false; return w; };
 function readInput(dt) {
   let s = 0;
   tilt += (raw-tilt)*(1-Math.exp(-dt*24)); { const d = tilt-zero, a = Math.max(0, Math.abs(d)-1)*Math.sign(d); rollT += (a-rollT)*(1-Math.exp(-dt*9)); }
@@ -861,7 +891,7 @@ function readInput(dt) {
   else if (gyro) { const d = tilt-zero, a = Math.max(0, Math.abs(d)-1.5)/(store.sens-1.5); s = Math.sign(d)*Math.min(1, a)**1.15; }
   const kd = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0); if (kd) s = kd;
   steer += (s-steer)*(1-Math.exp(-(kd || touchOn() ? 12 : 26)*dt));
-  return { steer, drift: inp.drift || !!keys[' '], brake: inp.brake || !!keys.ArrowDown || !!keys.s };
+  return { steer, drift: inp.drift || !!keys[' '], brake: inp.brake || !!keys.ArrowDown || !!keys.s, reset: takeReset() };
 }
 
 /* --- Ton (vollständig im Browser erzeugt) --- */
@@ -884,7 +914,7 @@ const fmt = s => { const t = Math.floor(s*100+.5), c = t % 6000; return Math.flo
 const say = (t, d = 1, small) => { $('msg').textContent = t; $('msg').className = small ? 's' : ''; msgT = d; };
 const show = id => { for (const s of ['title','pause','end','sensor']) $(s).hidden = s !== id; $('hud').hidden = !!id; };
 const bestT = () => { $('best').textContent = rec().best ? 'Beste Runde '+fmt(rec().best) : ''; };
-function startRace() { k = SIM.newKart(); steer = 0; acc = 0; view.reset(); mode = 'count'; count = 3.6; show(null); bestT(); layout(); locked = true; say('', 0); }
+function startRace() { wantReset = false; $('back').hidden = true; marks = -1; k = SIM.newKart(); steer = 0; acc = 0; view.reset(); mode = 'count'; count = 3.6; show(null); bestT(); layout(); locked = true; say('', 0); }
 function pause() { if (mode === 'race' || mode === 'count') { mode = 'pause'; show('pause'); $('hud').hidden = true; } }
 function resume() { mode = 'count'; count = 1.8; locked = false; layout(); locked = true; show(null); }
 
@@ -923,6 +953,8 @@ $('go').onclick = () => {
   if (phone && !gyro && !store.touch) { $('go').textContent = 'Moment …'; needTilt(startRace).finally(() => $('go').textContent = 'Losfahren'); }
   else { setTouch(store.touch); startRace(); }
 };
+$('back').onclick = () => { wantReset = true; $('back').hidden = true; };
+addEventListener('keydown', e => { if (e.key === 'r') wantReset = true; });
 $('pauseB').onclick = pause; $('resume').onclick = resume; $('toMenu').onclick = $('toMenu2').onclick = menu; $('next').onclick = async () => { menu(); if (await pick((store.map+1) % SIM.TRACKS.length)) startRace(); };
 $('again').onclick = $('again2').onclick = () => { locked = false; startRace(); };
 $('calib').onclick = () => { locked = false; layout(); setTimeout(() => { calibrate(); $('calib').textContent = gyro ? 'Ausgerichtet' : 'Kein Sensor'; setTimeout(() => $('calib').textContent = 'Neigung ausrichten', 1400); }, 150); };
@@ -936,8 +968,8 @@ $('snd').checked = store.snd; $('snd').onchange = e => { store.snd = e.target.ch
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); ac?.suspend?.(); } else ac?.resume?.(); });
 
 // Streckenwahl
-let mapS = .6;
-function drawMap() { const X = SIM.TABLE.x+4, Z = SIM.TABLE.z+4, d = 'M'+SIM.track.pts.filter((_, i) => i%4 === 0).map(p => p.x.toFixed(1)+' '+p.z.toFixed(1)).join('L')+'Z'; $('map').setAttribute('viewBox', `${-X} ${-Z} ${2*X} ${2*Z}`); $('map').querySelectorAll('path').forEach(p => p.setAttribute('d', d)); mapS = Math.min(108/(2*X), 68/(2*Z)); }
+let mapS = .6, marks = -1;
+function drawMap() { const X = SIM.TABLE.x+4, Z = SIM.TABLE.z+4, d = 'M'+SIM.track.pts.filter((_, i) => i%4 === 0).map(p => p.x.toFixed(1)+' '+p.z.toFixed(1)).join('L')+'Z'; $('map').setAttribute('viewBox', `${-X} ${-Z} ${2*X} ${2*Z}`); $('map').querySelectorAll('path').forEach(p => p.setAttribute('d', d)); $('marks').replaceChildren(...SIM.CPS.map(c => { const q = SIM.at(SIM.START+c), e = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); e.setAttribute('cx', q.x); e.setAttribute('cy', q.z); e.setAttribute('r', X/14); e.setAttribute('stroke', '#2a1a12'); e.setAttribute('stroke-width', X/45); return e; })); marks = -1; $('map').querySelectorAll('path').forEach((p, i) => p.setAttribute('stroke-width', X/(i ? 26 : 14))); mapS = Math.min(108/(2*X), 68/(2*Z)); }
 function chips() { $('tracks').replaceChildren(...SIM.TRACKS.map((t, i) => { const b = document.createElement('button'), n = document.createElement('b'), s = document.createElement('span'), z = store.times[t.id+'2']?.best; n.textContent = t.name; s.textContent = z ? 'Beste Runde '+fmt(z) : t.info; b.append(n, s); b.setAttribute('aria-pressed', i === store.map); b.onclick = () => pick(i); return b; })); }
 let opening = 0, open = false;
 // Strecke öffnen; bei Strecken mit vorberechnetem Licht zuerst die Dateien laden
@@ -956,9 +988,10 @@ const dot = $('dot'), knob = $('gauge').firstChild; let knobC = '#fff';
 const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
 
 const EV = {
+  check: () => { beep(784, 1175, .16, 'triangle', .3); buzz(15); say(`Checkpoint ${k.cp} von ${SIM.CPS.length}`, 1, true); }, miss: () => { beep(330, 196, .3, 'square', .18); say('Checkpoint verpasst!', 2, true); }, reset: () => beep(300, 600, .25, 'triangle'),
   hop: () => beep(260, 420, .09, 'triangle'), jump: () => beep(300, 700, .25, 'triangle'), land: () => { beep(140, 60, .12, 'triangle', .5); view.shake(.5); buzz(15); },
   boost: () => { beep(220, 900, .35, 'sawtooth', .2); view.burst(k, '#ffb52e', 10); buzz(25); }, hit: () => { beep(120, 50, .16, 'square', .4); view.shake(1); view.burst(k, '#fff6e3', 8); buzz(45); },
-  fall: () => { beep(700, 90, .9, 'triangle'); say(k.v ? 'Vom Tisch gefallen!' : 'Zurück auf die Strecke', 1.2, true); }, lap: () => { beep(660, 990, .22); const l = k.laps.at(-1); say(k.lap === SIM.CFG.laps-1 ? 'Letzte Runde! '+fmt(l) : fmt(l), 1.8, true); if (record(l)) view.confetti(60); },
+  fall: () => { beep(700, 90, .9, 'triangle'); say('Vom Tisch gefallen!', 1.2, true); }, lap: () => { beep(660, 990, .22); const l = k.laps.at(-1); say(k.lap === SIM.CFG.laps-1 ? 'Letzte Runde! '+fmt(l) : fmt(l), 1.8, true); if (record(l)) view.confetti(60); },
   finish: () => { view.confetti(170); setTimeout(() => mode === 'end' && view.confetti(110), 900); [523,659,784,1047].forEach((f, i) => setTimeout(() => beep(f, f, .25), i*130)); finish(); }
 };
 let newBest = false, funk = 0;
@@ -997,15 +1030,15 @@ function frame(now) {
   view.brake(i.brake && k.v > 6);
   { const st = !k.drift ? 0 : k.charge > SIM.CFG.spark2 ? 2 : k.charge > SIM.CFG.spark1 ? 1 : 0; if (st > funk && mode === 'race') { beep(st === 1 ? 740 : 988, st === 1 ? 990 : 1480, .12, 'triangle', .28); buzz(12); } funk = st; }
   if (mode === 'race' || mode === 'end') {
-    if (window.__bot) i = window.__bot(k);
+    if (window.__bot) i = { ...window.__bot(k), reset: i.reset };
     if (mode === 'end') { const q = SIM.at(k.idx+12); i = { steer: Math.max(-1, Math.min(1, -2.5*SIM.wrap(Math.atan2(q.x-k.x, q.z-k.z)-k.h))), drift: false, brake: k.v > 11 }; }
-    acc += dt; while (acc >= 1/120) { keep(); SIM.step(k, i, 1/120); acc -= 1/120; if (k.ev.length) { const ev = k.ev; k.ev = []; ev.forEach(e => EV[e]?.()); } }
+    acc += dt; while (acc >= 1/120) { keep(); SIM.step(k, i, 1/120); i.reset = false; acc -= 1/120; if (k.ev.length) { const ev = k.ev; k.ev = []; ev.forEach(e => EV[e]?.()); } }
   }
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').textContent = ''; }
   if (mode === 'race' && k.wrong > 1.2 && msgT <= 0) say('Falsche Richtung', .4, true);
   if (mode === 'race' || mode === 'count') {
     // Anzeigen nur 10-mal pro Sekunde und nur bei Änderung neu schreiben
-    if ((hudT -= dt) <= 0) { hudT = .1; put('time', fmt(k.time).slice(0, -1)); put('lap', `Runde ${Math.min(k.lap+1, SIM.CFG.laps)} von ${SIM.CFG.laps}`);
+    if ((hudT -= dt) <= 0) { hudT = .1; put('time', fmt(k.time).slice(0, -1)); put('lap', `Runde ${Math.min(k.lap+1, SIM.CFG.laps)} von ${SIM.CFG.laps}`); $('back').hidden = !(mode === 'race' && k.astray > 1.8); if (k.cp !== marks) { marks = k.cp; $('marks').querySelectorAll('circle').forEach((c, j) => c.setAttribute('fill', j < k.cp ? '#4fae62' : j === k.cp ? '#ffc93a' : '#fff')); }
       const c = k.charge > SIM.CFG.spark2 ? '#ff7a1a' : k.charge > SIM.CFG.spark1 ? '#59d2ff' : '#fff'; if (c !== knobC) knob.style.background = knobC = c; }
     dot.style.transform = `translate3d(${(k.x*mapS).toFixed(1)}px,${(k.z*mapS).toFixed(1)}px,0)`; }
   if (!$('hud').hidden) knob.style.transform = `translate3d(${(i.steer*64).toFixed(1)}px,0,0)`;
