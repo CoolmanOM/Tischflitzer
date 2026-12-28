@@ -53,6 +53,11 @@ p{margin:0 0 14px}
 #coins i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#ffe08a 0 38%,#ffc02e 40% 62%,#e08a12 66%);box-shadow:0 2px 0 #0006}
 #coins small{font-size:14px;opacity:.85;margin-left:-4px}#coins.full{color:var(--butter)}
 #time,#lap,#msg,#gauge b{will-change:transform}
+#punkte i{position:absolute;right:calc(123px + var(--r));top:calc(39px + var(--t));width:10px;height:10px;border-radius:50%;border:1.5px solid #2a1a12;will-change:transform}
+#platz{position:absolute;right:calc(18px + var(--r));top:calc(84px + var(--t));font-size:40px;font-weight:900;line-height:1}#platz small{font-size:15px}
+#itemB{right:calc(36px + var(--r));bottom:calc(140px + var(--b));width:80px;height:80px;background:#2a1a1266;padding:8px}#itemB.da{background:#ffcf4a}#itemB svg{width:100%;height:100%;display:block;pointer-events:none}#itemB:not(.da){border-style:dashed;border-color:#fffa}
+.start{display:flex;gap:10px;align-items:center;flex-wrap:nowrap}.opt{background:#ffffff26;color:#fff;border-radius:12px;min-height:52px;padding:6px 14px;font-size:13px;font-weight:600;line-height:1.25;text-align:left;touch-action:manipulation}.opt b{display:block;font-size:16px}
+#rang{list-style:none;margin:6px 0 10px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;font-variant-numeric:tabular-nums}#rang li{display:flex;gap:8px;align-items:center;padding:3px 8px;border-radius:8px}#rang li.ich{background:var(--butter)}#rang i{width:14px;height:14px;border-radius:50%}#rang span{margin-left:auto;font-weight:500}
 #map{position:absolute;right:calc(74px + var(--r));top:calc(10px + var(--t));width:108px;height:68px;overflow:visible}
 .pad{position:absolute;bottom:calc(18px + var(--b));border-radius:50%;font-weight:800;color:#fff;border:4px solid #fff;text-shadow:0 2px 0 #0005}
 #drift{right:calc(20px + var(--r));width:112px;height:112px;background:#e2412ecc;font-size:20px}
@@ -84,15 +89,15 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
   <div id="hud" hidden>
     <div id="stick" hidden></div>
     <div id="info"><div id="lap"></div><div id="time">0:00.0</div><div id="best"></div><div id="coins"><i></i><span id="coinN">0</span><small>/10</small></div></div>
-    <svg id="map" viewBox="-90 -54 180 108" aria-hidden="true"><path fill="none" stroke="#2a1a12" stroke-width="13" stroke-linejoin="round"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><g id="marks"></g></svg><i id="dot"></i>
+    <svg id="map" viewBox="-90 -54 180 108" aria-hidden="true"><path fill="none" stroke="#2a1a12" stroke-width="13" stroke-linejoin="round"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><g id="marks"></g></svg><div id="punkte"></div><i id="dot"></i><div id="platz" hidden></div>
     <button id="pauseB" aria-label="Pause"><i></i></button>
-    <button id="brake" class="pad">Bremse</button><button id="drift" class="pad">Drift</button>
+    <button id="brake" class="pad">Bremse</button><button id="drift" class="pad">Drift</button><button id="itemB" class="pad" aria-label="Item einsetzen" hidden></button>
     <div id="fps" hidden></div><button id="back" hidden>Zurück zur Strecke</button><div id="gauge"><b></b></div><div id="msg"></div>
   </div>
   <section id="title" class="screen"><div class="l">
     <h1>Tischflitzer</h1>
     <div id="welten"></div><div id="tracks"></div>
-    <button id="go" class="big" disabled>Lädt …</button>
+    <div class="start"><button id="go" class="big" disabled>Lädt …</button><button id="geg" class="opt"></button><button id="itm" class="opt"></button></div>
     <p class="note" id="hint">Handy neigen zum Lenken. Drift halten, bis es funkt, dann loslassen. Münzen machen dich schneller.</p>
   </div></section>
   <section id="pause" class="screen" hidden><div class="card">
@@ -108,7 +113,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
     <p id="diag"></p>
   </div></section>
   <section id="end" class="screen" hidden><div class="card">
-    <h2 id="endH">Im Ziel!</h2><div id="total"></div><ul id="laps"></ul>
+    <h2 id="endH">Im Ziel!</h2><div id="total"></div><ol id="rang" hidden></ol><ul id="laps"></ul>
     <div class="row"><button id="again2" class="big">Nochmal</button><button id="next" class="sec">Nächste Strecke</button><button id="toMenu2" class="sec">Strecken</button></div>
   </div></section>
 </div>
@@ -290,7 +295,7 @@ const SIM = (() => {
   function newKart() {
     const q = at(START - 4);
     return { x: q.x, z: q.z, y: q.y, vy: 0, vg: 0, dv: 0, g: q.y, gp: 0, gr: 0, h: q.h, v: 0, dir: q.h, steer: 0, air: false, drift: 0, charge: 0, boost: 0, hold: false,
-      off: false, fall: 0, safe: START - 4, idx: START - 4, rel: track.N-4, cp: 0, miss: false, astray: 0, hitT: 0, rub: 0, ext: WID, coins: 0, back: COINS.map(() => 0), s: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
+      off: false, fall: 0, safe: START - 4, idx: START - 4, rel: track.N-4, cp: 0, miss: false, astray: 0, hitT: 0, rub: 0, tempo: 1, begun: false, ext: WID, coins: 0, back: COINS.map(() => 0), s: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
   }
   // An einer Wand entlanggleiten statt hängen bleiben; (nx, nz) zeigt von der Wand weg
   function slide(k, nx, nz, dt) {
@@ -331,7 +336,7 @@ const SIM = (() => {
     k.boost = Math.max(0, k.boost - dt);
     if (inp.brake) k.v = Math.max(C.reverse, k.v - C.brake*dt*(k.v > 0 ? 1 : 0.4));
     else if (!k.air) {
-      const tgt = k.boost > 0 ? C.boostSpeed : k.off ? C.offroad : C.maxSpeed * (C.coinLow+(C.coinHigh-C.coinLow)*k.coins/C.coinMax) * (1 - 0.06*Math.abs(st)) * (1 - Math.max(-.36, Math.min(.24, k.gp*.75)));   // bergauf langsamer, bergab schneller
+      const tgt = k.boost > 0 ? C.boostSpeed : k.off ? C.offroad : C.maxSpeed * (C.coinLow+(C.coinHigh-C.coinLow)*k.coins/C.coinMax) * k.tempo * (1 - 0.06*Math.abs(st)) * (1 - Math.max(-.36, Math.min(.24, k.gp*.75)));   // bergauf langsamer, bergab schneller
       k.v += (tgt - k.v) * (1 - Math.exp(-(k.boost > 0 ? 4 : k.v > tgt ? 1.9 : C.accel)*dt));
     }
     const ox = k.x, oz = k.z;
@@ -378,7 +383,7 @@ const SIM = (() => {
     const n = nearest(k.x, k.z, k.y); k.idx = n.i; k.off = !k.air && (!on || n.d > HALF+.3);
 
     if (!k.air) for (const p of PADS) { const [f, s] = local(p, k.x, k.z); if (Math.abs(at(p.i).y-k.y) < 4 && f > 0 && f < p.len && Math.abs(s) < p.half+0.6) { if (k.boost < 0.6) k.ev.push('boost'); k.boost = Math.max(k.boost, 0.9); } }
-    if (!k.done) for (let j = 0; j < COINS.length; j++) { const c = COINS[j]; if (k.back[j] > k.time) continue; const dx = c.x-k.x, dz = c.z-k.z; if (dx*dx+dz*dz < 5.3 && Math.abs(c.y-k.y) < 3) { k.back[j] = k.time+C.coinBack; k.full = k.coins === C.coinMax-1; if (k.coins < C.coinMax) k.coins++; k.ev.push('coin'); } }
+    if (!k.done) for (let j = 0; j < COINS.length; j++) { const c = COINS[j]; if (k.back[j] > k.time) continue; const dx = c.x-k.x, dz = c.z-k.z; if (dx*dx+dz*dz < 5.3 && Math.abs(c.y-k.y) < 3) { k.back[j] = k.time+C.coinBack; COINS[j].wer = k; k.full = k.coins === C.coinMax-1; if (k.coins < C.coinMax) k.coins++; k.ev.push('coin'); } }
     k.wrong = Math.cos(k.h - at(n.i).h) < -0.3 ? k.wrong + dt : 0;
 
     // Runden: drei Checkpoints der Reihe nach, dann über die Startlinie
@@ -389,17 +394,104 @@ const SIM = (() => {
       CPS.forEach((c, j) => { if (was < c && rel >= c && fwd(rel-was)) { if (j === k.cp) { k.cp++; k.miss = false; k.ev.push('check'); } else if (j > k.cp && !k.miss) { k.miss = true; k.ev.push('miss'); } } });
       if (was > track.N-40 && rel < 40) {
         if (k.cp === CPS.length) { k.cp = 0; k.miss = false; k.laps.push(k.lapT); k.lapT = 0; k.lap++; if (k.lap >= C.laps) { k.done = true; k.ev.push('finish'); } else k.ev.push('lap'); }
-        else if (k.time > 5 && !k.miss) { k.miss = true; k.ev.push('miss'); }
+        else if (k.begun && !k.miss) { k.miss = true; k.ev.push('miss'); }
+        k.begun = true;
       }
     }
     // Rücksetzpunkt nur zwischen dem letzten und dem nächsten Checkpoint merken
-    const lo = k.cp ? CPS[k.cp-1] : -1, hi = k.cp < CPS.length ? CPS[k.cp] : track.N, right = rel >= lo && rel < hi || k.time < 5 || !k.cp && rel > track.N-15;
+    const lo = k.cp ? CPS[k.cp-1] : -1, hi = k.cp < CPS.length ? CPS[k.cp] : track.N, right = rel >= lo && rel < hi || k.time < 5 || !k.cp && rel > track.N-45;
     if (right && n.d < HALF && on && !k.air && !at(n.i).noSafe) k.safe = n.i;
     const ahead = rel >= hi && rel < track.N-60;                      // Checkpoint ausgelassen (zurückgefahren zählt nicht)
     k.astray = (k.off || ahead) && !k.fall ? k.astray+dt : 0;
   }
   const api = { CFG, HALF, TRACKS, at, nearest, wrap, surf, use, newKart, step };
   use(0); return api;
+})();
+/* ===== RENNEN MIT MEHREREN KARTS (ohne Grafik) =====
+   RACE.start(n, …) stellt ein Feld auf; R.step(eingabe) rechnet alle Karts, Gegner denken selbst.
+   Zufall kommt nur aus R.rnd (fester Startwert), damit Online-Rennen später überall gleich ablaufen. */
+const RACE = (() => {
+  const S = SIM, C = S.CFG, wrap = S.wrap, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const FAHRER = [
+    { id: 'olivia', name: 'Olivia', farbe: '#4fa83d' }, { id: 'knacks', name: 'Knacks', farbe: '#f08a24' }, { id: 'radi', name: 'Radi', farbe: '#2f7fd0' },
+    { id: 'willi', name: 'Willi', farbe: '#8a4fc0' }, { id: 'fips', name: 'Fips', farbe: '#18b3a4' } ];
+  const STUFEN = { leicht: { tempo: .85, gummi: .11, muenze: .3, drift: 0, item: 3.2 }, mittel: { tempo: .92, gummi: .08, muenze: .55, drift: .5, item: 2 }, schwer: { tempo: .985, gummi: .05, muenze: .85, drift: 1, item: 1.1 } };
+  /* ---- Items ---- zucker: Turbo · kaugummi: Falle hinter dir · murmel: rollt nach vorn · deckel: Schutzschild · pfeffer: alle vor dir niesen */
+  const ITEMS = { zucker: 'Zuckerstoß', kaugummi: 'Kaugummi', murmel: 'Murmel', deckel: 'Topfdeckel', pfeffer: 'Pfefferwolke' };
+  const CHANCE = [ ['kaugummi',5,'deckel',4,'murmel',1], ['kaugummi',3,'deckel',3,'murmel',3,'zucker',1], ['murmel',4,'zucker',3,'deckel',2,'kaugummi',2], ['murmel',3,'zucker',5,'pfeffer',1,'deckel',1], ['zucker',6,'murmel',2,'pfeffer',2], ['zucker',6,'pfeffer',4] ];
+
+  function start(n, { stufe = 'mittel', items = false, seed = 1 } = {}) {
+    let s = seed*7919 % 2147483646 + 1; for (let i = 0; i < 5; i++) s = s*16807 % 2147483647; const rnd = () => (s = s*16807 % 2147483647) / 2147483647;
+    const N = S.track.N, L = STUFEN[stufe] || STUFEN.mittel, player = S.newKart(), karts = [player], back = player.back, order = FAHRER.map((_, i) => i).sort(() => rnd()-.5);
+    player.wer = { id: 'korki', name: 'Korki' };
+    const stell = (k, slot) => { const q = S.at(S.START-6-slot*5.2), sd = slot%2 ? 2.9 : -2.9; Object.assign(k, { x: q.x+Math.cos(q.h)*sd, z: q.z-Math.sin(q.h)*sd, y: q.y+sd*q.tb, h: q.h, dir: q.h, idx: S.START-6-slot*5, safe: S.START-6, rel: N-6-Math.round(slot*5.2), s: sd }); };
+    for (let i = 0; i < n; i++) { const k = S.newKart(); k.back = back; k.wer = FAHRER[order[i]]; stell(k, i); k.ai = { lane: k.s, l: k.s, t: rnd()*.4, stuck: 0, use: 0, gut: 1.008-i*.005, drift: rnd() < L.drift, ph: rnd()*6.28 }; k.tempo = L.tempo; karts.push(k); }
+    if (n) stell(player, n);
+    // Item-Schachteln in Viererreihen, möglichst weit weg von Münzen, Schanzen und Lücken
+    const boxes = []; if (items) for (const f of [.12, .37, .62, .87]) { const want = S.START+Math.round(f*N); let i = want;
+      such: for (let d = 0; d < N*.1; d += 3) for (const u of [1, -1]) { const c = want+d*u, w = (a, b) => { const m = ((a-b)%N+N)%N; return Math.min(m, N-m); }; let ok = true; for (let j = -24; ok && j <= 16; j += 2) if (S.at(c+j).gap) ok = false; for (const q of S.RAMPS) if (w(c, q.i) < 28) ok = false; for (const q of S.PADS) if (w(c, q.i) < 16) ok = false; for (const q of S.CPS) if (w(c, S.START+q) < 10) ok = false; for (const q of S.COINS) if (w(c, S.START+q.i) < 9) ok = false; if (ok) { i = c; break such; } }
+      const q = S.at(i); for (const sd of [-4.2, -1.4, 1.4, 4.2]) boxes.push({ x: q.x+Math.cos(q.h)*sd, z: q.z-Math.sin(q.h)*sd, y: q.y+sd*q.tb, s: sd, i: ((i-S.START)%N+N)%N, h: q.h, back: 0 }); }
+    const R = { karts, player, boxes, gums: [], marbles: [], t: 0, rnd, items, stufe, N };
+
+    // Wie weit ist jemand im Rennen? Zurückfahren über die Startlinie zählt nicht als Runde
+    R.prog = k => k.lap*N + (k.rel > N*.85 && k.cp < S.CPS.length ? k.rel-N : k.rel);
+    R.rang = () => [...karts].sort((a, b) => a.done && b.done ? a.time-b.time : a.done ? -1 : b.done ? 1 : R.prog(b)-R.prog(a));
+    R.platz = k => R.rang().indexOf(k)+1;
+
+    const treffer = (k, art) => { if (k.fall || k.spin > 0 || k.schutz > 0 && art !== 'pfeffer') { if (k.schutz > 0) { k.schutz = 0; k.ev.push('block'); } return; } if (art === 'pfeffer') { if (k.schutz > 0) { k.schutz = 0; k.ev.push('block'); return; } k.nies = 2.6; k.ev.push('nies'); return; } k.spin = 1.05; k.boost = 0; k.drift = 0; k.charge = 0; k.ev.push('getroffen'); };
+    R.use = k => { const it = k.item; if (!it || k.fall || k.spin > 0 || k.done) return; k.item = null; k.ev.push('item_'+it); const f = [Math.sin(k.h), Math.cos(k.h)];
+      if (it === 'zucker') k.boost = Math.max(k.boost, 1.7);
+      if (it === 'deckel') k.schutz = 9;
+      if (it === 'kaugummi') { const x = k.x-f[0]*3.4, z = k.z-f[1]*3.4, p = S.surf(x, z, k.y), auf = Math.abs(p.s) < S.HALF; R.gums.push({ x, z, y: auf ? p.y : k.y, rel: ((p.i-S.START)%N+N)%N, s: p.s, t: 40, neu: .5, von: k }); if (R.gums.length > 14) R.gums.shift(); }
+      if (it === 'murmel') { const q = k.idx; R.marbles.push({ i: q+5, s: clamp(k.s, -5.6, 5.6), x: k.x+f[0]*3, z: k.z+f[1]*3, y: k.y, h: k.h, t: 6, neu: .25, von: k, roll: 0 }); }
+      if (it === 'pfeffer') { const p = R.prog(k); for (const o of karts) if (o !== k && !o.done && R.prog(o) > p) treffer(o, 'pfeffer'); } };
+
+    const wuerfel = k => { const lead = Math.min(5, Math.round((R.platz(k)-1)*5/Math.max(1, karts.length-1))), c = CHANCE[karts.length === 1 ? 4 : lead]; let sum = 0; for (let i = 1; i < c.length; i += 2) sum += c[i]; let r = rnd()*sum; for (let i = 0; i < c.length; i += 2) if ((r -= c[i+1]) <= 0) return karts.length === 1 && c[i] === 'pfeffer' ? 'zucker' : c[i]; return 'zucker'; };
+    function dinge(dt) {
+      for (const k of karts) { k.spin = Math.max(0, (k.spin||0)-dt); k.nies = Math.max(0, (k.nies||0)-dt); k.schutz = Math.max(0, (k.schutz||0)-dt); if (k.wahl > 0 && (k.wahl -= dt) <= 0) { k.item = wuerfel(k); k.ev.push('bekommen'); } }
+      for (const b of boxes) { if (b.back > R.t) continue; for (const k of karts) if (!k.fall && !k.done && (b.x-k.x)**2+(b.z-k.z)**2 < 4.6 && Math.abs(b.y-k.y) < 3) { b.back = R.t+4.5; b.wer = k; k.ev.push('schachtel'); if (!k.item && !(k.wahl > 0)) k.wahl = .9; break; } }
+      for (let g = R.gums.length-1; g >= 0; g--) { const m = R.gums[g]; m.t -= dt; m.neu -= dt; let weg = m.t <= 0; for (const k of karts) if (!weg && !k.air && !(m.neu > 0 && k === m.von) && (m.x-k.x)**2+(m.z-k.z)**2 < 3.2 && Math.abs(m.y-k.y) < 2) { treffer(k, 'kaugummi'); weg = true; } if (weg) R.gums.splice(g, 1); }
+      for (let g = R.marbles.length-1; g >= 0; g--) { const m = R.marbles[g]; m.t -= dt; m.neu -= dt; m.i += 58*dt; m.roll += 58*dt; let ziel = null, best = 26;
+        for (const k of karts) { const d = ((k.idx-Math.round(m.i))%N+N)%N; if (k !== m.von && !k.fall && !k.done && d < best) { best = d; ziel = k; } } if (ziel) m.s += clamp(ziel.s-m.s, -7*dt, 7*dt);
+        const a = Math.floor(m.i), f = m.i-a, p = S.at(a), q = S.at(a+1), mix = n => p[n]+(q[n]-p[n])*f, co = Math.cos(p.h), si = Math.sin(p.h); m.x = mix('x')+co*m.s; m.z = mix('z')-si*m.s; m.h = p.h; const y = mix('y')+m.s*mix('tb'); m.y = p.gap ? Math.max(m.y-4*dt, y-1) : Math.max(y, m.y-20*dt);
+        let weg = m.t <= 0; for (const k of karts) if (!weg && !(m.neu > 0 && k === m.von) && (m.x-k.x)**2+(m.z-k.z)**2 < 4.4 && Math.abs(m.y-k.y) < 3) { treffer(k, 'murmel'); weg = true; }
+        for (let j = R.gums.length-1; !weg && j >= 0; j--) if ((m.x-R.gums[j].x)**2+(m.z-R.gums[j].z)**2 < 3) { R.gums.splice(j, 1); weg = true; } if (weg) R.marbles.splice(g, 1); }
+    }
+
+    // Gegner: Spur wählen (Münzen, Schachteln, Innenkurve, ausweichen), darauf zulenken, driften, Items einsetzen
+    function denke(k, dt) {
+      const A = k.ai, rel = k.rel, vor = i => ((i-rel)%N+N)%N; A.t -= dt; A.ph += dt*.5;
+      if (A.t <= 0) { A.t = .28+rnd()*.25; let eng = false; for (let j = 0; j < 52; j += 4) if (S.at(k.idx+j).gap) eng = true; for (const q of S.RAMPS) if (vor(((q.i-S.START)%N+N)%N) < 40) eng = true;
+        const bend = wrap(S.at(k.idx+44).h-S.at(k.idx+6).h); let lane = Math.abs(bend) > .35 ? 2.9*Math.sign(bend)+Math.sin(A.ph)*.8 : Math.sin(A.ph)*3.2;
+        if (!eng) { let near = 62; for (let j = 0; j < S.COINS.length; j++) { const c = S.COINS[j], d = vor(c.i); if (back[j] <= R.t && d > 9 && d < near && (j*31+k.wer.name.length*17)%100 < L.muenze*100 && k.coins < C.coinMax) { near = d; lane = c.s; } } if (!k.item) for (const b of boxes) { const d = vor(b.i); if (d > 9 && d < 58 && b.back <= R.t && Math.abs(b.s-A.l) < 3.4) { lane = b.s; break; } } } else lane = Math.sin(A.ph)*1.3;
+        const weich = (d, s, w) => { if (d > 1 && d < w && Math.abs(s-lane) < 2.7) lane = s > 0 ? s-3.3 : s+3.3; };
+        for (const o of karts) if (o !== k && !o.fall && o.v < k.v+1) weich(vor(o.rel), o.s, 16); for (const m of R.gums) if (rnd() < .5+L.muenze*.5) weich(vor(m.rel), m.s, 34);
+        A.lane = clamp(lane, -4.6, 4.6); }
+      A.l += clamp(A.lane-A.l, -6*dt, 6*dt);
+      const q = S.at(k.idx+Math.round(9+Math.max(0, k.v)*.32)), e = wrap(Math.atan2(q.x+Math.cos(q.h)*A.l-k.x, q.z-Math.sin(q.h)*A.l-k.z)-k.h), st = clamp(-e*2.6, -1, 1), kurve = Math.abs(wrap(S.at(k.idx+34).h-S.at(k.idx+2).h));
+      const drift = A.drift && (k.drift ? kurve > .35 && Math.sign(st) !== -k.drift || Math.abs(st) > .5 && Math.sign(st) === k.drift : kurve > .85 && Math.abs(st) > .35);
+      A.stuck = k.v < 4 && !k.fall && R.t > 3 ? A.stuck+dt : 0; const reset = k.astray > 2.2 || A.stuck > 2.2; if (reset) A.stuck = 0;
+      if (k.item) { A.use += dt; if (A.use > L.item) { const p = R.prog(k), abst = karts.filter(o => o !== k).map(o => R.prog(o)-p); const passt = k.item === 'murmel' ? abst.some(d => d > 8 && d < 90) : k.item === 'kaugummi' ? abst.some(d => d < -3 && d > -70) : k.item === 'zucker' ? kurve < .4 : true; if (passt || A.use > L.item+9) { R.use(k); A.use = 0; } } }
+      // Gummiband: weit vorn etwas langsamer, weit hinten etwas schneller
+      k.tempo = L.tempo*A.gut*(1-clamp((R.prog(k)-R.prog(player))/300, -1, 1)*L.gummi);
+      return { steer: st, drift, brake: Math.abs(e) > 1.25 && k.v > 18, reset };
+    }
+    // Karts schieben sich gegenseitig weg und tauschen Schwung aus
+    function rempeln() {
+      for (let i = 0; i < karts.length; i++) for (let j = i+1; j < karts.length; j++) { const a = karts[i], b = karts[j]; if (a.fall || b.fall || Math.abs(a.y-b.y) > 2.4) continue;
+        const dx = b.x-a.x, dz = b.z-a.z, d = Math.hypot(dx, dz) || .01, m = 2.75; if (d >= m) continue; const nx = dx/d, nz = dz/d, p = (m-d)*.5; a.x -= nx*p; a.z -= nz*p; b.x += nx*p; b.z += nz*p;
+        const va = [Math.sin(a.dir)*a.v, Math.cos(a.dir)*a.v], vb = [Math.sin(b.dir)*b.v, Math.cos(b.dir)*b.v], r = (va[0]-vb[0])*nx+(va[1]-vb[1])*nz; if (r <= 0) continue; const J = r*.72;
+        for (const [k, v, u] of [[a, va, -J], [b, vb, J]]) { const x = v[0]+nx*u, z = v[1]+nz*u, back = k.v < -.5 ? -1 : 1, w = Math.hypot(x, z); if (w < .5 || back < 0) { k.v *= .6; continue; } const dir = Math.atan2(x, z); if (Math.abs(wrap(dir-k.h)) > 1.3) { k.v = Math.max(0, k.v*.55); continue; } k.dir = dir; k.v = w; }
+        if (r > 3) for (const k of [a, b]) if (!(k.remT > R.t)) { k.remT = R.t+.35; k.ev.push('rempler'); } }
+    }
+    R.step = (inp, dt) => { R.t += dt; if (items) dinge(dt);
+      for (const k of karts) { let i = k === player ? inp : k.done ? { steer: denke(k, dt).steer, drift: false, brake: k.v > 14 } : denke(k, dt); if (k === player && inp.use) { R.use(k); inp.use = false; }
+        if (k.spin > 0) { i = { steer: 0, drift: false, brake: false, reset: i.reset }; k.v *= 1-2.4*dt; } else if (k.nies > 0) { i = { ...i, steer: clamp(i.steer+Math.sin(R.t*21)*.45, -1, 1) }; k.v *= 1-.42*dt; }
+        S.step(k, i, dt); if (k === player) inp.reset = false; if (k !== player && k.ev.length) { k.was = k.ev; k.ev = []; } }
+      if (karts.length > 1) rempeln(); };
+    return R;
+  }
+  return { start, FAHRER, STUFEN, ITEMS };
 })();
 /* ===== EFFEKTE: weiche Partikel, Funken, Reifenspuren =====
    Zwei Töpfe: "matt" (Staub, Konfetti) und "hell" (Funken, Flammen). Jedes Teilchen ist ein kleines Bild, das zur Kamera zeigt. */
@@ -533,12 +625,12 @@ function makeView(THREE, canvas, smoothEdges) {
     else if (m < .0175 && ratio < best && ++fast > 7 && fast < 99) { ratio = Math.min(best, ratio+.25); fast = 50; skip = 12; resize(W, H); }
   };
   // Immer nur eine Strecke im Grafikspeicher halten
-  const assets = {}; let KART = null, kartP = null;
+  const assets = {}; let KART = null, KART2 = null, kartP = null;
   return { resize, ratio: () => ratio, settle() { skip = 40; seen.length = 0; before = 0; },
     baked: id => BAKED.includes(id), ready: id => BAKED.includes(id) ? !!assets[id] : !!KART,
-    async preload(id, tell) { if (assets[id]) return; kartP ||= loadKart(T).then(k => KART = k, e => { console.warn(e); kartP = null; }); if (!BAKED.includes(id)) { await kartP; return; } const a = await loadBaked(T, R, 'assets/'+id+'/', tell); await kartP; if (assets[id]) a.free(); else assets[id] = a; }, info: () => R.info.render,
+    async preload(id, tell) { if (assets[id]) return; kartP ||= loadKart(T).then(async k => { try { KART2 = await loadPack(T, 'assets/gegner/', []); } catch (e) { console.warn(e); } KART = k; }, e => { console.warn(e); kartP = null; }); if (!BAKED.includes(id)) { await kartP; return; } const a = await loadBaked(T, R, 'assets/'+id+'/', tell); await kartP; if (assets[id]) a.free(); else assets[id] = a; }, info: () => R.info.render,
     load() { world?.dispose(); for (const id of Object.keys(assets)) if (id !== S.def.id) { assets[id].free(); delete assets[id]; } world = makeWorld(); }, draw: (...a) => world.draw(...a), warm: () => world.warm(), reset: () => world.reset(),
-    burst: (...a) => world.burst(...a), glitter: (...a) => world.glitter(...a), confetti: n => world.confetti(n), brake: b => world.brake(b), shake: a => world.shake(a), probe: () => world.probe(), mapView: () => world.mapView() };
+    burst: (...a) => world.burst(...a), glitter: (...a) => world.glitter(...a), rivals: r => world?.rivals(r), alpha: a => world.alpha(a), confetti: n => world.confetti(n), brake: b => world.brake(b), shake: a => world.shake(a), probe: () => world.probe(), mapView: () => world.mapView() };
 
   function makeWorld() {
   const B = assets[S.def.id];              // vorberechnetes Licht vorhanden?
@@ -722,8 +814,8 @@ function makeView(THREE, canvas, smoothEdges) {
     const o = new T.Object3D(), pop = S.COINS.map(() => 1), age = S.COINS.map(() => 1), R0 = 1.12; o.rotation.order = 'YXZ';
     return { live(k, dt, t) { S.COINS.forEach((c, i) => {
       const gone = k.back[i] > k.time; if (gone && age[i]) { age[i] = 0; pop[i] = 0; } else if (!gone && !age[i]) age[i] = .01; if (!gone && age[i] < 1) age[i] = Math.min(1, age[i]+dt*3); if (gone && pop[i] < 1) pop[i] = Math.min(1, pop[i]+dt*2.8);
-      const p = pop[i], fly = gone && p < 1, z = gone ? (fly ? 1-p*p : 0) : age[i], up = fly ? 1-(1-p)**2 : 0;
-      o.position.set(fly ? c.x+(k.x-c.x)*up : c.x, (fly ? c.y+(k.y-c.y)*up+up*3.4 : c.y)+1.45+Math.sin(t*2.6+c.i*.35)*.14, fly ? c.z+(k.z-c.z)*up : c.z); o.rotation.set(0, t*(fly ? 16 : 2.5)+c.i*.12, 0); o.scale.setScalar(z*R0+1e-4); o.updateMatrix(); a.setMatrixAt(i, o.matrix); b.setMatrixAt(i, o.matrix);
+      const w = c.wer?.ai ? c.wer : k, p = pop[i], fly = gone && p < 1, z = gone ? (fly ? 1-p*p : 0) : age[i], up = fly ? 1-(1-p)**2 : 0;
+      o.position.set(fly ? c.x+(w.x-c.x)*up : c.x, (fly ? c.y+(w.y-c.y)*up+up*3.4 : c.y)+1.45+Math.sin(t*2.6+c.i*.35)*.14, fly ? c.z+(w.z-c.z)*up : c.z); o.rotation.set(0, t*(fly ? 16 : 2.5)+c.i*.12, 0); o.scale.setScalar(z*R0+1e-4); o.updateMatrix(); a.setMatrixAt(i, o.matrix); b.setMatrixAt(i, o.matrix);
       o.position.set(c.x, c.y+.13, c.z); o.rotation.set(-Math.atan(c.sl), c.h, Math.atan(c.tb)); o.scale.setScalar(gone ? 1e-4 : z); o.updateMatrix(); f.setMatrixAt(i, o.matrix); }); a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = f.instanceMatrix.needsUpdate = true; } };
   })();
   const ENV = B ? B.env : (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d'), l = g.createLinearGradient(0,0,0,64), n = Y.nacht; l.addColorStop(0, n ? '#5a6a9a' : '#ffffff'); l.addColorStop(.5, n ? '#38426a' : Y.air); l.addColorStop(.52, Y.floor[0]); l.addColorStop(1, Y.floor[1]); g.fillStyle = l; g.fillRect(0,0,128,64); g.fillStyle = '#fffbe8'; g.fillRect(20,8,22,14); g.fillRect(84,10,16,10); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.mapping = T.EquirectangularReflectionMapping; const pm = new T.PMREMGenerator(R), e = pm.fromEquirectangular(t); pm.dispose(); t.dispose(); envRT = e; return e.texture; })();
@@ -755,7 +847,7 @@ function makeView(THREE, canvas, smoothEdges) {
   let pi = 0; const o3 = new T.Object3D(), col = new T.Color();
   for (let i = 0; i < PN; i++) pm.setColorAt(i, col);
   const spawn = (x, y, z, vx, vy, vz, c, life, sz = 1) => { const p = parts[pi]; Object.assign(p, { x, y, z, vx, vy, vz, t: life, m: life, sz }); pm.setColorAt(pi, col.set(c)); pm.instanceColor.needsUpdate = true; pi = (pi+1) % PN; };
-  const fx = K ? makeFx(T, scene) : null, dustC = { kueche: '#f0dcb4', schreibtisch: '#e6e2d8', werkbank: '#d8b788', torte: '#ffe6ea' }[S.def.id], crumbC = { kueche: ['#d59a4e','#f0c98a','#8a4d1f'], schreibtisch: ['#ea8b9c','#f6c03d','#e2b98a'], werkbank: ['#e6c490','#c9935a','#8b5a33'], torte: ['#ef5a45','#ffcf4a','#4db3d6','#f58ab0'] }[S.def.id];
+  const fx = K ? makeFx(T, scene) : null, dustC = { kueche: '#f0dcb4', schreibtisch: '#e6e2d8', werkbank: '#d8b788', torte: '#ffe6ea' }[S.def.id] || Y.cloth[0], crumbC = { kueche: ['#d59a4e','#f0c98a','#8a4d1f'], schreibtisch: ['#ea8b9c','#f6c03d','#e2b98a'], werkbank: ['#e6c490','#c9935a','#8b5a33'], torte: ['#ef5a45','#ffcf4a','#4db3d6','#f58ab0'] }[S.def.id] || [Y.crumb, Y.cloth[0], Y.edge[0]];
   const burst = (k, c, n) => fx ? (fx.crumbs(k.x, k.y, k.z, crumbC, n, 8), fx.dust(k.x, k.y, k.z, dustC, n >> 1, 5, .8)) : (() => { for (let i = 0; i < n; i++) { const a = Math.random()*6.3, v = 3+Math.random()*7; spawn(k.x, k.y+.6, k.z, Math.cos(a)*v, 4+Math.random()*6, Math.sin(a)*v, c, .6, 1.3); } })();
 
   // Statisches nicht jedes Bild neu berechnen
@@ -768,11 +860,12 @@ function makeView(THREE, canvas, smoothEdges) {
   }
   const SD = B ? new T.Vector3(B.thema.sonne[0], B.thema.sonne[2], -B.thema.sonne[1]).normalize().multiplyScalar(70) : null;
   if (B) sun.color.setRGB(...B.thema.licht.map(v => v**.7));
-  let shade = 1;
+  let shade = 1, feld = null, al = 1;
   let rollNow = 0, camH = null, yaw = 0, spin = 0, fov = 62, shake = 0, lean = 0, pitch = 0, tip = 0, cy = null, cPitch = 0, rise = 0;
   const cp = new T.Vector3(), look = new T.Vector3();
   const api = {
-    dispose() { envRT?.dispose(); gates.forEach(g => g.free()); scene.traverse(o => { if (!o.userData.keep) o.geometry?.dispose(); const m = o.material; if (m) { if (!m.userData.keep) m.map?.dispose(); m.dispose(); } o.dispose?.(); }); sun.shadow.map?.dispose(); },
+    rivals(RN) { feld?.free(); feld = RN && (RN.karts.length > 1 || RN.items) ? makeRivals({ T, S, scene, mat, mesh, cyl, box, sph, tex, bake, K, K2: KART2, ENV, B, HP, fx, dustC }, RN) : null; if (feld) R.compile(scene, cam); }, alpha(a) { al = a; },
+    dispose() { feld?.free(); envRT?.dispose(); gates.forEach(g => g.free()); scene.traverse(o => { if (!o.userData.keep) o.geometry?.dispose(); const m = o.material; if (m) { if (!m.userData.keep) m.map?.dispose(); m.dispose(); } o.dispose?.(); }); sun.shadow.map?.dispose(); },
     // Alles einmal unsichtbar vorab zeichnen, damit beim ersten Turbo oder Sprung nichts nachgeladen wird
     warm() { const c = [], f = []; scene.traverse(o => { if (o.frustumCulled) { c.push(o); o.frustumCulled = false; } if (!o.visible) { f.push(o); o.visible = true; } }); R.render(scene, cam); c.forEach(o => o.frustumCulled = true); f.forEach(o => o.visible = false); },
     glitter(k, n) { if (fx) fx.crumbs(k.x, k.y+1, k.z, ['#ffcf4a','#ffe9a0','#ffb52e'], n, 5); else for (let i = 0; i < n; i++) spawn(k.x, k.y+1.4, k.z, (Math.random()-.5)*9, 5+Math.random()*5, (Math.random()-.5)*9, '#ffcf4a', .5); },
@@ -789,9 +882,10 @@ function makeView(THREE, canvas, smoothEdges) {
       kart.position.set(k.x, k.y, k.z); kart.rotation.order = 'YXZ'; kart.rotation.y = k.h;
       const pT = k.air ? Math.max(-.35, Math.min(.35, k.vy*.02)) : Math.atan(k.gp), tT = k.air ? 0 : Math.atan(k.gr), ez = Math.min(1, dt*14); pitch += (pT-pitch)*ez; tip += (tT-tip)*ez; kart.rotation.z = tip;
       yaw += ((k.drift ? -k.drift*.42 : 0) - yaw) * Math.min(1, dt*9); lean += (k.steer*(k.drift ? .16 : .09)*Math.min(1, Math.abs(k.v)/15) - lean)*Math.min(1, dt*8);
-      kart.rotation.y += yaw; body.rotation.z = lean; body.rotation.x = -Math.min(.07, k.boost*.1); if (k.fall) kart.rotation.x = k.fall*3; else kart.rotation.x = -pitch;
+      kart.rotation.y += yaw+(k.spin > 0 ? (1.05-k.spin)/1.05*Math.PI*4 : 0); body.rotation.z = lean; body.rotation.x = -Math.min(.07, k.boost*.1); if (k.fall) kart.rotation.x = k.fall*3; else kart.rotation.x = -pitch;
       body.position.y = Math.sin(t*38)*.018*Math.min(1, Math.abs(k.v)/8+.4); if (fig) fig.live(k, dt, mode, t); else { body.key.rotation.y = t*(2+Math.abs(k.v)*.3); body.sw.rotation.z = -k.steer*1.1; body.tail.rotation.y = Math.sin(t*13)*.25; body.tail.rotation.x = Math.sin(t*17)*.12; }
       spin += k.v*dt/.46; wheels.forEach(([p, w, f]) => { p.rotation.y = f ? -k.steer*.45 : 0; w.rotation.x = w.userData.back ? -spin : spin; });
+      feld?.live(k, al, dt, mode, t);
       coins.live(k, mode === 'pause' ? 0 : dt, t);
       gates.forEach((g, i) => { g.set(mode === 'title' ? 0 : i < k.cp ? 2 : i === k.cp ? 1 : 0); g.pulse(.45+.4*Math.sin(t*5)); });
       flames.forEach(f => { f.visible = k.boost > 0 && !K; f.scale.setScalar(.8+Math.random()*.5); });
@@ -1069,6 +1163,77 @@ function neueUmgebung({ T, scene, Y, S, TX, TZ, mesh, mat, cyl, box, sph, tex, r
   const w = new T.InstancedMesh(cyl(1.55, 1.55, 2.9, 12), new T.MeshLambertMaterial(), p.length), o = new T.Object3D(), c = new T.Color(); w.frustumCulled = false; p.forEach((q, i) => { o.position.set(q[0], 1.4, q[1]); o.updateMatrix(); w.setMatrixAt(i, o.matrix); w.setColorAt(i, c.set(Math.floor(i/4)%2 ? '#f0f0ec' : Y.edge[1])); }); scene.add(w);
   return true;
 }
+/* ===== GRAFIK FÜR GEGNER UND ITEMS ===== */
+// Figuren aus einfachen Formen; g sitzt am Fahrerplatz
+const FIGUREN = ({ T, mesh, mat, cyl, sph, tex, HP }) => {
+  const kugel = (r, a = 18, b = 14) => new T.SphereGeometry(r, a, b), gesicht = (g, y, z, w = .19, r = .15) => { for (const s of [-1, 1]) { mesh(kugel(r, 14, 10), '#fff', s*w, y, z, g); mesh(kugel(r*.52, 10, 8), '#1a1210', s*w*.94, y, z+r*.66, g); mesh(kugel(r*.17, 6, 5), '#fff', s*w*.94+.04, y+.05, z+r*1.1, g); } const m = mesh(new T.TorusGeometry(.13, .028, 6, 12, Math.PI), '#2a1a12', 0, y-.2, z+r*.55, g); m.rotation.z = Math.PI; },
+    arme = (g, c) => { for (const s of [-1, 1]) { const a = mesh(cyl(.075, .085, .66, 8), c, s*.44, .42, .26, g); a.rotation.set(1.15, 0, s*.38); mesh(kugel(.12, 10, 8), '#fff6e3', s*.33, .54, .56, g); } }, schal = (g, c, y, r) => { const t = mesh(new T.TorusGeometry(r, .1, 8, 20), c, 0, y, 0, g); t.rotation.x = HP; const e = mesh(new T.BoxGeometry(.2, .08, .75), c, .14, y-.02, -r-.3, g); e.rotation.x = .25; },
+    brille = (g, y, r, c) => { const b = mesh(new T.TorusGeometry(r, .045, 6, 22), '#2a1a12', 0, y, 0, g); b.rotation.x = HP; for (const s of [-1, 1]) { const o = mesh(cyl(.16, .16, .1, 14), c, s*.19, y+.02, r-.01, g); o.rotation.x = HP; } };
+  return {
+    olivia(g) { const k = mesh(kugel(.56, 22, 16), '#7ba83a', 0, .78, 0, g); k.scale.y = 1.28; mesh(cyl(.17, .17, .1, 14), '#4a5f22', 0, 1.46, 0, g); mesh(kugel(.15, 12, 8), '#e2412e', 0, 1.5, 0, g); gesicht(g, .95, .46); schal(g, '#ffcf4a', .34, .44); arme(g, '#6b9432'); },
+    knacks(g) { const k = new T.IcosahedronGeometry(.62, 3), p = k.attributes.position, v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = v.clone().normalize(), w = Math.sin(n.x*9+n.y*4)*Math.sin(n.y*8-n.z*5)*.05-(Math.abs(n.x) < .06 ? .05 : 0); v.addScaledVector(n, w); p.setXYZ(i, v.x, v.y, v.z); } k.computeVertexNormals(); const m = mesh(k, '#b98650', 0, .8, 0, g); m.scale.y = 1.12; const n = mesh(new T.TorusGeometry(.64, .05, 6, 28), '#8f6236', 0, .8, 0, g); n.rotation.y = HP; n.scale.y = 1.12; gesicht(g, .92, .54); schal(g, '#2f8f8c', .28, .42); arme(g, '#a5743f'); brille(g, 1.22, .5, '#59b8d9'); },
+    radi(g) { mesh(new T.BoxGeometry(.98, .62, .66), '#2f6fd0', 0, .5, 0, g); mesh(new T.BoxGeometry(.94, .72, .62), '#ff9db2', 0, 1.14, 0, g); mesh(new T.BoxGeometry(1.0, .07, .68), '#fff6e3', 0, .8, 0, g); gesicht(g, 1.18, .3, .2, .16); arme(g, '#ff9db2'); brille(g, 1.42, .47, '#ffcf4a'); },
+    willi(g) { const m = mesh(new T.BoxGeometry(1.0, 1.0, .92), '#fffaf0', 0, .86, 0, g); const P = (x, y, z) => mesh(kugel(.085, 10, 7), '#2a1a12', x, y, z, g); for (const s of [-1, 1]) for (const [a, b] of [[-.25,.62],[0,.86],[.25,1.1]]) P(s*.5, b, a); for (const [a, b] of [[-.25,-.22],[.25,.22],[-.25,.22],[.25,-.22],[0,0]]) { P(a, 1.36, b); P(a, .86+b*1.1, -.46); } gesicht(g, .98, .4, .2, .15); schal(g, '#e2412e', .32, .52); arme(g, '#fffaf0'); },
+    fips(g) { mesh(new T.LatheGeometry([[0,1.52],[.3,1.5],[.42,1.38],[.5,.62],[.57,.34],[.6,.3],[.6,.18],[0,.18]].reverse().map(q => new T.Vector2(q[0], q[1])), 26), mat('#cfd8dd', { metalness: .75, roughness: .28 }), 0, 0, 0, g); for (let y = 0; y < 3; y++) for (let i = 0; i < 12; i++) { const a = i*.5236+(y%2)*.26; if (Math.cos(a) > .55 && y < 2) continue; mesh(kugel(.045, 6, 5), '#7f8a91', Math.sin(a)*(.49-y*.03), .66+y*.27, Math.cos(a)*(.49-y*.03), g); } gesicht(g, .95, .38); schal(g, '#8a4fc0', .3, .5); arme(g, '#b9c4ca'); }
+  };
+};
+const ITEM_BILD = {
+  zucker: '<rect x="14" y="22" width="27" height="27" rx="5" fill="#fff" stroke="#b9a88d" stroke-width="2.5"/><rect x="28" y="13" width="23" height="23" rx="5" fill="#fffaf0" stroke="#b9a88d" stroke-width="2.5"/><path d="M8 40l-5 0M10 47l-8 2M10 33l-7-2" stroke="#ffcf4a" stroke-width="4" stroke-linecap="round"/>',
+  kaugummi: '<path d="M8 45c-4-9 6-12 9-18 4-9 15-13 23-7 9 0 14 8 11 15 7 5 4 14-5 14H15c-4 0-6-1-7-4z" fill="#ff7fa8" stroke="#c9426f" stroke-width="2.5"/><ellipse cx="25" cy="29" rx="6" ry="3.5" fill="#ffd0de" transform="rotate(-25 25 29)"/>',
+  murmel: '<circle cx="32" cy="32" r="21" fill="#59c4e8" stroke="#1f7fa5" stroke-width="2.5"/><path d="M17 40c6-14 14 2 30-17-1 15-14 27-30 17z" fill="#ffcf4a"/><path d="M18 27c6-7 12-2 18-10" stroke="#e2412e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="25" cy="21" r="4" fill="#fff"/>',
+  deckel: '<path d="M8 42c0-15 10-24 24-24s24 9 24 24z" fill="#cfd8dd" stroke="#6b777e" stroke-width="2.5"/><rect x="4" y="41" width="56" height="8" rx="4" fill="#9aa7ae"/><circle cx="32" cy="14" r="5.5" fill="#e2412e"/><path d="M18 36c1-7 5-11 10-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>',
+  pfeffer: '<path d="M22 30h20l4 24H18z" fill="#3a3030"/><path d="M22 30c0-14 20-14 20 0z" fill="#cfd8dd"/><g fill="#3a3030"><circle cx="12" cy="18" r="3"/><circle cx="20" cy="9" r="2.6"/><circle cx="32" cy="6" r="3"/><circle cx="44" cy="10" r="2.6"/><circle cx="53" cy="19" r="3"/><circle cx="9" cy="29" r="2.2"/></g>'
+};
+
+function makeRivals(w, RN) {
+  const { T, S, scene, mat, mesh, cyl, box, sph, tex, bake, K, K2, ENV, B, HP, fx, dustC, HALF } = w, root = new T.Group(); scene.add(root); const gegner = RN.karts.filter(k => k !== RN.player), n = gegner.length, o = new T.Object3D(), weg = [];
+  const M4 = new T.Matrix4(), body = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color(); let karos = null, raeder = null, soft = null; const leute = [];
+  if (n) {
+    if (K2 && K) {
+      const m = new T.MeshStandardMaterial({ map: K.map, envMap: ENV, roughness: 1, metalness: 1 }); m.userData.keep = true; weg.push(m); m.customProgramCacheKey = () => 'gegner';
+      m.onBeforeCompile = p => { p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aR; attribute vec3 aF; varying vec2 vR; varying vec3 vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR; vF = aF;');
+        p.fragmentShader = p.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vR; varying vec3 vF;').replace('#include <map_fragment>', '#include <map_fragment>\nfloat rot = smoothstep(1.7, 3.2, diffuseColor.r/(max(diffuseColor.g, diffuseColor.b)+.004)); diffuseColor.rgb = mix(diffuseColor.rgb, vF*min(1.25, diffuseColor.r*1.55), rot);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vR.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vR.y*.85;'); };
+      const inst = (geo, je) => { const g = geo.clone(), f = new Float32Array(n*je*3); gegner.forEach((k, i) => { c.set(k.wer.farbe); for (let j = 0; j < je; j++) f.set([c.r, c.g, c.b], (i*je+j)*3); }); g.setAttribute('aF', new T.InstancedBufferAttribute(f, 3)); const x = new T.InstancedMesh(g, m, n*je); x.frustumCulled = false; root.add(x); weg.push(g); return x; };
+      karos = inst(K2.geo.karosse, 1); raeder = inst(K2.geo.rad, 4);
+    }
+    const F = FIGUREN(w), bt = tex(64, 64, g => { const r = g.createRadialGradient(32,32,8,32,32,32); r.addColorStop(0,'#0a0503b0'); r.addColorStop(1,'#0a050300'); g.fillStyle = r; g.fillRect(0,0,64,64); }), fl = new T.PlaneGeometry(3.6, 4.6); fl.rotateX(-HP);
+    soft = new T.InstancedMesh(fl, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: bt }), n); soft.frustumCulled = false; root.add(soft);
+    for (const k of gegner) { const g = new T.Group(), sitz = new T.Group(); root.add(g); g.add(sitz); if (!karos) { mesh(box(1.8, .75, 3.1), k.wer.farbe, 0, .75, 0, g); for (const [x, z] of [[-1,.95],[1,.95],[-1,-.95],[1,-.95]]) { const r = mesh(cyl(.46, .46, .36, 14), '#2f2a2a', x, .46, z, g); r.rotation.z = HP; } }
+      sitz.position.set(0, .98, -.32); F[k.wer.id](sitz); bake(sitz); const p = mesh(new T.PlaneGeometry(1.02, .36), mat('#fff', { roughness: .7, map: tex(256, 90, (x, W, H) => { x.fillStyle = '#fff6e3'; x.fillRect(0,0,W,H); x.fillStyle = k.wer.farbe; x.font = '900 62px ui-rounded, system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k.wer.name.toUpperCase(), W/2, H/2+4, W-16); }) }), 0, 1.5, -1.7, g); p.rotation.set(0, Math.PI, 0); p.rotation.order = 'YXZ'; p.rotation.x = -.12; g.traverse(x => { x.castShadow = x.receiveShadow = false; }); leute.push({ g, sitz, pitch: 0, tip: 0, yaw: 0, spin: 0, st: 0, sq: 0 }); }
+  }
+  // Items: Geschenkschachteln, Kaugummi, Murmeln, Topfdeckel
+  let kiste = null, band = null, gum = null, kugeln = [], schild = new Map();
+  if (RN.items) {
+    const N = RN.boxes.length; kiste = new T.InstancedMesh(box(1.9, 1.9, 1.9), mat('#fff', { roughness: .45, map: tex(128, 128, g => { g.fillStyle = '#fff'; g.fillRect(0,0,128,128); g.fillStyle = '#ffffff'; g.fillStyle = '#0000002e'; g.font = '900 92px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 64, 70); }) }), N);
+    const kreuz = new T.Shape(); band = new T.InstancedMesh(new T.TorusGeometry(.36, .12, 7, 14), mat('#ffcf4a', { roughness: .4 }), N*2); for (const x of [kiste, band]) { x.frustumCulled = false; root.add(x); } RN.boxes.forEach((b, i) => kiste.setColorAt(i, c.set(['#e2412e','#2f9e8f','#8a4fc0','#2f7fd0'][i%4])));
+    const gg = new T.SphereGeometry(1.15, 18, 10); { const p = gg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), r = 1+.22*Math.sin(Math.atan2(z, x)*5); p.setXYZ(i, x*r, Math.max(-.02, p.getY(i)*.42), z*r); } gg.computeVertexNormals(); }
+    gum = new T.InstancedMesh(gg, mat('#ff6f9e', { roughness: .18 }), 15); gum.frustumCulled = false; root.add(gum);
+    const mt = tex(128, 64, g => { g.fillStyle = '#59c4e8'; g.fillRect(0,0,128,64); g.fillStyle = '#ffcf4a'; g.beginPath(); g.moveTo(0,40); g.bezierCurveTo(40,0,80,70,128,24); g.lineTo(128,40); g.bezierCurveTo(80,84,40,18,0,54); g.fill(); g.fillStyle = '#e2412e'; g.fillRect(0,8,128,6); });
+    for (let i = 0; i < 6; i++) { const m = mesh(new T.SphereGeometry(.95, 20, 14), mat('#fff', { roughness: .08, map: mt }), 0, -99, 0, root); m.castShadow = m.receiveShadow = false; m.visible = false; kugeln.push(m); }
+    const lm = mat('#dfe8ec', { roughness: .2, metalness: B ? .8 : 0 }), bm = new T.MeshBasicMaterial({ color: '#bfe8ff', transparent: true, opacity: .2, depthWrite: false });
+    for (const k of RN.karts) { const g = new T.Group(); root.add(g); const d = new T.Group(); g.add(d); mesh(new T.SphereGeometry(.85, 18, 8, 0, 7, 0, HP), lm, 0, 0, 0, d).scale.y = .4; mesh(sph(.16), '#e2412e', 0, .42, 0, d); mesh(new T.TorusGeometry(.85, .07, 6, 22), lm, 0, 0, 0, d).rotation.x = HP; g.add(new T.Mesh(new T.SphereGeometry(2.25, 20, 14), bm)); g.traverse(x => { x.castShadow = x.receiveShadow = false; }); g.visible = false; schild.set(k, { g, d }); }
+  }
+  root.traverse(x => { x.matrixAutoUpdate = true; });
+  const mix = (k, a) => { const v = k.o; if (!v || Math.hypot(k.x-v.x, k.z-v.z) > 2) return k; const l = n => v[n]+(k[n]-v[n])*a; return { x: l('x'), y: l('y'), z: l('z'), g: l('g'), gp: l('gp'), gr: l('gr'), h: v.h+S.wrap(k.h-v.h)*a }; };
+  return {
+    live(shown, a, dt, mode, t) { const zeig = mode !== 'title'; root.visible = zeig; if (!zeig) return; const ez = Math.min(1, dt*14);
+      gegner.forEach((k, i) => { const p = mix(k, a), L = leute[i]; L.pitch += ((k.air ? clampZ(k.vy*.02) : Math.atan(p.gp))-L.pitch)*ez; L.tip += ((k.air ? 0 : Math.atan(p.gr))-L.tip)*ez; L.yaw += ((k.drift ? -k.drift*.42 : 0)-L.yaw)*Math.min(1, dt*9); L.st += (k.steer-L.st)*Math.min(1, dt*8); if (mode !== 'pause') L.spin += k.v*dt/.46;
+        const dreh = k.spin > 0 ? (1.05-k.spin)/1.05*Math.PI*4 : 0; L.g.position.set(p.x, p.y, p.z); L.g.rotation.set(k.fall ? k.fall*3 : -L.pitch, p.h+L.yaw+dreh, L.tip, 'YXZ'); L.g.updateMatrix(); L.sitz.rotation.set(k.boost > 0 ? -.12 : 0, -L.st*.35, L.st*.16); L.sitz.position.y = .98+(mode === 'end' && k.done ? Math.abs(Math.sin(t*7+i))*.2 : Math.sin(t*9+i)*.012);
+        if (karos) { karos.setMatrixAt(i, L.g.matrix); const R = K.pivot.rad; [[1,.95],[-1,.95],[1,-.95],[-1,-.95]].forEach(([sx, z], j) => { o.position.set(R[0]*sx, R[1], z); o.rotation.set(0, (sx < 0 ? Math.PI : 0)-(z > 0 ? L.st*.45 : 0), 0, 'YXZ'); o.scale.setScalar(1); o.updateMatrix(); body.makeRotationX(sx < 0 ? -L.spin : L.spin); M4.multiplyMatrices(L.g.matrix, o.matrix).multiply(body); raeder.setMatrixAt(i*4+j, M4); }); }
+        o.position.set(p.x, p.g+.15, p.z); o.rotation.set(-Math.atan(p.gp), L.g.rotation.y, Math.atan(p.gr), 'YXZ'); o.scale.setScalar(k.fall ? 1e-4 : 1/(1+Math.max(0, p.y-p.g)*.12)); o.updateMatrix(); soft.setMatrixAt(i, o.matrix);
+        if (fx && mode !== 'pause' && !k.fall && (p.x-shown.x)**2+(p.z-shown.z)**2 < 3600) { const s = Math.sin(p.h), co = Math.cos(p.h); if ((k.drift || k.off && k.v > 8) && Math.random() < dt*22) fx.dust(p.x-s*1.6, p.y, p.z-co*1.6, dustC, 1, 2, .6); if (k.boost > 0 && Math.random() < dt*40) fx.crumbs(p.x-s*2, p.y+.4, p.z-co*2, ['#ffb52e','#ff7a1a','#ffe27a'], 1, 2); } });
+      if (karos) karos.instanceMatrix.needsUpdate = raeder.instanceMatrix.needsUpdate = true; if (soft) soft.instanceMatrix.needsUpdate = true;
+      if (!RN.items) return;
+      RN.boxes.forEach((b, i) => { const da = b.back <= RN.t, z = da ? 1 : 1e-4, y = b.y+1.75+Math.sin(t*2.4+i)*.16; b.z0 = b.z0 === undefined ? z : b.z0+(z-b.z0)*Math.min(1, dt*9); o.position.set(b.x, y, b.z); o.rotation.set(0, t*1.3+i, 0, 'YXZ'); o.scale.setScalar(Math.max(1e-4, b.z0)); o.updateMatrix(); kiste.setMatrixAt(i, o.matrix); for (const s of [0, 1]) { o.position.y = y+(.95+.3)*b.z0; o.rotation.set(0, t*1.3+i+s*HP, 0, 'YXZ'); o.updateMatrix(); band.setMatrixAt(i*2+s, o.matrix); } }); kiste.instanceMatrix.needsUpdate = band.instanceMatrix.needsUpdate = true;
+      for (let i = 0; i < 15; i++) { const m = RN.gums[i]; o.position.set(m ? m.x : 0, m ? m.y+.08 : -99, m ? m.z : 0); o.rotation.set(0, i, 0); o.scale.setScalar(m ? Math.min(1.1, (.55-Math.max(0, m.neu))*2+.1) : 1e-4); o.updateMatrix(); gum.setMatrixAt(i, o.matrix); } gum.instanceMatrix.needsUpdate = true;
+      kugeln.forEach((x, i) => { const m = RN.marbles[i]; x.visible = !!m; if (m) { x.position.set(m.x, m.y+.95, m.z); x.rotation.set(m.roll/.95, m.h, 0, 'YXZ'); } });
+      for (const [k, { g, d }] of schild) { g.visible = k.schutz > 0 && (k.schutz > 1.5 || t*8%1 > .4); if (!g.visible) continue; const p = k === RN.player ? shown : mix(k, a); g.position.set(p.x, p.y+1, p.z); d.position.set(Math.sin(t*3.4)*1.95, .35, Math.cos(t*3.4)*1.95); d.rotation.set(1.2, t*3.4, 0, 'YXZ'); }
+      if (fx && mode !== 'pause') for (const k of RN.karts) if (k.nies > 0 && Math.random() < dt*26) fx.crumbs(k.x, k.y+1.6, k.z, ['#3a3030','#6b5d55','#fff6e3'], 1, 4);
+    },
+    free() { root.removeFromParent(); root.traverse(x => { if (x.geometry && !weg.includes(x.geometry)) x.geometry.dispose(); const m = x.material; if (m && !m.userData.keep) { m.map?.dispose(); m.dispose(); } x.isInstancedMesh && x.dispose(); }); weg.forEach(x => x.dispose()); }
+  };
+}
+const clampZ = v => Math.max(-.35, Math.min(.35, v));
 /* ===== STEUERUNG, TON UND ABLAUF ===== */
 const $ = id => document.getElementById(id), stage = $('stage');
 const KEY = 'tischflitzer1', store = { sens: 28, touch: false, roll: true, snd: true, fps: false, aa: true, map: 0, times: {} };
@@ -1080,7 +1245,7 @@ const rec = () => store.times[SIM.def.id+'2'] ||= {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 const phone = matchMedia('(pointer:coarse)').matches;
 const view = makeView(THREE, $('c'), store.aa);
-let mode = 'title', k = SIM.newKart(), T0 = 0, count = 0, msgT = 0, acc = 0, last = performance.now();
+let R = RACE.start(0), mode = 'title', k = R.player, T0 = 0, count = 0, msgT = 0, acc = 0, last = performance.now();
 
 /* --- Bühne: bleibt immer im Querformat und fest zum Gerät, auch wenn das Handy den Bildschirm dreht.
    hold = wie das Gerät gehalten wird (90 = obere Handykante links, 270 = rechts). --- */
@@ -1168,7 +1333,15 @@ const fmt = s => { const t = Math.floor(s*100+.5), c = t % 6000; return Math.flo
 const say = (t, d = 1, small) => { $('msg').textContent = t; $('msg').className = small ? 's' : ''; msgT = d; };
 const show = id => { for (const s of ['title','pause','end','sensor']) $(s).hidden = s !== id; $('hud').hidden = !!id; };
 const bestT = () => { $('best').textContent = rec().best ? 'Beste Runde '+fmt(rec().best) : ''; };
-function startRace() { wantReset = false; $('back').hidden = true; marks = -1; k = SIM.newKart(); steer = 0; acc = 0; view.reset(); mode = 'count'; count = 3.6; show(null); bestT(); layout(); locked = true; say('', 0); }
+// Feld aufstellen: Gegner und Items laut Startbild
+const GEGNER = ['keine', 'leicht', 'mittel', 'schwer'];
+function aufstellen(echt) { const g = echt ? store.gegner || 0 : 0; R = RACE.start(g ? 5 : 0, { stufe: GEGNER[g], items: echt && !!store.items, seed: echt ? 1+Math.floor(Math.random()*9999) : 1 }); k = R.player; old.k = null; view?.rivals(echt ? R : null); $('platz').hidden = !g; $('itemB').hidden = !R.items; $('punkte').replaceChildren(...R.karts.slice(1).map(q => { const e = document.createElement('i'); e.style.background = q.wer.farbe; return e; })); platz = 0; itemZ = ''; }
+let platz = 0, itemZ = '';
+const wahl = () => { $('geg').innerHTML = `Gegner <b>${GEGNER[store.gegner || 0]}</b>`; $('itm').innerHTML = `Items <b>${store.items ? 'an' : 'aus'}</b>`; };
+$('geg').onclick = () => { store.gegner = ((store.gegner || 0)+1)%4; save(); wahl(); }; $('itm').onclick = () => { store.items = !store.items; save(); wahl(); }; wahl();
+$('itemB').onpointerdown = e => { e.preventDefault(); wantUse = true; }; addEventListener('keydown', e => { if (e.key === 'e' || e.key === 'Shift') wantUse = true; });
+let wantUse = false;
+function startRace() { wantUse = false; wantReset = false; $('back').hidden = true; marks = -1; aufstellen(true); steer = 0; acc = 0; view.reset(); mode = 'count'; count = 3.6; show(null); bestT(); layout(); locked = true; say('', 0); }
 function pause() { if (mode === 'race' || mode === 'count') { mode = 'pause'; show('pause'); $('hud').hidden = true; } }
 function resume() { mode = 'count'; count = 1.8; locked = false; layout(); locked = true; show(null); }
 
@@ -1231,7 +1404,7 @@ let opening = 0, open = false;
 // Strecke öffnen; bei Strecken mit vorberechnetem Licht zuerst die Dateien laden
 async function pick(i, force) {
   if (i === store.map && !force) { chips(); return open; }
-  const me = ++opening; store.map = i; welt = Math.floor(i/4); save(); SIM.use(i); drawMap(); k = SIM.newKart(); old.k = null; chips();
+  const me = ++opening; store.map = i; welt = Math.floor(i/4); save(); SIM.use(i); drawMap(); aufstellen(false); chips();
   if (!view.ready(SIM.def.id)) {
     open = false; $('go').disabled = true; $('go').textContent = 'Lädt …';
     try { await view.preload(SIM.def.id, p => { if (me === opening && !open) $('go').textContent = `Lädt … ${Math.round(p*100)} %`; }); } catch (e) { console.warn(e); }
@@ -1239,26 +1412,30 @@ async function pick(i, force) {
   }
   view.load(); open = true; layout(); view.warm(); view.settle(); $('go').disabled = false; $('go').textContent = 'Losfahren'; return true;
 }
-function menu() { locked = false; k = SIM.newKart(); view.reset(); mode = 'title'; chips(); show('title'); layout(); }
+function menu() { locked = false; aufstellen(false); view.reset(); mode = 'title'; chips(); show('title'); layout(); }
 const dot = $('dot'), knob = $('gauge').firstChild; let knobC = '#fff';
 const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
 
 const EV = {
+  rempler: () => { beep(170, 80, .09, 'triangle', .35); view.shake(.3); buzz(18); }, schachtel: () => { beep(520, 1040, .12, 'triangle', .22); view.burst(k, '#ffcf4a', 5); }, bekommen: () => { beep(1046, 1318, .14, 'triangle', .25); say(RACE.ITEMS[k.item], .9, true); buzz(15); },
+  item_zucker: () => { beep(220, 1100, .5, 'sawtooth', .22); buzz(30); }, item_kaugummi: () => beep(300, 120, .22, 'sine', .4), item_murmel: () => beep(900, 300, .3, 'triangle', .3), item_deckel: () => beep(1200, 1600, .4, 'triangle', .22), item_pfeffer: () => { beep(200, 700, .3, 'square', .15); say('Alle vor dir niesen!', 1.2, true); },
+  getroffen: () => { beep(500, 90, .6, 'square', .25); view.shake(1.2); buzz(80); }, nies: () => { beep(1200, 200, .25, 'square', .2); say('Hatschi!', 1.4, true); view.shake(.8); buzz(50); }, block: () => { beep(1500, 900, .3, 'triangle', .35); say('Abgewehrt!', 1, true); },
   check: () => { beep(784, 1175, .16, 'triangle', .3); buzz(15); say(`Checkpoint ${k.cp} von ${SIM.CPS.length}`, 1, true); }, miss: () => { beep(330, 196, .3, 'square', .18); say('Checkpoint verpasst!', 2, true); }, reset: () => beep(300, 600, .25, 'triangle'),
   hop: () => beep(260, 420, .09, 'triangle'), jump: () => beep(300, 700, .25, 'triangle'), land: () => { beep(140, 60, .12, 'triangle', .5); view.shake(.5); buzz(15); },
   boost: () => { beep(220, 900, .35, 'sawtooth', .2); view.burst(k, '#ffb52e', 10); buzz(25); }, hit: () => { beep(120, 50, .16, 'square', .4); view.shake(1); view.burst(k, '#fff6e3', 8); buzz(45); },
   coin: () => { const f = 880*2**(Math.min(k.coins, 10)/12); beep(f, f, .07, 'triangle', .22); setTimeout(() => beep(f*1.5, f*1.5, .16, 'triangle', .2), 65); buzz(10); view.glitter(k, 5); if (k.full) { k.full = false; say('Alle Münzen: volles Tempo!', 1.3, true); [0, 4, 7, 12].forEach((h, i) => setTimeout(() => beep(784*2**(h/12), 784*2**(h/12), .14, 'triangle', .22), 130+i*75)); } },
-  fall: () => { beep(700, 90, .9, 'triangle'); say(k.lost ? `${SIM.def.rand || 'Vom Tisch'} gefallen! −${k.lost} Münze${k.lost > 1 ? 'n' : ''}` : `${SIM.def.rand || 'Vom Tisch'} gefallen!`, 1.4, true); }, lap: () => { beep(660, 990, .22); const l = k.laps.at(-1); say(k.lap === SIM.CFG.laps-1 ? 'Letzte Runde! '+fmt(l) : fmt(l), 1.8, true); if (record(l)) view.confetti(60); },
+  fall: () => { beep(700, 90, .9, 'triangle'); say(k.lost ? `${SIM.def.rand || 'Vom Tisch'} gefallen! −${k.lost} Münze${k.lost > 1 ? 'n' : ''}` : `${SIM.def.rand || 'Vom Tisch'} gefallen!`, 1.4, true); }, lap: () => { beep(660, 990, .22); const l = k.laps.at(-1); say(k.lap === SIM.CFG.laps-1 ? 'Letzte Runde! '+fmt(l) : fmt(l), 1.8, true); if (!R.items && record(l)) view.confetti(60); },
   finish: () => { view.confetti(170); setTimeout(() => mode === 'end' && view.confetti(110), 900); [523,659,784,1047].forEach((f, i) => setTimeout(() => beep(f, f, .25), i*130)); finish(); }
 };
 let newBest = false, funk = 0;
 function record(l) { const r = rec(); if (!r.best || l < r.best) { newBest = true; r.best = l; save(); bestT(); return true; } }
 function finish() {
-  record(Math.min(...k.laps)); const r = rec(), was = r.bestT, isT = !was || k.time < was; if (isT) { r.bestT = k.time; save(); }
+  const feld = R.karts.length > 1;
+  if (!R.items) record(Math.min(...k.laps)); const r = rec(), was = r.bestT, isT = !was || k.time < was; if (isT && !R.items) { r.bestT = k.time; save(); }
   mode = 'end'; $('hud').hidden = true;
-  $('total').textContent = fmt(k.time); $('endH').textContent = isT && was ? 'Neue Bestzeit!' : 'Im Ziel!';
-  $('laps').replaceChildren(...k.laps.map((l, i) => { const e = document.createElement('li'); e.textContent = `Runde ${i+1}: ${fmt(l)}`; return e; }), (() => { const e = document.createElement('li'); e.textContent = 'Beste Runde: '+fmt(rec().best); return e; })());
-  setTimeout(() => { if (mode === 'end') show('end'); }, 1300);
+  $('total').textContent = fmt(k.time); { const p = R.platz(k); $('endH').textContent = feld ? ['Gewonnen!', 'Platz 2!', 'Platz 3!'][p-1] || `Platz ${p}` : isT && was && !R.items ? 'Neue Bestzeit!' : 'Im Ziel!'; }
+  $('laps').replaceChildren(...k.laps.map((l, i) => { const e = document.createElement('li'); e.textContent = `Runde ${i+1}: ${fmt(l)}`; return e; }), (() => { const e = document.createElement('li'); e.textContent = 'Beste Runde: '+fmt(Math.min(rec().best || 1e9, ...k.laps)); return e; })());
+  setTimeout(() => { if (mode !== 'end') return; $('rang').hidden = !feld; if (feld) $('rang').replaceChildren(...R.rang().map((q, i) => { const e = document.createElement('li'), d = document.createElement('i'), s = document.createElement('span'); d.style.background = q.wer.farbe || '#e2412e'; s.textContent = q.done ? fmt(q.time) : 'fährt noch'; e.append(`${i+1}.`, d, q.wer.name, s); if (q === k) e.className = 'ich'; return e; })); show('end'); }, feld ? 2200 : 1300);
 }
 
 // Zwischen zwei Rechenschritten überblenden, damit Kart und Kamera gleichmäßig gleiten
@@ -1289,18 +1466,20 @@ function frame(now) {
   if (mode === 'race' || mode === 'end') {
     if (window.__bot) i = { ...window.__bot(k), reset: i.reset };
     if (mode === 'end') { const q = SIM.at(k.idx+12); i = { steer: Math.max(-1, Math.min(1, -2.5*SIM.wrap(Math.atan2(q.x-k.x, q.z-k.z)-k.h))), drift: false, brake: k.v > 11 }; }
-    acc += dt; while (acc >= 1/120) { keep(); SIM.step(k, i, 1/120); i.reset = false; acc -= 1/120; if (k.ev.length) { const ev = k.ev; k.ev = []; ev.forEach(e => EV[e]?.()); } }
+    acc += dt; i.use = wantUse && mode === 'race'; wantUse = false; while (acc >= 1/120) { keep(); for (const q of R.karts) if (q !== k) { const v = q.o ||= {}; v.x = q.x; v.y = q.y; v.z = q.z; v.g = q.g; v.gp = q.gp; v.gr = q.gr; v.h = q.h; } R.step(i, 1/120); i.reset = false; acc -= 1/120; if (k.ev.length) { const ev = k.ev; k.ev = []; ev.forEach(e => EV[e]?.()); } }
   }
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').textContent = ''; }
   if (mode === 'race' && k.wrong > 1.2 && msgT <= 0) say('Falsche Richtung', .4, true);
   if (mode === 'race' || mode === 'count') {
     // Anzeigen nur 10-mal pro Sekunde und nur bei Änderung neu schreiben
-    if ((hudT -= dt) <= 0) { hudT = .1; put('time', fmt(k.time).slice(0, -1)); put('coinN', k.coins); $('coins').classList.toggle('full', k.coins >= SIM.CFG.coinMax); put('lap', `Runde ${Math.min(k.lap+1, SIM.CFG.laps)} von ${SIM.CFG.laps}`); $('back').hidden = !(mode === 'race' && k.astray > 1.8); if (k.cp !== marks) { marks = k.cp; $('marks').querySelectorAll('circle').forEach((c, j) => c.setAttribute('fill', j < k.cp ? '#4fae62' : j === k.cp ? '#ffc93a' : '#fff')); }
+    if ((hudT -= dt) <= 0) { hudT = .1; put('time', fmt(k.time).slice(0, -1)); put('coinN', k.coins); if (R.karts.length > 1) { const p = R.platz(k); if (p !== platz) { if (platz && mode === 'race' && R.t > 4) beep(p < platz ? 660 : 400, p < platz ? 880 : 300, .1, 'triangle', .2); platz = p; $('platz').innerHTML = `${p}.<small> von ${R.karts.length}</small>`; } } if (R.items) { const z = k.item || (k.wahl > 0 ? Object.keys(ITEM_BILD)[Math.floor(R.t*11)%5] : ''); if (z !== itemZ) { itemZ = z; $('itemB').innerHTML = z ? `<svg viewBox="0 0 64 64">${ITEM_BILD[z]}</svg>` : ''; } $('itemB').classList.toggle('da', !!k.item); } $('coins').classList.toggle('full', k.coins >= SIM.CFG.coinMax); put('lap', `Runde ${Math.min(k.lap+1, SIM.CFG.laps)} von ${SIM.CFG.laps}`); $('back').hidden = !(mode === 'race' && k.astray > 1.8); if (k.cp !== marks) { marks = k.cp; $('marks').querySelectorAll('circle').forEach((c, j) => c.setAttribute('fill', j < k.cp ? '#4fae62' : j === k.cp ? '#ffc93a' : '#fff')); }
       const c = k.charge > SIM.CFG.spark2 ? '#ff7a1a' : k.charge > SIM.CFG.spark1 ? '#59d2ff' : '#fff'; if (c !== knobC) knob.style.background = knobC = c; }
+    if (R.karts.length > 1) { const P = $('punkte').children; for (let j = 1; j < R.karts.length; j++) P[j-1].style.transform = `translate3d(${(R.karts[j].x*mapS).toFixed(1)}px,${(R.karts[j].z*mapS).toFixed(1)}px,0)`; }
     dot.style.transform = `translate3d(${(k.x*mapS).toFixed(1)}px,${(k.z*mapS).toFixed(1)}px,0)`; }
   if (!$('hud').hidden) knob.style.transform = `translate3d(${(i.steer*64).toFixed(1)}px,0,0)`;
   if (mode === 'pause') put('live', gyro ? `Neigung gerade: ${Math.abs(Math.round(tilt-zero))}° ${tilt-zero < -1 ? 'links' : tilt-zero > 1 ? 'rechts' : ''}` : 'Kein Neigungssensor aktiv');
   engine();
+  view.alpha(Math.min(1, acc*120));
   view.draw(smooth(), dt, mode, T0, store.roll && gyro && !touchOn() ? rollT*Math.PI/180*.5 : 0);
   mJs += performance.now()-t0;
   if (!window.__stop) requestAnimationFrame(frame);
