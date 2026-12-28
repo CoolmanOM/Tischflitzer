@@ -141,46 +141,59 @@ const ECHTE_STRECKEN = [
 const WELTEN = ['Zuhause', 'Büro', 'Garten', 'Rennstrecke'];
 const NEUE_STRECKEN = [
   // ---- Großraumbüro ----
-  { id: 'konferenz', name: 'Konferenztisch', info: 'Slalom durchs Meeting', table: [108, 60], theme: 'konferenz', bank: .3, tall: 2.3, gaps: [[46,-10,3.5]], start: [-40, 50],
-    points: [[-60,50],[-20,50],[16,50],[34,43],[52,52],[72,45],[92,38],[95,22],[80,8],[56,12],[36,26,3],[12,28,6],[-6,14,5],[4,-4,2],[30,-8],[60,-12,5],[86,-18,1],[95,-36],[76,-50],[50,-50],[34,-38,4],[18,-50],[4,-35,6],[-8,-17,9],[-22,-30,5],[-32,-48],[-48,-38,3],[-66,-51],[-88,-44],[-94,-22],[-74,-8],[-48,-8,5],[-32,8,3],[-42,26],[-66,24],[-90,24],[-98,38],[-84,50]],
-    ramps: [[4,50],[-76,-49]], pads: [[-14,50],[40,-9],[64,-50],[-94,-26],[-34,-6,3]], many: 17,
-    kinds: [['laptop',7],['mug',5],['notes',5],['bottle',3],['plant',5],['pens',4],['namecard',4],['phone',5],['calc',6],['donuts',5]] },
-  { id: 'akten', name: 'Aktenberg', info: 'Steil bergauf, steil bergab', table: [104, 64], theme: 'akten', bank: .55, tall: 2.5, gaps: [[14,-10,10],[26,54,1.5]], start: [-36, 54],
-    points: [[-50,54],[0,54],[48,54,3],[84,49],[95,30,4],[78,14,8],[50,18,5],[22,30,8],[-4,26,4],[-14,6,9],[4,-9,10],[36,-9,9],[70,-12,6],[94,-26,2],[86,-46],[66,-54,5],[46,-40,9],[28,-52,2],[8,-38,8],[-10,-52,2],[-28,-40,7],[-46,-54],[-76,-52],[-94,-36,3],[-80,-20,8],[-54,-24,4],[-40,-6,8],[-52,12,3],[-76,10],[-95,24],[-92,44],[-74,54]],
-    ramps: [[-62,-53]], pads: [[-14,54],[52,-10,8],[-94,32],[95,30,4],[-60,10,1]], many: 16,
+  { id: 'konferenz', name: 'Konferenztisch', info: 'Über Laptop und Handy', table: [108, 60], theme: 'konferenz', bank: .3, tall: 2.3, gaps: [], start: [-40, 50],
+    points: [[-60,50],[-20,50],[16,50],[34,43],[52,52],[72,45],[92,38],[95,22],[80,8],[58,11],[38,27],[14,30],[-8,17],[2,-6],[28,-9],[60,-12,1],[86,-18,1],[95,-36],[76,-50],[50,-50],[34,-39,4],[18,-50],[4,-35,6],[-8,-17,9],[-22,-30,5],[-32,-48],[-48,-38,3],[-66,-51],[-88,-44],[-94,-22],[-74,-8],[-48,-8,5],[-32,8,3],[-42,26],[-66,24],[-90,24],[-98,38],[-84,50]],
+    ramps: [[4,50],[-78,-48.6]], pads: [[-18,50],[76,-15,1],[-94,-26],[-34,-6,3]], many: 17,
+    decks: [['laptop',38,-10,0,24],['handy',66,-50.6,0,20],['handy',-72,24,0,20],['laptop',86,40,0,22]],
+    auf: [['glas',44,22,0,2.7],['glas',35,28,0,-2.7],['glas',26,29.6,0,2.7],['glas',17,30,0,-2.7],['glas',8,28.4,0,2.7],['glas',0,24,0,-2.7]],
+    frei: [[3,-49.6,-90,13,4.2,5]], cut: [[18,-50,0],[-34,-48,0]],
+    kinds: [['mug',5],['notes',5],['bottle',3],['plant',5],['pens',4],['namecard',4],['phone',5],['calc',6],['donuts',5]] },
+  { id: 'akten', name: 'Aktenberg', info: 'Vom Stuhl auf den Tisch', table: [116, 64], theme: 'akten', bank: .5, tall: 2.5, start: [-70, 30], rand: 'Runter', grund: 7.4,
+    flaechen: [[-113,-44,-50,50,0,'stuhl'], [-37,113,-62,62,7.4,'tisch']],
+    points: [[-76,30],[-59,30],[-46,30,7.4],[-36,30,7.4],[-20,31,7.4],[6,36,7.4],[30,30,10],[56,40,14],[84,46,10],[100,30,7.4],[88,10,8.4],[60,8,13],[30,14,15],[4,14,16],[-16,2,14],[-8,-14,14],[18,-14,16],[46,-15,14],[78,-10,11],[98,-24,8],[90,-46,7.4],[64,-52,12],[44,-40,16],[26,-52,9],[8,-40,14],[-8,-50,7.4],[-24,-36,7.4],[-36,-32,7.4],[-60,-30,0],[-80,-30],[-102,-18],[-107,4],[-98,24]],
+    gaps: [[22,-14,16], [-36.6,-32,7.4,34,1]], ramps: [[-6,34,7.4]], pads: [[-62,30],[-16,-41.5,7.4],[70,9,12],[84,-12,10],[-90,-26]], many: 15,
+    decks: [['buch',-26,30.6,7.4,18],['ordner',92,20,7.6,18]],
     kinds: [['folder',7],['papers',7],['stapler',5],['punch',5],['books',5],['notes',5],['tape',4],['plant',5],['calc',6],['box',7]] },
-  { id: 'teekueche', name: 'Teeküche', info: 'Kaffee-Brezel mit drei Brücken', table: [104, 60], theme: 'teekueche', bank: .4, tall: 2.5, gaps: [], start: [-36, 48],
+  { id: 'teekueche', name: 'Teeküche', info: 'Pfützen und Kannen', rohr: true, table: [104, 60], theme: 'teekueche', bank: .4, tall: 2.5, gaps: [], start: [-36, 48],
     points: [[-50,50],[0,50],[44,50],[80,46],[95,28],[82,12],[60,14],[44,28,2],[26,33,5],[8,23,9],[-2,4,10],[-8,-18,8],[-22,-38,3],[-48,-51],[-78,-47],[-93,-28],[-80,-10],[-54,-5],[-30,-8],[-6,-8],[18,-10],[48,-14],[80,-12],[96,-30],[80,-51],[48,-51,4],[22,-46,7],[14,-28,9],[24,-10,10],[35,4,6],[24,15,2],[4,13],[-16,16],[-36,29,3],[-60,22],[-84,14],[-97,32],[-80,50]],
-    ramps: [[16,50],[64,-13]], pads: [[-20,50],[-62,-50],[-66,-7],[78,-51],[-90,18]], many: 16,
+    ramps: [[16,50],[64,-13]], pads: [[-20,50],[-62,-50],[-66,-7],[78,-51],[-90,18]], pfuetzen: [[-3,50,0,-2.6,3],[30,50,0,2.6,3.2],[93,20,0,0,3],[-78,-47,0,2.4,3],[-88,-18,0,-2,3],[62,-13,0,2.6,3.2],[88,-20,0,-2.6,3],[62,-51.4,2,0,3],[-26,22,1,2,3],[-72,18,1,-2.4,3],[-90,42,0,2,3]], decks: [['tablett',-62,-6,0,20]],
+    many: 16,
     kinds: [['coffee',8],['mug',6],['donuts',6],['cup',5],['milk',6],['bowl',6],['orange',4],['sponge',5],['cupcake',5],['bottle',3.4]] },
-  { id: 'server', name: 'Serverraum', info: 'Kabelspirale bei Nacht', table: [108, 60], theme: 'server', bank: .55, tall: 2.3, gaps: [[-40,-10,12]], start: [-46, 50],
-    points: [[-60,50],[-20,50],[14,50],[34,43],[52,53],[74,46],[94,42],[100,28],[92,2,1],[78,-20,3],[52,-28,4.5],[28,-16,6],[20,8,7.5],[40,28,9],[66,20,10],[70,-2,11],[48,-10,12],[22,-5,13],[-6,-5,13],[-34,-9,12],[-62,-14,7],[-88,-20,2],[-96,-38],[-78,-51],[-50,-50,5],[-24,-51,8],[0,-52,5],[20,-49,2],[22,-34],[2,-29],[-12,-18],[-14,4],[-20,24],[-42,30,3],[-64,20],[-88,20],[-98,36],[-84,50]],
-    ramps: [[0,50]], pads: [[-18,50],[-4,-5,13],[-96,-34],[-15,10],[-8,-51,6]], many: 15,
+  { id: 'server', name: 'Serverraum', info: 'Über den Kabelstrang', table: [108, 60], theme: 'server', bank: .55, tall: 2.3, gaps: [[-40,-10,12],[-38,-51,6.6]], start: [-46, 50],
+    points: [[-60,50],[-20,50],[14,50],[34,43],[52,53],[74,46],[94,42],[100,28],[92,2,1],[78,-20,3],[52,-28,4.5],[28,-16,6],[20,8,7.5],[40,28,9],[66,20,10],[70,-2,11],[48,-10,12],[22,-5,13],[-6,-5,13],[-34,-9,12],[-62,-14,7],[-88,-20,2],[-96,-38],[-78,-51],[-50,-50,5],[-24,-51,8],[0,-52,5],[20,-49,2],[22,-34],[2,-29],[-12,-18],[-14,4],[-20,24],[-40,30,2],[-60,22],[-88,20],[-98,36],[-84,50]],
+    ramps: [[0,50],[86,44],[21,-41]], pads: [[-18,50],[-4,-5,13],[-96,-34],[-15,10],[-8,-51,6]], offen: [[56,-7,12],[-26,-8,12.3]], kanal: [[[-75,20.4],[-84,27],[-87,38],[-77,48.5]], [[74,43],[80,35],[87,24],[91,12]]],
+    many: 15,
     kinds: [['rack',8],['router',6],['cable',6],['disk',5],['can',6],['mug',5],['keys',8],['battery',4]] },
   // ---- Garten und Gartenhaus ----
   { id: 'gartentisch', name: 'Grillfest', info: 'Kleeblatt um den Grill', table: [104, 62], theme: 'gartentisch', bank: .4, tall: 2.4, gaps: [], start: [64,53],
     points: [[-26,45],[0,24,3],[26,45],[58,53],[90,45],[95,22],[70,12,3],[42,8,6],[42,-8,6],[70,-14,3],[95,-24],[90,-46],[58,-54],[26,-44,4],[0,-24,7],[-26,-44,4],[-58,-54],[-90,-46],[-95,-24],[-70,-14,4],[-42,-8,7],[-42,8,6],[-70,12,3],[-95,22],[-90,45],[-58,53]],
-    ramps: [[-78,-51],[80,-51]], pads: [[40,50],[95,-30],[-40,-50,1],[-95,30],[-44,0,6.5]], many: 16, props: [['grill',0,0,9,3]],
+    ramps: [[-78,-51],[80,-51]], pads: [[40,50],[95,-30],[-40,-50,1],[-95,30],[-44,0,6.5]], decks: [['brett',86,45.8,0,22],['tablett',-58,-54,0,20]],
+    many: 16, props: [['grill',0,0,9,3]],
     kinds: [['melon',6],['tomato',4],['lemonade',4],['sandwich',6],['cup',5],['berry',3],['bowl',6],['corn',5],['sunflower',4]] },
   { id: 'hochbeet', name: 'Hochbeet', info: 'Über Stock und Stein', rand: 'Vom Beet', table: [108, 60], theme: 'hochbeet', bank: .55, tall: 2.5, gaps: [], start: [-44, 49],
     points: [[-60,49],[-24,49,5],[10,49],[46,49,6],[80,47],[98,30],[84,10,6],[60,6,10],[46,-12,7],[62,-28,9],[56,-49,3],[30,-51],[10,-36,7],[18,-14,10],[24,8,6],[8,27,1],[-16,25,5],[-22,2,9],[-14,-22,4],[-28,-46],[-56,-50,6],[-88,-44],[-98,-22,4],[-74,-14,9],[-50,-2,5],[-54,20],[-78,22,3],[-98,34],[-84,49]],
-    ramps: [[66,48.5],[-74,-47]], pads: [[-6,49,2],[38,-50],[-40,-49,3],[-52,10,2],[96,24,1]], many: 18,
+    ramps: [[66,48.5],[-74,-47]], pads: [[-6,49,2],[38,-50],[-40,-49,3],[-52,10,2],[96,24,1]], decks: [['brett',90,40,0,20],['brett',-88,40,0,20]],
+    many: 18,
     kinds: [['carrot',4],['sunflower',5],['tomato',4],['gnome',6],['snail',5],['ladybug',4],['pot',6],['rock',5],['cabbage',6],['mushroom',4]] },
   { id: 'gartenhaus', name: 'Gartenhaus', info: 'Brücke im Doppelpack', table: [106, 64], theme: 'gartenhaus', bank: .5, tall: 2.5, gaps: [], start: [-36, 55],
     points: [[-46,55],[4,55],[50,55],[86,50],[96,28,2],[70,14,6],[40,12,9],[10,8,10],[-20,8,10],[-48,12,9],[-72,2,6],[-78,-18,3],[-64,-34],[-42,-30],[-32,-12],[-29,12],[-24,31],[0,35],[21,28],[27,8],[30,-16],[52,-24,3],[78,-14],[96,-26],[86,-49],[64,-54,4],[46,-42,7],[28,-54,2],[10,-42,6],[-8,-54],[-26,-44,5],[-44,-55],[-70,-54],[-94,-48],[-98,-20],[-97,10,3],[-97,38],[-78,54]],
-    ramps: [[24,55],[-60,-54.5]], pads: [[-14,55],[-6,8,10],[-97,-6,1],[-28,2],[90,-40]], many: 16,
+    ramps: [[24,55],[-60,-54.5]], pads: [[-14,55],[-6,8,10],[-97,-6,1],[-28,2],[90,-40]], decks: [['brett',74,53,0,22],['buch',-97,24,0,20]],
+    many: 16,
     kinds: [['wateringcan',7],['pot',6],['seeds',5],['spade',6],['lantern',5],['spool',5],['can',6],['gnome',6],['basket',6],['blocks',6]] },
   { id: 'picknick', name: 'Picknickdecke', info: 'Eine große Schnecke', table: [106, 64], theme: 'picknick', bank: .35, tall: 2.2, gaps: [], start: [-26,54], rand: 'Von der Decke',
     points: [[-50,54],[0,54],[50,54],[90,45],[98,10],[90,-34],[60,-54],[36,-46,4],[14,-55],[-8,-46,4],[-30,-55],[-54,-52],[-77,-36],[-80,-4],[-66,24],[-36,34,2],[-14,26,5],[10,33,2],[48,30],[72,12],[66,-14],[36,-30],[4,-31],[-26,-24,3],[-50,-8,6],[-74,6,7.5],[-95,22,3],[-97,42],[-78,54]],
-    ramps: [[40,54],[92,-28]], pads: [[0,54],[97,-2],[-78,-18],[24,33],[-86,14,5]], many: 16,
+    ramps: [[40,54],[92,-28]], pads: [[0,54],[97,-2],[-78,-18],[24,33],[-86,14,5]], decks: [['tablett',96,10,0,22],['buch',22,32.6,1,20]],
+    many: 16,
     kinds: [['basket',8],['sandwich',6],['melon',7],['lemonade',4],['berry',3],['cupcake',5],['orange',4],['ladybug',4],['cup',5],['ball',5]] },
   // ---- Rennstrecken nach echten Vorbildern: siehe gelaende.js ----
   ...ECHTE_STRECKEN
 ];
 // Spiegelverkehrt gefahren, damit sich die Verläufe stärker unterscheiden
-for (const t of NEUE_STRECKEN) if (['akten','teekueche','parkring'].includes(t.id)) for (const q of [t.start, ...t.points, ...t.gaps, ...t.ramps, ...t.pads]) q[0] = -q[0];
+for (const t of NEUE_STRECKEN) if (t.id === 'teekueche') { for (const q of [t.start, ...t.points, ...t.gaps, ...t.ramps, ...t.pads, ...t.pfuetzen]) q[0] = -q[0]; for (const q of t.decks) q[1] = -q[1]; }
 // Büro und Garten: rund die Hälfte länger, höher und kurviger als die Strecken zu Hause
-for (const t of NEUE_STRECKEN) if (!t.land) { const m = 1.5; for (const q of [t.start, t.table, ...t.points, ...t.gaps, ...t.ramps, ...t.pads, ...(t.props || []).map(p => { const q = [p[1], p[2]]; p[1] *= m; p[2] *= m; return q; })]) { q[0] *= m; q[1] *= m; } t.tall *= 1.3; t.glatt = 420; t.many = Math.round(t.many*1.8); t.coinGroups = 11; }
+for (const t of NEUE_STRECKEN) if (!t.land) { const m = 1.5, xy = (l, a = 0) => (l || []).forEach(q => { q[a] *= m; q[a+1] *= m; });
+  xy([t.start, t.table, ...t.points, ...t.gaps, ...t.ramps, ...t.pads]); for (const l of [t.props, t.decks, t.auf]) xy(l, 1); xy(t.frei); xy(t.cut); xy(t.pfuetzen); xy(t.offen); (t.kanal || []).forEach(l => xy(l)); (t.flaechen || []).forEach(q => { for (let i = 0; i < 4; i++) q[i] *= m; });
+  t.tall *= 1.3; t.glatt = 420; t.many = Math.round(t.many*1.8); t.coinGroups = 11; }
 /* ===== FAHRLOGIK (ohne Grafik, damit später auch Online-Rennen darauf aufbauen) =====
    Blickrichtung h: vorwärts = (sin h, cos h) in (x, z). Rechts lenken verkleinert h. */
 const SIM = (() => {
@@ -222,7 +235,9 @@ const SIM = (() => {
   ];
 
   const GAP = 15;                         // Länge einer Lücke
-  let T, track, START, CPS, COINS, RAMPS, PADS, CUBES, COLL, PROPS, TABLE;
+  let DECKS = [], FREI = [], KANAL = [], AUF = [], PFUETZEN = [], T, track, START, CPS, COINS, RAMPS, PADS, CUBES, COLL, PROPS, TABLE;
+  // Untergrund neben der Strecke: Gelände, mehrere Flächen (Stuhl, Tisch) oder einfach der Tisch bei 0
+  const LEER = -999, flaeche = (def, x, z, r = 0) => { if (!def.flaechen) return 0; let h = LEER; for (const [a, b, c, d, y] of def.flaechen) if (x > a*SIZE+r && x < b*SIZE-r && z > c*SIZE+r && z < d*SIZE-r) h = Math.max(h, y*def.tall); return h; };
   function buildTrack(def) {
     const pts = def.points.map(q => [q[0]*SIZE, q[1]*SIZE, (q[2]||0)*def.tall]); let p = []; const n = pts.length, S = def.land ? 8 : 40, glatt = def.land ? 26 : def.glatt || 700;
     for (let i = 0; i < n; i++) {
@@ -232,25 +247,35 @@ const SIM = (() => {
     for (let r = 0; r < glatt; r++) p = p.map((q, i) => { const a = p[(i+p.length-1)%p.length], b = p[(i+1)%p.length]; return [0, 1, 2].map(k => k < 2 || r < 260 || def.land ? (a[k]+2*q[k]+b[k])/4 : q[k]); });
     const cum = [0]; for (let i = 0; i < p.length; i++) { const b = p[(i+1)%p.length]; cum.push(cum[i] + Math.hypot(b[0]-p[i][0], b[1]-p[i][1])); }
     const L = cum[p.length], N = Math.round(L), o = [], ring = i => ((i % N) + N) % N;
-    for (let i = 0, j = 0; i < N; i++) { const d = i * L / N; while (cum[j+1] < d) j++; const f = (d - cum[j]) / (cum[j+1] - cum[j]), a = p[j], b = p[(j+1)%p.length]; o.push({ x: a[0]+(b[0]-a[0])*f, z: a[1]+(b[1]-a[1])*f, y: Math.max(0, a[2]+(b[2]-a[2])*f) }); }
-    o.forEach((q, i) => { const a = o[ring(i-1)], b = o[ring(i+1)]; q.h = Math.atan2(b.x-a.x, b.z-a.z); });
+    for (let i = 0, j = 0; i < N; i++) { const d = i * L / N; while (cum[j+1] < d) j++; const f = (d - cum[j]) / (cum[j+1] - cum[j]), a = p[j], b = p[(j+1)%p.length]; o.push({ x: a[0]+(b[0]-a[0])*f, z: a[1]+(b[1]-a[1])*f, y: Math.max(0, a[2]+(b[2]-a[2])*f), h: 0, sl: 0, tb: 0, i0: 0, basis: 0, rl: false, rr: false, bridge: false, gap: false, noSafe: false, strang: false, rohr: false }); /* alle Felder sofort anlegen, sonst rechnet der Browser viel langsamer */ }
+    o.forEach((q, i) => { q.i0 = i; const a = o[ring(i-1)], b = o[ring(i+1)]; q.h = Math.atan2(b.x-a.x, b.z-a.z); });
     // Überhöhung aus der Krümmung, weich ein- und ausgeblendet; die Innenkante bleibt unten
     let tb = o.map((q, i) => { const k = wrap(o[ring(i+4)].h - o[ring(i-4)].h) / 8 * SIZE; return -Math.sign(k) * Math.min(1, Math.max(0, Math.abs(k)-.012)*22) * def.bank; });
     for (let r = 0; r < 170; r++) tb = tb.map((v, i) => (tb[ring(i-1)] + 2*v + tb[ring(i+1)]) / 4);
+    // Ein- und Ausfahrten von Abkürzungen eben und ohne Neigung
+    for (const g of [...(def.cut || []), ...(def.kanal || []).flatMap(l => [l[0], l[l.length-1]])]) { let b = 0, bd = 1e9; o.forEach((q, i) => { const d = (q.x-g[0]*SIZE)**2+(q.z-g[1]*SIZE)**2+9*q.y*q.y; if (d < bd) { bd = d; b = i; } }); for (let j = -46; j <= 46; j++) { const u = Math.min(1, Math.max(0, (Math.abs(j)-20)/26)), e = u*u*(3-2*u), i = ring(b+j); tb[i] *= e; o[i].y *= e; } }
     o.forEach((q, i) => { q.tb = tb[i]; q.y += HALF * Math.abs(tb[i]); });
     let ys = o.map(q => q.y); for (let r = 0; r < 70; r++) ys = ys.map((v, i) => (ys[ring(i-1)] + 2*v + ys[ring(i+1)]) / 4);
-    o.forEach((q, i) => q.y = Math.max(ys[i], HALF*Math.abs(q.tb))); o.forEach((q, i) => q.sl = (o[ring(i+1)].y - o[ring(i-1)].y) / (2*L/N));
+    // Absprung von einer Fläche auf eine tiefere: davor oben bleiben, dahinter gleich unten
+    for (const g of def.gaps) if (g[4]) { let b = 0, bd = 1e9; o.forEach((q, i) => { const d = (q.x-g[0]*SIZE)**2+(q.z-g[1]*SIZE)**2; if (d < bd) { bd = d; b = i; } }); const len = g[3], hoch = g[2]*def.tall, tief = 0; for (let j = -50; j <= len+50; j++) { const i = ring(b+j), u = j < len*.5 ? Math.min(1, (j+50)/25) : Math.min(1, (len+50-j)/25); ys[i] += ((j < len*.5 ? hoch : tief)-ys[i])*u; } }
+    o.forEach((q, i) => q.y = Math.max(ys[i], HALF*Math.abs(q.tb)+(def.flaechen ? Math.max(0, flaeche(def, q.x, q.z), flaeche(def, q.x+Math.cos(q.h)*HALF, q.z-Math.sin(q.h)*HALF), flaeche(def, q.x-Math.cos(q.h)*HALF, q.z+Math.sin(q.h)*HALF)) : 0))); o.forEach((q, i) => q.sl = (o[ring(i+1)].y - o[ring(i-1)].y) / (2*L/N));
     o.forEach((q, i) => {
+      q.basis = def.land ? q.y : flaeche(def, q.x, q.z);
       if (def.land) { q.rl = q.rr = q.bridge = false; return; }                // im Gelände liegt die Bahn auf dem Boden
-      q.rl = q.y + HALF*q.tb > .7; q.rr = q.y - HALF*q.tb > .7;           // Leitplanke links / rechts
+      { const e = s => q.y+s*q.tb-flaeche(def, q.x+Math.cos(q.h)*s, q.z-Math.sin(q.h)*s) > .7; q.rl = e(HALF); q.rr = e(-HALF); }           // Leitplanke links / rechts
       q.bridge = o.some((w, j) => Math.min(ring(i-j), ring(j-i)) > 45 && q.y - w.y > 4 && (w.x-q.x)**2 + (w.z-q.z)**2 < (2*HALF+2.5)**2);
     });
+    // Offene Stücke ohne Geländer (Kabelstrang) und Röhren unter Brücken (Thermoskannen)
+    const such = g => { let b = 0, bd = 1e9; o.forEach((q, i) => { const d = (q.x-g[0]*SIZE)**2+(q.z-g[1]*SIZE)**2+4*(q.y-(g[2]||0)*def.tall)**2; if (d < bd) { bd = d; b = i; } }); return b; };
+    if (def.offen) { const a = such(def.offen[0]), b = such(def.offen[1]); for (let i = a; i !== b; i = ring(i+1)) { o[i].rl = o[i].rr = false; o[i].strang = true; } }
+    if (def.rohr) { const u = o.map((q, i) => o.some((w, j) => Math.min(ring(i-j), ring(j-i)) > 45 && w.y-q.y > 8 && (w.x-q.x)**2+(w.z-q.z)**2 < (HALF*1.3)**2)); let d = 99; const v = u.map(() => 99); for (let r = 0; r < 2; r++) for (let i = 0; i < N; i++) { d = u[i] ? 0 : d+1; v[i] = Math.min(v[i], d); } for (let r = 0; r < 2; r++) for (let i = N-1; i >= 0; i--) { d = u[i] ? 0 : d+1; v[i] = Math.min(v[i], d); } o.forEach((q, i) => { if (v[i] < 15 && q.y < 9) { q.rohr = true; q.rl = q.rr = true; } }); }
     // Lücken; kurz davor wird nicht zurückgesetzt, sonst fehlt der Anlauf
-    for (const g of def.gaps) { let b = 0, bd = 1e9; o.forEach((q, i) => { const d = (q.x-g[0]*SIZE)**2 + (q.z-g[1]*SIZE)**2 + 4*(q.y-g[2]*def.tall)**2; if (d < bd) { bd = d; b = i; } }); g.i = b; for (let j = 0; j < GAP; j++) o[ring(b+j)].gap = true; for (let j = -60; j < GAP+2; j++) o[ring(b+j)].noSafe = true; }
-    return { pts: o, N, L, d: L/N };
+    for (const g of def.gaps) { let b = 0, bd = 1e9; o.forEach((q, i) => { const d = (q.x-g[0]*SIZE)**2 + (q.z-g[1]*SIZE)**2 + 4*(q.y-g[2]*def.tall)**2; if (d < bd) { bd = d; b = i; } }); g.i = b; const len = g[3] || GAP; for (let j = 0; j < len; j++) o[ring(b+j)].gap = true; for (let j = -60; j < len+2; j++) o[ring(b+j)].noSafe = true; if (g[4]) for (let j = -14; j < len+14; j++) o[ring(b+j)].rl = o[ring(b+j)].rr = false; }
+    for (const g of def.gaps) if (g[4]) for (let j = -3; j <= g[3]+3; j++) o[ring(g.i+j)].sl = 0;
+    return { pts: o, N, L, d: L/N, X: Float64Array.from(o, q => q.x), Y: Float64Array.from(o, q => q.y), Z: Float64Array.from(o, q => q.z) };
   }
   // Nächster Streckenpunkt; die Höhe zählt mit, damit Brücke und Straße darunter getrennt bleiben
-  const nearest = (x, z, y = 0) => { const P = track.pts; let b = 0, bd = 1e9; for (let i = 0; i < P.length; i++) { const q = P[i], dx = q.x-x, dz = q.z-z, dy = T.land ? 0 : q.y-y, d = dx*dx+dz*dz+4*dy*dy; if (d < bd) { bd = d; b = i; } } 
+  const nearest = (x, z, y = 0) => { const P = track.pts, X = track.X, Y = track.Y, Z = track.Z, n = track.N, w = T.land ? 0 : 4; let b = 0, bd = 1e9; for (let i = 0; i < n; i++) { const dx = X[i]-x, dz = Z[i]-z, dy = Y[i]-y, d = dx*dx+dz*dz+w*dy*dy; if (d < bd) { bd = d; b = i; } } 
     // Auf steilen, schrägen Stücken liegt der grobe Treffer daneben; in der Umgebung nur nach Abstand in der Ebene verfeinern
     let c = b, cd = 1e9; for (let j = -12; j <= 12; j++) { const n = ((b+j) % P.length + P.length) % P.length, q = P[n], d = (q.x-x)**2+(q.z-z)**2; if (d < cd) { cd = d; c = n; } }
     return { i: c, d: Math.sqrt(cd) }; };
@@ -263,6 +288,7 @@ const SIM = (() => {
     const cy = (2*t3-3*t2+1)*a.y + (t3-2*t2+t)*D*a.sl + (3*t2-2*t3)*b.y + (t3-t2)*D*b.sl, tb = a.tb+(b.tb-a.tb)*t;
     let h = cy + s*tb, sl = a.sl+(b.sl-a.sl)*t, ramp = false;
     for (const r of RAMPS) { if (Math.abs(n.i-r.i) > 24) continue; const [rf, rs] = local(r, x, z); if (rf > 0 && rf < r.len && Math.abs(rs) < r.half) { h += r.h*rf/r.len; sl += r.h/r.len; ramp = true; } }
+    for (const r of DECKS) { if (Math.abs(n.i-r.i) > 40) continue; const [rf, rs] = local(r, x, z); if (rf > 0 && rf < r.len && Math.abs(rs) < r.half) { const u = Math.min(rf, r.len-rf)/5; if (u < 1) { h += r.h*u*u*(3-2*u); sl += r.h*6*u*(1-u)/5*(rf < r.len/2 ? 1 : -1); } else h += r.h; } }
     return { i: n.i, q, s, y: h, sl, tb, ramp, h: q.h };
   }
 
@@ -283,41 +309,55 @@ const SIM = (() => {
   }
   function land(x, z) { if (!LAND) return 0; const L = LAND, a = Math.max(0, Math.min(L.nx-1.001, (x-L.x0)/L.c)), b = Math.max(0, Math.min(L.nz-1.001, (z-L.z0)/L.c)), i = a|0, j = b|0, u = a-i, v = b-j, k = j*L.nx+i, H = L.H; return (H[k]*(1-u)+H[k+1]*u)*(1-v)+(H[k+L.nx]*(1-u)+H[k+L.nx+1]*u)*v; }
 
+  // Untergrund samt frei stehenden Schanzen
+  const freiAn = (x, z) => { for (const r of FREI) { const dx = x-r.x, dz = z-r.z, f = dx*Math.sin(r.h)+dz*Math.cos(r.h), s = dx*Math.cos(r.h)-dz*Math.sin(r.h); if (f > 0 && f < r.len && Math.abs(s) < r.half) return [r, r.hoch*f/r.len]; } return null; };
+  const boden = (x, z) => LAND ? land(x, z) : flaeche(T, x, z);
+  // Abstand zu einem Kabelkanal: [Versatz zur Mitte, Punkt] oder null
+  const imKanal = (x, z) => { for (const K of KANAL) { let b = null, bd = 60; for (const q of K) { const d = (q.x-x)**2+(q.z-z)**2; if (d < bd) { bd = d; b = q; } } if (b) return [(x-b.x)*Math.cos(b.h)-(z-b.z)*Math.sin(b.h), b]; } return null; };
+
   // Freie Flächen mit weiteren Gegenständen des Themas füllen (immer gleich verteilt)
   function scatter() {
     let s = 11; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647, kinds = T.kinds ? T.kinds.map(q => [q[0], 0, 0, q[1]]) : T.props.filter(p => !p[4]), many = T.many || 14;
     for (let t = 0, c = 0; t < (T.kinds ? 6000 : 900) && c < many; t++) { const p = kinds[Math.floor(rnd()*kinds.length)], r = p[3]*PROP, x = (rnd()*2-1)*(TABLE.x-r-2), z = (rnd()*2-1)*(TABLE.z-r-2);
+      if (T.flaechen && flaeche(T, x, z, r+2) === LEER) continue; if (KANAL.some(K => K.some(q => Math.hypot(q.x-x, q.z-z) < r+6)) || FREI.some(f => { for (let j = -20; j < 60; j += 6) if (Math.hypot(f.x+Math.sin(f.h)*j-x, f.z+Math.cos(f.h)*j-z) < r+9) return true; })) continue;
       if (track.pts.every(q => (q.x-x)**2+(q.z-z)**2 > (HALF+r+4)**2) && PROPS.every(o => Math.hypot(o[1]-x, o[2]-z) > o[3]+r+5)) { PROPS.push([p[0], x, z, r, PROP, p[3]]); c++; } }
   }
 
   function use(n) {
-    T = TRACKS[n]; track = buildTrack(T); TABLE = { x: T.table[0]*SIZE, z: T.table[1]*SIZE }; RAMPS = []; LAND = null; if (T.land) buildLand();
+    T = TRACKS[n]; track = buildTrack(T); TABLE = { x: T.table[0]*SIZE, z: T.table[1]*SIZE }; RAMPS = []; DECKS = []; LAND = null;
+    FREI = (T.frei || []).map(([x, z, g, len, hoch, half]) => ({ x: x*SIZE, z: z*SIZE, h: g*Math.PI/180, len, hoch, half }));
+    KANAL = (T.kanal || []).map(l => { const p = l.map(q => [q[0]*SIZE, q[1]*SIZE]), o = []; for (let i = 0; i < p.length-1; i++) { const [a, b, c, d] = [p[Math.max(0, i-1)], p[i], p[i+1], p[Math.min(p.length-1, i+2)]]; for (let s = 0; s < 24; s++) { const t = s/24, f = k => .5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t); o.push({ x: f(0), z: f(1) }); } } o.forEach((q, i) => { const a = o[Math.max(0, i-1)], b = o[Math.min(o.length-1, i+1)]; q.h = Math.atan2(b.x-a.x, b.z-a.z); }); return o; }); if (T.land) buildLand();
     const ix = p => nearest(p[0]*SIZE, p[1]*SIZE, (p[2] || 0)*T.tall).i;
-    PROPS = (T.props || []).map(([a, x, z, r, m = PROP]) => [a, x*SIZE, z*SIZE, r*m, m, r]); scatter(); for (const p of PROPS) p[6] = T.land ? land(p[1], p[2]) : 0;
-    START = ix(T.start); RAMPS = [...T.ramps.map(ix), ...T.gaps.map(g => g.i-13)].map(i => ({ i, len: 13, h: 3.4, half: 6.4 })); PADS = T.pads.map(p => ({ i: ix(p), len: 9, half: 3.9 }));
+    PROPS = (T.props || []).map(([a, x, z, r, m = PROP]) => [a, x*SIZE, z*SIZE, r*m, m, r]); scatter(); for (const p of PROPS) p[6] = boden(p[1], p[2]);
+    DECKS = (T.decks || []).map(([typ, x, z, h, len]) => ({ typ, i: ix([x, z, h]), len, h: typ === 'laptop' ? 1.7 : 1.2, half: HALF+.9 }));
+    const lage = ([x, z, h], s) => { const q = at(ix([x, z, h])); return { x: q.x+Math.cos(q.h)*s, z: q.z-Math.sin(q.h)*s, y: q.y+s*q.tb, h: q.h, tb: q.tb, sl: q.sl, s, i: q.i0 }; };
+    AUF = (T.auf || []).map(([typ, x, z, h, s]) => ({ typ, r: 1.25, ...lage([x, z, h], s) })); PFUETZEN = (T.pfuetzen || []).map(([x, z, h, s, r]) => ({ r, ...lage([x, z, h], s) }));
+    START = ix(T.start); RAMPS = [...T.ramps.map(ix), ...T.gaps.filter(g => !g[4]).map(g => g.i-13)].map(i => ({ i, len: 13, h: 3.4, half: 6.4 })); PADS = T.pads.map(p => ({ i: ix(p), len: 9, half: 3.9 }));
     CUBES = [];                            // Zuckerwürfel u. Ä. als Bande an flachen Kurven
     for (let i = 0; i < track.N; i += 3) {
-      const k = wrap(at(i+6).h - at(i-6).h) / 12 * SIZE, q = at(i); if (Math.abs(k) < 0.045 || q.y > .3 || T.land) continue;
+      const k = wrap(at(i+6).h - at(i-6).h) / 12 * SIZE, q = at(i); if (Math.abs(k) < 0.045 || q.y-q.basis > .3 || T.land || T.kanal || T.frei) continue;
       const s = Math.sign(k), x = q.x - Math.cos(q.h)*s*(HALF+2), z = q.z + Math.sin(q.h)*s*(HALF+2);
-      if (Math.abs(x) < TABLE.x-1.5 && Math.abs(z) < TABLE.z-1.5 && track.pts.every(w => (w.x-x)**2+(w.z-z)**2 > (HALF+1.5)**2) && !CUBES.some(c => Math.hypot(c.x-x, c.z-z) < 3.1) && PROPS.every(p => Math.hypot(p[1]-x, p[2]-z) > p[3]+1.3)) CUBES.push({ x, z, r: 1.5, a: q.h });
+      if (Math.abs(x) < TABLE.x-1.5 && Math.abs(z) < TABLE.z-1.5 && track.pts.every(w => (w.x-x)**2+(w.z-z)**2 > (HALF+1.5)**2) && !CUBES.some(c => Math.hypot(c.x-x, c.z-z) < 3.1) && PROPS.every(p => Math.hypot(p[1]-x, p[2]-z) > p[3]+1.3)) CUBES.push({ x, z, r: 1.5, a: q.h, y: q.basis });
     }
-    COLL = [...PROPS.map(p => ({ x: p[1], z: p[2], r: p[3], top: 9+p[6] })), ...CUBES.map(c => ({ ...c, top: 3 }))];
+    COLL = [...PROPS.map(p => ({ x: p[1], z: p[2], r: p[3], top: 9+p[6] })), ...CUBES.map(c => ({ ...c, top: 3+c.y })), ...AUF.map(c => ({ x: c.x, z: c.z, r: c.r, top: c.y+8, unten: c.y-3 }))];
     // Drei Checkpoints, gleichmäßig verteilt; Lücken, Schanzen und enge Kurven werden gemieden
     const N = track.N, away = (i, j) => Math.min(((i-j)%N+N)%N, ((j-i)%N+N)%N);
-    CPS = (T.checks || [.25, .5, .75]).map(f => { const want = START+Math.round(f*N); for (let d = 0; d < N*.12; d += 3) for (const g of [1, -1]) { const i = ((want+d*g)%N+N)%N; let ok = Math.abs(wrap(at(i+8).h-at(i-8).h)) < .3 && !at(i).bridge; for (let j = -45; ok && j <= 45; j += 3) if (at(i+j).gap) ok = false; for (const q of RAMPS) if (away(i, q.i) < 34) ok = false; for (const q of PADS) if (away(i, q.i) < 14) ok = false; if (ok) return ((i-START)%N+N)%N; } return ((want-START)%N+N)%N; });
+    // Abkürzungen dürfen keinen Checkpoint überspringen
+    const sperre = [...(T.cut ? [T.cut.map(ix)] : []), ...KANAL.map(K => [nearest(K[0].x, K[0].z, 0).i, nearest(K[K.length-1].x, K[K.length-1].z, 0).i])].map(([a, b]) => [a-20, b+20]);
+    CPS = (T.checks || [.25, .5, .75]).map(f => { const want = START+Math.round(f*N); for (let d = 0; d < N*(sperre.length ? .24 : .12); d += 3) for (const g of [1, -1]) { const i = ((want+d*g)%N+N)%N; let ok = Math.abs(wrap(at(i+8).h-at(i-8).h)) < .3 && !at(i).bridge && !at(i).rohr && !sperre.some(([a, b]) => ((i-a)%N+N)%N < ((b-a)%N+N)%N); for (let j = -45; ok && j <= 45; j += 3) if (at(i+j).gap) ok = false; for (const q of RAMPS) if (away(i, q.i) < 34) ok = false; for (const q of PADS) if (away(i, q.i) < 14) ok = false; if (ok) return ((i-START)%N+N)%N; } return ((want-START)%N+N)%N; });
     // Münzen: Dreiergruppen über die Runde verteilt, in Kurven auf der Innenseite; nicht an Lücken, Schanzen und Turbofeldern
     COINS = []; const groups = T.coinGroups || 8, PAT = [[-3.4,-3.4,-3.4], [-3.2,0,3.2], [3.4,3.4,3.4], [-2.6,0,2.6]];
     for (let g = 0; g < groups; g++) { const want = START+Math.round((g+.55)/groups*N); let i = want;
-      search: for (let d = 0; d < N/groups*.45; d += 2) for (const u of [1, -1]) { const c = want+d*u; let ok = true; for (let j = -22; ok && j <= 14; j += 2) if (at(c+j).gap) ok = false; for (const q of RAMPS) if (away(c, q.i) < 26) ok = false; for (const q of PADS) if (away(c, q.i) < 20) ok = false; for (const q of CPS) if (away(c, START+q) < 9) ok = false; if (ok) { i = c; break search; } }
+      search: for (let d = 0; d < N/groups*.45; d += 2) for (const u of [1, -1]) { const c = want+d*u; let ok = true; for (let j = -22; ok && j <= 14; j += 2) if (at(c+j).gap) ok = false; for (const q of RAMPS) if (away(c, q.i) < 26) ok = false; for (const q of PADS) if (away(c, q.i) < 20) ok = false; for (const q of CPS) if (away(c, START+q) < 9) ok = false; for (const q of DECKS) if (away(c, q.i+q.len/2) < q.len/2+8) ok = false; for (const q of [...AUF, ...PFUETZEN]) if (away(c, q.i) < 10) ok = false; if (ok) { i = c; break search; } }
       const bend = wrap(at(i+9).h-at(i-9).h), pat = Math.abs(bend) > .3 ? Array(3).fill(3.4*Math.sign(bend)) : PAT[g%4], row = g%4 === 1 && Math.abs(bend) <= .3;
       pat.forEach((s, j) => { const q = at(row ? i : i+(j-1)*5); COINS.push({ x: q.x+Math.cos(q.h)*s, z: q.z-Math.sin(q.h)*s, y: q.y+s*q.tb, h: q.h, sl: q.sl, tb: q.tb, s, i: (((row ? i : i+(j-1)*5)-START)%N+N)%N }); }); }
-    Object.assign(api, { COINS, CPS, def: T, index: n, track, START, land, LAND, laps: T.laps || CFG.laps, RAMPS, PADS, CUBES, PROPS, TABLE });
+    Object.assign(api, { COINS, CPS, def: T, index: n, track, START, land, LAND, boden, DECKS, FREI, KANAL, AUF, PFUETZEN, laps: T.laps || CFG.laps, RAMPS, PADS, CUBES, PROPS, TABLE });
   }
 
   function newKart() {
     const q = at(START - 4);
     return { x: q.x, z: q.z, y: q.y, vy: 0, vg: 0, dv: 0, g: q.y, gp: 0, gr: 0, h: q.h, v: 0, dir: q.h, steer: 0, air: false, drift: 0, charge: 0, boost: 0, hold: false,
-      off: false, fall: 0, safe: START - 4, idx: START - 4, rel: track.N-4, cp: 0, miss: false, astray: 0, hitT: 0, rub: 0, tempo: 1, puff: 0, begun: false, ext: WID, coins: 0, back: COINS.map(() => 0), s: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
+      off: false, fall: 0, safe: START - 4, idx: START - 4, rel: track.N-4, cp: 0, miss: false, astray: 0, hitT: 0, rub: 0, tempo: 1, puff: 0, rutsch: 0, kan: 0, begun: false, ext: WID, coins: 0, back: COINS.map(() => 0), s: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
   }
   // An einer Wand entlanggleiten statt hängen bleiben; (nx, nz) zeigt von der Wand weg
   function slide(k, nx, nz, dt) {
@@ -336,7 +376,8 @@ const SIM = (() => {
     }
     k.hitT = Math.max(0, k.hitT-dt); k.rub = Math.max(0, k.rub-dt); if (k.rub) k.v *= 1-.55*dt;      // Schleifen an der Bande bremst
     if (inp.reset) { k.fall = .75; k.v = 0; k.vy = 3; k.ev.push('reset'); return; }          // Knopf „Zurück zur Strecke“
-    const st = Math.max(-1, Math.min(1, inp.steer)); k.steer = st;
+    k.rutsch = Math.max(0, k.rutsch-dt); const nass = k.rutsch > 0;
+    const st = Math.max(-1, Math.min(1, inp.steer+(nass ? Math.sin(k.time*13)*.55*Math.min(1, k.rutsch*2) : 0))); k.steer = st; if (nass) k.v *= 1-.3*dt;
     // Driften: Knopf halten + lenken, loslassen = Turbo
     const press = inp.drift && !k.hold; k.hold = inp.drift;
     if (press && !k.air && k.v > 10) { k.vy = 6; k.air = true; k.y += 0.05; k.ev.push('hop'); }
@@ -352,7 +393,7 @@ const SIM = (() => {
     if (k.air) rate *= 0.6;
     if (k.tb && Math.sign(k.tb*Math.cos(k.h-k.qh)) === Math.sign(rate)) rate *= 1+.45*Math.abs(k.tb);   // Steilkurve hält besser
     k.h -= rate*dt;
-    const grip = 1 - Math.exp(-(k.drift ? C.driftGrip : C.grip)*(k.air ? 0.3 : 1)*dt);
+    const grip = 1 - Math.exp(-(nass ? 1.7 : k.drift ? C.driftGrip : C.grip)*(k.air ? 0.3 : 1)*dt);
     k.dir += wrap(k.h - k.dir)*grip;
 
     k.boost = Math.max(0, k.boost - dt);
@@ -370,13 +411,13 @@ const SIM = (() => {
     let p = surf(k.x, k.z, k.y); const reach = Math.abs(p.s) < HALF+.9 && !p.q.gap, under = p.q.bridge && k.y < p.y-2.5;
     // So weit ragt das sichtbare Kart zur Seite: quer im Drift mehr als geradeaus
     const quer = k.h - (k.drift ? k.drift*.42 : 0) - p.h; k.ext += (WID*Math.abs(Math.cos(quer))+LEN*Math.abs(Math.sin(quer)) - k.ext)*Math.min(1, dt*10);
-    let on = reach && !under, g = on ? p.y : land(k.x, k.z); const wall = !T.land && !under && !p.q.gap && !on && Math.abs(p.s) < HALF+.3+k.ext && p.q.y+Math.sign(p.s)*HALF*p.tb-k.y > .9;
-    if (!T.land && g - k.y > 0.9 || wall) {                   // gegen etwas Hohes gefahren
+    let on = reach && !under, unten = boden(k.x, k.z), fr = on ? null : freiAn(k.x, k.z), g = on ? p.y : unten+(fr ? fr[1] : 0); const dick = p.q.rohr ? 2.4 : 0, wall = !T.land && !under && !p.q.gap && !on && !fr && Math.abs(p.s) < HALF+.3+dick+k.ext && (dick && k.y < p.y+9 && Math.abs(p.s) > HALF || p.q.y+Math.sign(p.s)*HALF*p.tb-k.y > .9);
+    if (!T.land && !fr && g - k.y > 0.9 || wall) {                   // gegen etwas Hohes gefahren
       const ps = surf(ox, oz, k.y).s, sd = Math.sign(p.s) || 1;
       if (Math.abs(ps) > HALF+.4 || Math.abs(p.s) > HALF-.2) {      // seitlich an den Unterbau: außen entlanggleiten
-        const e = (HALF+.3+k.ext-Math.abs(p.s))*sd; k.x += Math.cos(p.h)*e; k.z -= Math.sin(p.h)*e; slide(k, Math.cos(p.h)*sd, -Math.sin(p.h)*sd, dt);
+        const e = (HALF+.3+dick+k.ext-Math.abs(p.s))*sd; k.x += Math.cos(p.h)*e; k.z -= Math.sin(p.h)*e; slide(k, Math.cos(p.h)*sd, -Math.sin(p.h)*sd, dt);
       } else { k.x = ox; k.z = oz; if (k.v > 6 && k.hitT <= 0) { k.ev.push('hit'); k.hitT = .4; } k.v *= -.3; }
-      p = surf(k.x, k.z, k.y); on = false; g = k.air ? 0 : k.y > .9 ? k.y : 0;
+      p = surf(k.x, k.z, k.y); on = false; g = k.air ? unten : k.y > unten+.9 ? k.y : unten;
     }
     // Leitplanken an hohen Kanten; sie halten auch, wenn das Kart gerade über eine Kuppe springt
     const lim = INNER-k.ext, side = Math.sign(p.s);
@@ -386,7 +427,7 @@ const SIM = (() => {
     k.qh = p.h; k.tb = on ? p.tb : 0; k.g = g;
     let vg; const e = k.h-p.h, gp = on ? p.sl*Math.cos(e)+p.tb*Math.sin(e) : 0, gr = on ? p.tb*Math.cos(e)-p.sl*Math.sin(e) : 0; vg = k.v*(on ? p.sl*Math.cos(k.dir-p.h)+p.tb*Math.sin(k.dir-p.h) : 0);
     k.gp = gp; k.gr = gr;
-    if (T.land && !on) { const X = (land(k.x+1.5, k.z)-land(k.x-1.5, k.z))/3, Z = (land(k.x, k.z+1.5)-land(k.x, k.z-1.5))/3; k.gp = X*Math.sin(k.h)+Z*Math.cos(k.h); k.gr = X*Math.cos(k.h)-Z*Math.sin(k.h); vg = k.v*(X*Math.sin(k.dir)+Z*Math.cos(k.dir)); }
+    if (T.land && !on && !fr) { const X = (land(k.x+1.5, k.z)-land(k.x-1.5, k.z))/3, Z = (land(k.x, k.z+1.5)-land(k.x, k.z-1.5))/3; k.gp = X*Math.sin(k.h)+Z*Math.cos(k.h); k.gr = X*Math.cos(k.h)-Z*Math.sin(k.h); vg = k.v*(X*Math.sin(k.dir)+Z*Math.cos(k.dir)); }
     if (k.air) { k.vy -= C.gravity*dt; k.y += k.vy*dt; if (k.y <= g) { if (k.vy - vg < -9) k.ev.push('land'); k.y = g; k.vy = 0; k.vg = vg; k.dv = 0; k.air = false; } }
     else {
       k.dv += ((k.vg-vg)/dt - k.dv)*.12;                                  // fällt die Bahn schneller weg als die Schwerkraft zieht: abheben
@@ -396,14 +437,22 @@ const SIM = (() => {
       else { k.y = g; k.vg = vg; }
       if (k.air) k.dv = 0;
     }
-    k.onRamp = p.ramp;
-    for (const c of COLL) { if (k.y > c.top) continue;
+    if (fr) { const c = Math.cos(k.h-fr[0].h)*fr[0].hoch/fr[0].len; k.gp = c; if (!k.air) { k.vg = k.v*c; if (k.boost < .5) k.ev.push('boost'); k.boost = Math.max(k.boost, .9); } }
+    if (T.flaechen && k.y < -14) { k.fall = dt; k.lost = Math.min(C.coinFall, k.coins); k.coins -= k.lost; k.ev.push('fall'); return; }
+    // Pfützen: rutschen und schlingern
+    if (!k.air) for (const q of PFUETZEN) if (Math.abs(q.y-k.y) < 2.5 && (q.x-k.x)**2+(q.z-k.z)**2 < (q.r+.6)**2) { if (!nass) k.ev.push('platsch'); k.rutsch = .95; }
+    // Kabelkanal: eng, dafür ohne Bremswirkung; die Wände führen
+    const kn = !on && !k.air && KANAL.length ? imKanal(k.x, k.z) : null, war = k.kan; k.kan = 0;
+    if (kn && Math.abs(kn[0]) < 3.7+(war ? 0 : k.ext)) { const [s, q] = kn, in1 = war || Math.abs(s) < 3.2, l = 3.7-k.ext, co = Math.cos(q.h), si = Math.sin(q.h), sd = Math.sign(s) || 1; k.kan = in1 ? 1 : 0;
+      if (in1 && Math.abs(s) > l) { const e = (Math.abs(s)-l)*sd; k.x -= co*e; k.z += si*e; slide(k, -co*sd, si*sd, dt); } else if (!in1) { const e = (3.7+k.ext-Math.abs(s))*sd; k.x += co*e; k.z -= si*e; slide(k, co*sd, -si*sd, dt); } }
+    k.onRamp = p.ramp || !!fr;
+    for (const c of COLL) { if (k.y > c.top || k.y < c.unten) continue;
       const dx = k.x-c.x, dz = k.z-c.z, d = Math.hypot(dx, dz), m = c.r+1.2;
       if (d < m && d > 0) {
         const nx = dx/d, nz = dz/d; k.x = c.x+nx*m; k.z = c.z+nz*m; slide(k, nx, nz, dt);
       }
     }
-    const n = nearest(k.x, k.z, k.y); k.idx = n.i; k.off = !k.air && (!on || n.d > HALF+.3);
+    const n = nearest(k.x, k.z, k.y); k.idx = n.i; k.off = !k.air && !k.kan && !fr && (!on || n.d > HALF+.3);
 
     if (!k.air) for (const p of PADS) { const [f, s] = local(p, k.x, k.z); if (Math.abs(at(p.i).y-k.y) < 4 && f > 0 && f < p.len && Math.abs(s) < p.half+0.6) { if (k.boost < 0.6) k.ev.push('boost'); k.boost = Math.max(k.boost, 0.9); } }
     if (!k.done) for (let j = 0; j < COINS.length; j++) { const c = COINS[j]; if (k.back[j] > k.time) continue; const dx = c.x-k.x, dz = c.z-k.z; if (dx*dx+dz*dz < 5.3 && Math.abs(c.y-k.y) < 3) { k.back[j] = k.time+C.coinBack; COINS[j].wer = k; k.full = k.coins === C.coinMax-1; if (k.coins < C.coinMax) k.coins++; else { k.puff = C.puff; k.ev.push('puff'); } k.ev.push('coin'); } }
@@ -452,7 +501,7 @@ const RACE = (() => {
     if (n) stell(player, n);
     // Item-Schachteln in Viererreihen, möglichst weit weg von Münzen, Schanzen und Lücken
     const boxes = []; if (items) for (const f of [.12, .37, .62, .87]) { const want = S.START+Math.round(f*N); let i = want;
-      such: for (let d = 0; d < N*.1; d += 3) for (const u of [1, -1]) { const c = want+d*u, w = (a, b) => { const m = ((a-b)%N+N)%N; return Math.min(m, N-m); }; let ok = true; for (let j = -24; ok && j <= 16; j += 2) if (S.at(c+j).gap) ok = false; for (const q of S.RAMPS) if (w(c, q.i) < 28) ok = false; for (const q of S.PADS) if (w(c, q.i) < 16) ok = false; for (const q of S.CPS) if (w(c, S.START+q) < 10) ok = false; for (const q of S.COINS) if (w(c, S.START+q.i) < 9) ok = false; if (ok) { i = c; break such; } }
+      such: for (let d = 0; d < N*.1; d += 3) for (const u of [1, -1]) { const c = want+d*u, w = (a, b) => { const m = ((a-b)%N+N)%N; return Math.min(m, N-m); }; let ok = true; for (let j = -24; ok && j <= 16; j += 2) if (S.at(c+j).gap) ok = false; for (const q of S.RAMPS) if (w(c, q.i) < 28) ok = false; for (const q of S.PADS) if (w(c, q.i) < 16) ok = false; for (const q of S.CPS) if (w(c, S.START+q) < 10) ok = false; for (const q of S.COINS) if (w(c, S.START+q.i) < 9) ok = false; for (const q of S.DECKS) if (w(c, q.i+q.len/2) < q.len/2+8) ok = false; for (const q of [...S.AUF, ...S.PFUETZEN]) if (w(c, q.i) < 10) ok = false; if (ok) { i = c; break such; } }
       const q = S.at(i); for (const sd of [-4.2, -1.4, 1.4, 4.2]) boxes.push({ x: q.x+Math.cos(q.h)*sd, z: q.z-Math.sin(q.h)*sd, y: q.y+sd*q.tb, s: sd, i: ((i-S.START)%N+N)%N, h: q.h, back: 0 }); }
     const R = { karts, player, boxes, gums: [], marbles: [], t: 0, rnd, items, stufe, N };
 
@@ -481,6 +530,7 @@ const RACE = (() => {
         for (let j = R.gums.length-1; !weg && j >= 0; j--) if ((m.x-R.gums[j].x)**2+(m.z-R.gums[j].z)**2 < 3) { R.gums.splice(j, 1); weg = true; } if (weg) R.marbles.splice(g, 1); }
     }
 
+    const hinder = [...S.AUF, ...S.PFUETZEN].map(q => ({ rel: ((q.i-S.START)%N+N)%N, s: q.s }));
     // Gegner: Spur wählen (Münzen, Schachteln, Innenkurve, ausweichen), darauf zulenken, driften, Items einsetzen
     function denke(k, dt) {
       const A = k.ai, rel = k.rel, vor = i => ((i-rel)%N+N)%N; A.t -= dt; A.ph += dt*.5;
@@ -488,7 +538,7 @@ const RACE = (() => {
         const bend = wrap(S.at(k.idx+44).h-S.at(k.idx+6).h); let lane = Math.abs(bend) > .35 ? 2.9*Math.sign(bend)+Math.sin(A.ph)*.8 : Math.sin(A.ph)*3.2;
         if (!eng) { let near = 62; for (let j = 0; j < S.COINS.length; j++) { const c = S.COINS[j], d = vor(c.i); if (back[j] <= R.t && d > 9 && d < near && (j*31+k.wer.name.length*17)%100 < L.muenze*100 && k.coins < C.coinMax) { near = d; lane = c.s; } } if (!k.item) for (const b of boxes) { const d = vor(b.i); if (d > 9 && d < 58 && b.back <= R.t && Math.abs(b.s-A.l) < 3.4) { lane = b.s; break; } } } else lane = Math.sin(A.ph)*1.3;
         const weich = (d, s, w) => { if (d > 1 && d < w && Math.abs(s-lane) < 2.7) lane = s > 0 ? s-3.3 : s+3.3; };
-        for (const o of karts) if (o !== k && !o.fall && o.v < k.v+1) weich(vor(o.rel), o.s, 16); for (const m of R.gums) if (rnd() < .5+L.muenze*.5) weich(vor(m.rel), m.s, 34);
+        for (const o of karts) if (o !== k && !o.fall && o.v < k.v+1) weich(vor(o.rel), o.s, 16); for (const m of hinder) weich(vor(m.rel), m.s, 30); for (const m of R.gums) if (rnd() < .5+L.muenze*.5) weich(vor(m.rel), m.s, 34);
         A.lane = clamp(lane, -4.6, 4.6); }
       A.l += clamp(A.lane-A.l, -6*dt, 6*dt);
       const q = S.at(k.idx+Math.round(9+Math.max(0, k.v)*.32)), e = wrap(Math.atan2(q.x+Math.cos(q.h)*A.l-k.x, q.z-Math.sin(q.h)*A.l-k.z)-k.h), st = clamp(-e*2.6, -1, 1), kurve = Math.abs(wrap(S.at(k.idx+34).h-S.at(k.idx+2).h));
@@ -663,7 +713,7 @@ function makeView(THREE, canvas, smoothEdges) {
   const hemi = new T.HemisphereLight('#fff3dc', '#7d9a90', 1.7); scene.add(hemi);
   const sun = new T.DirectionalLight('#ffe3b0', 3.1); const gr = Math.max(1, TX/216, TZ/150); sun.position.set(-150*gr, 225*gr, -160*gr); sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -TX*1.2, right: TX*1.2, top: TZ*1.5, bottom: -TZ*1.5, near: 20, far: 620*gr }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.3;
-  scene.add(sun); if (Y.nacht && !B) { hemi.color.set('#c4d0ff'); hemi.groundColor.set('#6a6a94'); hemi.intensity = 3.1; sun.color.set('#e8ecff'); sun.intensity = 2.8; }
+  scene.add(sun); if (Y.scheinwerfer) { hemi.color.set('#8fa6ff'); hemi.groundColor.set('#3a3a66'); hemi.intensity = 2.5; sun.color.set('#c0ccff'); sun.intensity = 1.5; } else if (Y.nacht && !B) { hemi.color.set('#c4d0ff'); hemi.groundColor.set('#6a6a94'); hemi.intensity = 3.1; sun.color.set('#e8ecff'); sun.intensity = 2.8; }
 
   let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
   const mat = (c, { roughness = .6, metalness = 0, ...o } = {}) => B ? new T.MeshStandardMaterial({ color: c, roughness, metalness, envMap: B.env, envMapIntensity: .8, ...o }) : new T.MeshLambertMaterial({ color: c, ...o });   // Lambert statt PBR: am Handy viel schneller
@@ -691,7 +741,7 @@ function makeView(THREE, canvas, smoothEdges) {
 
   // Streifen, der der Strecke folgt
   const ribbon = (i0, len, half, y, map, per, o = {}) => {
-    const v = [], uv = [], ix = [], hole = i => S.at(i0+i).gap && S.at(i0+i+1).gap;
+    const v = [], uv = [], ix = [], hole = i => S.at(i0+i).gap && S.at(i0+i+1).gap || len === S.track.N && S.at(i0+i).strang;
     for (let i = 0; i <= len; i++) { const q = S.at(i0+i), c = Math.cos(q.h), s = Math.sin(q.h); v.push(q.x+c*half, q.y+half*q.tb+y, q.z-s*half, q.x-c*half, q.y-half*q.tb+y, q.z+s*half); uv.push(0, i/per, 1, i/per); if (i < len && !hole(i)) { const a = i*2; ix.push(a, a+2, a+1, a+1, a+2, a+3); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals();
     const m = mesh(g, mat('#fff', { map, roughness: 0.9, side: T.DoubleSide, ...o })); m.castShadow = false; return m;
@@ -721,13 +771,13 @@ function makeView(THREE, canvas, smoothEdges) {
     if (wood) { for (let i = 0; i < 4; i++) { g.fillStyle = b; if (i%2) g.fillRect(0, i*64, 256, 64); g.fillStyle = '#00000022'; g.fillRect(0, i*64, 256, 2); g.strokeStyle = b; for (let j = 0; j < 7; j++) { const y = i*64+6+j*8+rnd()*3; g.beginPath(); g.moveTo(0,y); g.bezierCurveTo(80,y+rnd()*8-4,170,y+rnd()*8-4,256,y); g.stroke(); } } }
     else if (Y.dots) { for (const [x, y] of [[64,64],[192,192]]) { g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill(); } }
     else { g.fillRect(0,0,128,256); g.fillRect(0,0,256,128); g.strokeStyle = '#0000000c'; for (let i = 0; i < 256; i += 8) { g.beginPath(); g.moveTo(i,0); g.lineTo(i,256); g.moveTo(0,i); g.lineTo(256,i); g.stroke(); } } }, TX*2/kachel, TZ*2/kachel);
-  if (!S.def.land) { const top = mesh(new T.PlaneGeometry(TX*2, TZ*2), mat('#fff', { map: cloth })); top.rotation.x = -HP; top.castShadow = false; }
-  if (Y.ort !== 'land') { const side = (w, x, z, r) => { let m = null; if (!wood) { m = cloth.clone(); m.repeat.set(w/16, 1); } const h = wood ? 6 : 15, o = mesh(new T.PlaneGeometry(w, h), mat(wood ? Y.hem : '#e6efec', m ? { map: m } : {}), x, -h/2, z); o.rotation.y = r; o.castShadow = false; };
+  if (!S.def.land && !S.def.flaechen) { const top = mesh(new T.PlaneGeometry(TX*2, TZ*2), mat('#fff', { map: cloth })); top.rotation.x = -HP; top.castShadow = false; }
+  if (Y.ort !== 'land' && !S.def.flaechen) { const side = (w, x, z, r) => { let m = null; if (!wood) { m = cloth.clone(); m.repeat.set(w/16, 1); } const h = wood ? 6 : 15, o = mesh(new T.PlaneGeometry(w, h), mat(wood ? Y.hem : '#e6efec', m ? { map: m } : {}), x, -h/2, z); o.rotation.y = r; o.castShadow = false; };
   side(TX*2, 0, TZ, 0); side(TX*2, 0, -TZ, Math.PI); side(TZ*2, TX, 0, HP); side(TZ*2, -TX, 0, -HP);
   for (const s of [-1, 1]) { mesh(box(TX*2+.8, .35, .8), Y.hem, 0, 0, s*TZ); mesh(box(.8, .35, TZ*2), Y.hem, s*TX, 0, 0); } }
 
   // Strecke: Packpapier mit Klebeband-Rand
-  const road = tex(256, 256, (g, w, h) => { g.fillStyle = Y.road[0]; g.fillRect(0,0,w,h); for (let i = 0; i < 700; i++) { g.fillStyle = rnd() > .5 ? Y.road[1] : Y.road[2]; g.fillRect(rnd()*w, rnd()*h, 1+rnd()*12, 1); }
+  const road = tex(256, 256, (g, w, h) => { if (Y.belag) { malBelag(g, w, h, Y, rnd); return; } g.fillStyle = Y.road[0]; g.fillRect(0,0,w,h); for (let i = 0; i < 700; i++) { g.fillStyle = rnd() > .5 ? Y.road[1] : Y.road[2]; g.fillRect(rnd()*w, rnd()*h, 1+rnd()*12, 1); }
     for (let k = 0; k < 4; k++) { g.fillStyle = Y.edge[k%2]; g.fillRect(0, k*64, 17, 64); g.fillRect(w-17, k*64, 17, 64); } g.fillStyle = Y.line; g.fillRect(w/2-4, 20, 8, 88); g.fillRect(w/2-4, 148, 8, 88); });
   const auf = S.def.land ? .12 : 0; ribbon(0, S.track.N, S.HALF, 0.05+auf, road, S.track.N/Math.round(S.track.N/20));
   ribbon(S.START-1, 3, S.HALF-.4, 0.09+auf, tex(160, 48, g => { for (let i = 0; i < 10; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i+j)%2 ? '#2a1a12' : '#fff'; g.fillRect(i*16, j*16, 16, 16); } }), 3);
@@ -738,12 +788,12 @@ function makeView(THREE, canvas, smoothEdges) {
   { const N = S.track.N, H0 = S.HALF, bed = [], rails = [[], []];
     const P = (q, s, y) => [q.x+Math.cos(q.h)*s, y, q.z-Math.sin(q.h)*s], eh = (q, s) => q.y+s*q.tb;
     const quad = (o, a, b, c, d) => o.push(...a, ...b, ...c, ...a, ...c, ...d);
-    for (let i = 0; i < N; i++) { const a = S.at(i), b = S.at(i+1); if (a.gap !== b.gap) quad(bed, P(a,H0,eh(a,H0)), P(a,-H0,eh(a,-H0)), P(a,-H0,a.bridge ? eh(a,-H0)-.9 : 0), P(a,H0,a.bridge ? eh(a,H0)-.9 : 0)); if (a.gap && b.gap) continue;
-      for (const s of [H0, -H0]) { const ha = eh(a, s), hb = eh(b, s); if (S.def.land || Math.max(ha, hb) < .12) continue; const la = a.bridge || b.bridge ? ha-.9 : -.05, lb = a.bridge || b.bridge ? hb-.9 : -.05;
+    for (let i = 0; i < N; i++) { const a = S.at(i), b = S.at(i+1); if (a.gap !== b.gap) quad(bed, P(a,H0,eh(a,H0)), P(a,-H0,eh(a,-H0)), P(a,-H0,a.bridge || a.basis < -99 ? eh(a,-H0)-.9 : a.basis || 0), P(a,H0,a.bridge || a.basis < -99 ? eh(a,H0)-.9 : a.basis || 0)); if (a.gap && b.gap) continue;
+      for (const s of [H0, -H0]) { const ha = eh(a, s), hb = eh(b, s); const ba = a.basis || 0, frei = a.bridge || b.bridge || ba < -99 || b.basis < -99; if (S.def.land || a.strang || Math.max(ha, hb)-ba < .12) continue; const la = frei ? ha-.9 : ba-.05, lb = frei ? hb-.9 : ba-.05;
         quad(bed, P(a,s,ha+.03), P(b,s,hb+.03), P(b,s,lb), P(a,s,la));
-        if (s > 0 ? a.rl && b.rl : a.rr && b.rr) { const g = Math.sign(s), o = rails[(i>>2)%2], i0 = s-g*.12, i1 = s+g*.42; quad(o, P(a,i0,ha), P(b,i0,hb), P(b,i0,hb+1.25), P(a,i0,ha+1.25)); quad(o, P(a,i0,ha+1.25), P(b,i0,hb+1.25), P(b,i1,hb+1.25), P(a,i1,ha+1.25)); quad(o, P(a,i1,ha+1.25), P(b,i1,hb+1.25), P(b,i1,hb-.3), P(a,i1,ha-.3)); } }
-      if (a.bridge || b.bridge) quad(bed, P(a,H0,eh(a,H0)-.9), P(b,H0,eh(b,H0)-.9), P(b,-H0,eh(b,-H0)-.9), P(a,-H0,eh(a,-H0)-.9));
-      if (a.bridge && i%14 === 0) for (const s of [H0+1.3, -H0-1.3]) { const p = P(a, s, 0); if (S.track.pts.every(w => w.y > a.y-4 || Math.hypot(w.x-p[0], w.z-p[2]) > H0+1)) { const h = eh(a, s); mesh(cyl(.75, .95, h+.6, 10), Y.rail[1], p[0], h/2-.3, p[2]); } } }
+        if (!a.rohr && (s > 0 ? a.rl && b.rl : a.rr && b.rr)) { const g = Math.sign(s), o = rails[(i>>2)%2], i0 = s-g*.12, i1 = s+g*.42; quad(o, P(a,i0,ha), P(b,i0,hb), P(b,i0,hb+1.25), P(a,i0,ha+1.25)); quad(o, P(a,i0,ha+1.25), P(b,i0,hb+1.25), P(b,i1,hb+1.25), P(a,i1,ha+1.25)); quad(o, P(a,i1,ha+1.25), P(b,i1,hb+1.25), P(b,i1,hb-.3), P(a,i1,ha-.3)); } }
+      if ((a.bridge || b.bridge || a.basis < -99) && !a.strang) quad(bed, P(a,H0,eh(a,H0)-.9), P(b,H0,eh(b,H0)-.9), P(b,-H0,eh(b,-H0)-.9), P(a,-H0,eh(a,-H0)-.9));
+      if (a.bridge && i%14 === 0) for (const s of [H0+1.3, -H0-1.3]) { const p = P(a, s, 0); if (S.track.pts.every(w => w.y > a.y-4 || Math.hypot(w.x-p[0], w.z-p[2]) > H0+(S.def.rohr ? 4 : 1))) { const h = eh(a, s); mesh(cyl(.75, .95, h+.6, 10), Y.rail[1], p[0], h/2-.3, p[2]); } } }
     const solid = (v, c) => { if (!v.length) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); const m = mesh(g, mat(c, { side: T.DoubleSide })); m.receiveShadow = false; return m; };
     solid(bed, Y.bed); rails.forEach((v, i) => solid(v, Y.rail[i])); }
   // Toast-Rampe
@@ -754,14 +804,14 @@ function makeView(THREE, canvas, smoothEdges) {
     if (!Y.ramp) { const b = mesh(box(4.4, .4, 3.8), '#ffe27a', 0, r.h*.55+.12, r.len*.52, g); b.rotation.x = -Math.atan(r.h/r.len); }
   }
   // Startbanner zwischen zwei Bleistiften
-  { const q = S.at(S.START), g = new T.Group(); g.position.set(q.x, S.def.land ? q.y : 0, q.z); g.rotation.y = q.h; scene.add(g);
+  { const q = S.at(S.START), g = new T.Group(); g.position.set(q.x, S.def.land ? q.y : Math.max(0, q.basis || 0), q.z); g.rotation.y = q.h; scene.add(g);
     for (const s of [-1, 1]) { mesh(cyl(.6, .6, 13, 6), Y.rail[0], s*(S.HALF+1.2), 6.9, 0, g); mesh(cyl(0, .6, 1.6, 6), '#f1d2a2', s*(S.HALF+1.2), 14.2, 0, g); mesh(box(2.2, 1.1, 2.2), '#e98a9b', s*(S.HALF+1.2), .55, 0, g); }
     const t = tex(512, 96, (c, w, h) => { c.fillStyle = '#fff6e3'; c.fillRect(0,0,w,h); for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) if ((i+j)%2) { c.fillStyle = '#2a1a12'; c.fillRect(i*16, j*8, 16, 8); c.fillRect(i*16, h-16+j*8, 16, 8); } c.fillStyle = '#e2412e'; c.font = '900 54px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('START', w/2, h/2+3); });
     const b = mesh(new T.PlaneGeometry(S.HALF*2+2.4, 3.4), mat('#fff', { map: t }), 0, 11.2, -.05, g); b.rotation.y = Math.PI; mesh(new T.PlaneGeometry(S.HALF*2+2.4, 3.4), mat('#fff', { map: t }), 0, 11.2, .05, g); }
 
   // Zuckerwürfel
   if (S.CUBES.length) { const m = new T.InstancedMesh(Y.reifen ? cyl(1.45, 1.45, 2.6, 12) : box(2.7, 2.4, 2.7), mat(Y.cube), S.CUBES.length), o = new T.Object3D(); m.castShadow = m.receiveShadow = true;
-    S.CUBES.forEach((c, i) => { o.position.set(c.x, 1.2, c.z); o.rotation.y = c.a + (rnd()-.5)*.5; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); scene.add(m); }
+    S.CUBES.forEach((c, i) => { o.position.set(c.x, 1.2+(c.y || 0), c.z); o.rotation.y = c.a + (rnd()-.5)*.5; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); scene.add(m); }
 
   // Gegenstände
   const lathe = pts => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), 36);
@@ -806,6 +856,7 @@ function makeView(THREE, canvas, smoothEdges) {
     candy(g, r) { mesh(sph(r*.62), '#ff5f86', 0, r*.62, 0, g); for (const s of [-1, 1]) { const m = mesh(new T.ConeGeometry(r*.45, r*.6, 10), '#ffd9e2', s*r*.75, r*.62, 0, g); m.rotation.z = s*HP; } },
     books(g, r) { ['#d9553c','#eec04a','#35668f'].forEach((c, i) => { const b = new T.Group(); b.position.y = i*2.2; b.rotation.y = [.2,-.15,.45][i]; g.add(b); mesh(box(r*1.5, 2, r*1.12), c, 0, 1, 0, b); mesh(box(r*1.46, 1.5, r*1.13), '#fff6e3', .25, 1, .12, b); }); }
   };
+  if (Y.ort) baueExtras(kasten);
   const extra = Y.ort ? neueDinge({ ...kasten, lathe, label }) : {};
   S.PROPS.forEach(p => { const g = new T.Group(); g.position.set(p[1], p[6], p[2]); g.rotation.y = rnd()*.8-.4; g.scale.setScalar(p[4]); scene.add(g); (extra[p[0]] || make[p[0]] || make.orange)(g, p[5]); });
   // Krümel und Besteck (nur Deko)
@@ -883,11 +934,13 @@ function makeView(THREE, canvas, smoothEdges) {
   }
   const SD = B ? new T.Vector3(B.thema.sonne[0], B.thema.sonne[2], -B.thema.sonne[1]).normalize().multiplyScalar(70) : null;
   if (B) sun.color.setRGB(...B.thema.licht.map(v => v**.7));
+  // Scheinwerfer: echtes Licht vom eigenen Kart
+  let spot = null; if (Y.scheinwerfer) { spot = new T.SpotLight('#fff0c8', 420, 150, .56, .75, 1.05); scene.add(spot, spot.target); }
   let shade = 1, feld = null, al = 1;
   let rollNow = 0, camH = null, yaw = 0, spin = 0, fov = 62, shake = 0, lean = 0, pitch = 0, tip = 0, cy = null, cPitch = 0, rise = 0;
   const cp = new T.Vector3(), look = new T.Vector3();
   const api = {
-    rivals(RN) { feld?.free(); feld = RN && (RN.karts.length > 1 || RN.items) ? makeRivals({ T, S, scene, mat, mesh, cyl, box, sph, tex, bake, K, K2: KART2, ENV, B, HP, fx, dustC }, RN) : null; if (feld) R.compile(scene, cam); }, alpha(a) { al = a; },
+    rivals(RN) { feld?.free(); feld = RN && (RN.karts.length > 1 || RN.items) ? makeRivals({ T, S, scene, mat, mesh, cyl, box, sph, tex, bake, K, K2: KART2, ENV, B, HP, fx, dustC, Y }, RN) : null; if (feld) R.compile(scene, cam); }, alpha(a) { al = a; },
     dispose() { feld?.free(); envRT?.dispose(); gates.forEach(g => g.free()); scene.traverse(o => { if (!o.userData.keep) o.geometry?.dispose(); const m = o.material; if (m) { if (!m.userData.keep) m.map?.dispose(); m.dispose(); } o.dispose?.(); }); sun.shadow.map?.dispose(); },
     // Alles einmal unsichtbar vorab zeichnen, damit beim ersten Turbo oder Sprung nichts nachgeladen wird
     warm() { const c = [], f = []; scene.traverse(o => { if (o.frustumCulled) { c.push(o); o.frustumCulled = false; } if (!o.visible) { f.push(o); o.visible = true; } }); R.render(scene, cam); c.forEach(o => o.frustumCulled = true); f.forEach(o => o.visible = false); },
@@ -908,6 +961,7 @@ function makeView(THREE, canvas, smoothEdges) {
       kart.rotation.y += yaw+(k.spin > 0 ? (1.05-k.spin)/1.05*Math.PI*4 : 0); body.rotation.z = lean; body.rotation.x = -Math.min(.07, k.boost*.1); if (k.fall) kart.rotation.x = k.fall*3; else kart.rotation.x = -pitch;
       body.position.y = Math.sin(t*38)*.018*Math.min(1, Math.abs(k.v)/8+.4); if (fig) fig.live(k, dt, mode, t); else { body.key.rotation.y = t*(2+Math.abs(k.v)*.3); body.sw.rotation.z = -k.steer*1.1; body.tail.rotation.y = Math.sin(t*13)*.25; body.tail.rotation.x = Math.sin(t*17)*.12; }
       spin += k.v*dt/.46; wheels.forEach(([p, w, f]) => { p.rotation.y = f ? -k.steer*.45 : 0; w.rotation.x = w.userData.back ? -spin : spin; });
+      if (spot) { const s = Math.sin(k.h), c = Math.cos(k.h); spot.position.set(k.x+s*1.6, k.y+2.2, k.z+c*1.6); spot.target.position.set(k.x+s*22, k.y+k.gp*20-1.2, k.z+c*22); }
       feld?.live(k, al, dt, mode, t);
       coins.live(k, mode === 'pause' ? 0 : dt, t);
       gates.forEach((g, i) => { g.set(mode === 'title' ? 0 : i < k.cp ? 2 : i === k.cp ? 1 : 0); g.pulse(.45+.4*Math.sin(t*5)); });
@@ -931,7 +985,7 @@ function makeView(THREE, canvas, smoothEdges) {
         cy += (k.y-cy)*(1-Math.exp(-dt*(k.air ? 5 : 16)));   // Sprünge weich, Hügel direkt
         // Steht etwas zwischen Kamera und Kart, darüber hinwegschauen
         let need = 0; const block = (x, z, r, top) => { const dx = x-k.x, dz = z-k.z, f = Math.max(0, Math.min(d+1, -(dx*cs+dz*cc))), q = Math.hypot(dx+cs*f, dz+cc*f); if (f > 1.2 && q < r+.9) need = Math.max(need, top*Math.min(1, (r+.9-q)/.8)); };
-        if (k.y < 3 || S.def.land) { for (const c of S.CUBES) block(c.x, c.z, 1.5, 2.6); for (const p of S.PROPS) block(p[1], p[2], p[3], 4.5); } rise += (need-rise)*Math.min(1, dt*6);
+        if (k.y < 3 || S.def.land || S.def.flaechen) { for (const c of S.CUBES) block(c.x, c.z, 1.5, 2.6); for (const p of S.PROPS) block(p[1], p[2], p[3], 4.5); } rise += (need-rise)*Math.min(1, dt*6);
         if (!k.fall) cam.position.set(k.x-cs*d*(1-rise*.05), cy-cPitch*d*.8+4.3+rise+(Math.random()-.5)*shake*.5, k.z-cc*d);
         look.set(k.x+cs*5, (k.fall ? k.y : cy)+1.2+cPitch*4, k.z+cc*5); cam.lookAt(look);
         const f = 61+Math.max(0, k.v-15)*.45+(k.boost > 0 ? 8 : k.puff > 0 ? 3 : 0); fov += (f-fov)*Math.min(1, dt*5); cam.fov = fov; if (mode !== 'end') cam.rotateZ(-rollA - tip*.45);
@@ -1039,14 +1093,14 @@ const neueThemen = (() => {
   const garten = { ort: 'garten', air: '#bfe3f2', wall: ['#cfe8c8','#cfe8c8','#cfe8c8'], floor: ['#79b457','#6da84d'], hem: '#8a5a32', ramp: ['#8a5a32','#c98f56'], cube: '#c8b8a0', crumb: '#7bb661' };
   const renn = { ort: 'strecke', air: '#bfe0f5', floor: ['#6fae4c','#67a546'], hem: '#fff', ramp: ['#444','#777'], cube: '#2b2b30', reifen: true, crumb: '#4f8f3a', road: ['#4b4e55','#3f424955','#5a5d6455'], edge: ['#f4f4f0','#d8302a'], line: '#ffffffdd', bed: '#8b8f86', rail: ['#e9ebee','#d8302a'] };
   return {
-    konferenz: { ...buero, art: 'holz', cloth: ['#b98a5a','#9a6c4240'], road: ['#5d6b7c','#4d5a6a55','#6c7a8b55'], edge: ['#ffffff','#2f9e8f'], line: '#ffffffcc', bed: '#dfe5e8', rail: ['#2f9e8f','#ffffff'] },
-    akten: { ...buero, art: 'holz', cloth: ['#dccaa8','#c4ad8440'], wall: ['#d9cdb8','#cfc2aa','#c6b89f'], air: '#efe6d6', road: ['#c9a36b','#b58f5855','#d8b58255'], edge: ['#fff6e3','#2f6fa3'], line: '#fff6e3dd', bed: '#e8dcc2', rail: ['#2f6fa3','#e2412e'] },
-    teekueche: { ...buero, art: 'fliesen', cloth: ['#f2efe8','#d9e6e2'], wall: ['#a8d5cb','#9bcabf','#8fc0b5'], air: '#d8efe8', hem: '#8a5a3a', road: ['#8a5a3c','#774b3055','#9c6c4c55'], edge: ['#fff6e3','#e98a3a'], line: '#fff6e3dd', bed: '#e9d5b8', rail: ['#e98a3a','#fff6e3'] },
-    server: { ...buero, ort: 'server', nacht: true, art: 'metall', cloth: ['#566179','#66738d'], wall: ['#1d2433','#1a2130','#171d2b'], floor: ['#1b2130','#202738'], air: '#161c2a', hem: '#59e0ff', road: ['#333b50','#2b324555','#3f496055'], edge: ['#59e0ff','#8d5fff'], line: '#59e0ffcc', bed: '#4a5468', rail: ['#59e0ff','#8d5fff'], ramp: ['#5a3fb0','#8d5fff'], crumb: '#59e0ff' },
-    gartentisch: { ...garten, art: 'holz', cloth: ['#b07a48','#8a5a3255'], road: ['#e3c48a','#cfab6d55','#f0d6a355'], edge: ['#fff6e3','#d8302a'], line: '#ffffffdd', bed: '#a06a3a', rail: ['#d8302a','#fff6e3'], cube: '#fff' },
-    hochbeet: { ...garten, art: 'erde', cloth: ['#6b4630','#54362466'], road: ['#c9a274','#b38b5c55','#dab88a55'], edge: ['#8fc95a','#5f9e3a'], line: '#fff6e3cc', bed: '#7d5436', rail: ['#8fc95a','#c98f56'], crumb: '#8a5d40' },
-    gartenhaus: { ...garten, ort: 'haus', art: 'holz', cloth: ['#8f6a48','#6f4d3155'], wall: ['#b98a5a','#ad7e50','#a27347'], floor: ['#7a5a40','#6f5038'], air: '#e8d3ae', road: ['#6f8f6a','#5d7c5855','#82a07c55'], edge: ['#fff6e3','#e98a3a'], line: '#fff6e3dd', bed: '#c9a06c', rail: ['#e98a3a','#fff6e3'], crumb: '#8a5d40' },
-    picknick: { ...garten, art: 'decke', cloth: ['#d8302a','#fff6e3'], road: ['#e8d9b8','#d4c29b55','#f4e8cc55'], edge: ['#2f8f8c','#fff6e3'], line: '#2f8f8ccc', bed: '#cdb98f', rail: ['#2f8f8c','#ffcf4a'], hem: '#fff6e3' },
+    konferenz: { belag: { art: 'filz', farben: ['#3f6f7d','#2a4d58','#ffe2a0'] }, ...buero, art: 'holz', cloth: ['#b98a5a','#9a6c4240'], road: ['#5d6b7c','#4d5a6a55','#6c7a8b55'], edge: ['#ffffff','#2f9e8f'], line: '#ffffffcc', bed: '#dfe5e8', rail: ['#2f9e8f','#ffffff'] },
+    akten: { belag: { art: 'papier', farben: ['#fffdf4','#2f6fa3','#e2412e'] }, ...buero, art: 'holz', cloth: ['#a87848','#8a5f3650'], wall: ['#d9cdb8','#cfc2aa','#c6b89f'], air: '#efe6d6', road: ['#c9a36b','#b58f5855','#d8b58255'], edge: ['#fff6e3','#2f6fa3'], line: '#fff6e3dd', bed: '#e8dcc2', rail: ['#2f6fa3','#e2412e'] },
+    teekueche: { belag: { art: 'tuch', farben: ['#fff4dc','#d8443a','#d8443a'] }, ...buero, art: 'fliesen', cloth: ['#9cc4b9','#8bb6aa'], wall: ['#a8d5cb','#9bcabf','#8fc0b5'], air: '#d8efe8', hem: '#8a5a3a', road: ['#8a5a3c','#774b3055','#9c6c4c55'], edge: ['#fff6e3','#e98a3a'], line: '#fff6e3dd', bed: '#e9d5b8', rail: ['#e98a3a','#fff6e3'] },
+    server: { belag: { art: 'matte', farben: ['#333b50','#59e0ff','#8d5fff'] }, scheinwerfer: true, ...buero, ort: 'server', nacht: true, art: 'metall', cloth: ['#566179','#66738d'], wall: ['#1d2433','#1a2130','#171d2b'], floor: ['#1b2130','#202738'], air: '#161c2a', hem: '#59e0ff', road: ['#333b50','#2b324555','#3f496055'], edge: ['#59e0ff','#8d5fff'], line: '#59e0ffcc', bed: '#4a5468', rail: ['#59e0ff','#8d5fff'], ramp: ['#5a3fb0','#8d5fff'], crumb: '#59e0ff' },
+    gartentisch: { belag: { art: 'tuch', farben: ['#f6ecd0','#4f9a45','#e98a3a'] }, ...garten, art: 'holz', cloth: ['#b07a48','#8a5a3255'], road: ['#e3c48a','#cfab6d55','#f0d6a355'], edge: ['#fff6e3','#d8302a'], line: '#ffffffdd', bed: '#a06a3a', rail: ['#d8302a','#fff6e3'], cube: '#fff' },
+    hochbeet: { belag: { art: 'weg', farben: ['#d9b98a','#a9a9a0','#c9c4b4'] }, ...garten, art: 'erde', cloth: ['#6b4630','#54362466'], road: ['#c9a274','#b38b5c55','#dab88a55'], edge: ['#8fc95a','#5f9e3a'], line: '#fff6e3cc', bed: '#7d5436', rail: ['#8fc95a','#c98f56'], crumb: '#8a5d40' },
+    gartenhaus: { belag: { art: 'dielen', farben: ['#c79a66','#3f9a8a','#fff6e3'] }, ...garten, ort: 'haus', art: 'holz', cloth: ['#8f6a48','#6f4d3155'], wall: ['#b98a5a','#ad7e50','#a27347'], floor: ['#7a5a40','#6f5038'], air: '#e8d3ae', road: ['#6f8f6a','#5d7c5855','#82a07c55'], edge: ['#fff6e3','#e98a3a'], line: '#fff6e3dd', bed: '#c9a06c', rail: ['#e98a3a','#fff6e3'], crumb: '#8a5d40' },
+    picknick: { belag: { art: 'filz', farben: ['#f0c14a','#2f8f8c','#fff6e3'] }, ...garten, art: 'decke', cloth: ['#d8302a','#fff6e3'], road: ['#e8d9b8','#d4c29b55','#f4e8cc55'], edge: ['#2f8f8c','#fff6e3'], line: '#2f8f8ccc', bed: '#cdb98f', rail: ['#2f8f8c','#ffcf4a'], hem: '#fff6e3' },
     spielberg: { ...renn, ort: 'land', art: 'gras', cloth: ['#7fc154','#73b54b'], floor: ['#79b953','#79b953'], air: '#bfe0f7', kies: '#d8c79c' },
     spa: { ...renn, ort: 'land', art: 'gras', cloth: ['#5f9a48','#558f41'], floor: ['#548f42','#548f42'], air: '#cbdde2', edge: ['#f4f4f0','#e0b020'], rail: ['#e9ebee','#e0b020'], kies: '#cdbb93' },
     zandvoort: { ...renn, ort: 'land', art: 'sand', cloth: ['#a8bd6a','#8fab5644'], floor: ['#d9c48c','#d9c48c'], air: '#cfe6f5', edge: ['#f4f4f0','#e8742a'], rail: ['#e9ebee','#e8742a'], kies: '#ead9a4', crumb: '#d9c48c' },
@@ -1211,6 +1265,74 @@ function landschaft({ T, scene, Y, S, TX, TZ, mesh, cyl, tex, rnd, flat, still, 
   const p = []; for (let x = -TX; x <= TX; x += 3.3) p.push([x, -TZ], [x, TZ]); for (let z = -TZ+3.3; z < TZ; z += 3.3) p.push([-TX, z], [TX, z]);
   const w = new T.InstancedMesh(cyl(1.55, 1.55, 3.4, 10), new T.MeshLambertMaterial(), p.length), o = new T.Object3D(); w.frustumCulled = false; p.forEach((q, i) => { o.position.set(q[0], S.land(q[0], q[1])+1.3, q[1]); o.updateMatrix(); w.setMatrixAt(i, o.matrix); w.setColorAt(i, c.set(Math.floor(i/8)%2 ? '#f0f0ec' : Y.edge[1])); }); scene.add(w);
 }
+/* ===== BESONDERE STRECKENTEILE (einfache Grafik): Beläge, überfahrbare Dinge, Flaschen, Pfützen, Röhren, Kabel ===== */
+// Belag: kein Asphalt, sondern etwas, das auf dem Tisch liegen könnte; Kachel = 20 Längen
+function malBelag(g, w, h, Y, rnd) {
+  const [a, b, c] = Y.belag.farben, art = Y.belag.art, naht = (x, f) => { g.fillStyle = f; for (let y = 0; y < h; y += 16) g.fillRect(x, y, 3, 9); }, pfeil = (y, f, k = 1) => { g.strokeStyle = f; g.lineWidth = 9; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(w/2-26*k, y+14); g.lineTo(w/2, y-12); g.lineTo(w/2+26*k, y+14); g.stroke(); };
+  g.fillStyle = a; g.fillRect(0,0,w,h);
+  if (art === 'filz') { for (let i = 0; i < 1500; i++) { g.fillStyle = i%2 ? '#ffffff12' : '#00000012'; g.fillRect(rnd()*w, rnd()*h, 5, 1); } g.fillStyle = b; g.fillRect(0,0,15,h); g.fillRect(w-15,0,15,h); naht(22, c); naht(w-25, c); pfeil(h/2, c+'88'); }
+  if (art === 'papier') { g.fillStyle = '#7fa6c855'; for (let y = 10; y < h-8; y += 12) g.fillRect(10, y, w-20, 1.5); g.fillStyle = '#e2412e88'; g.fillRect(38, 0, 2, h); g.fillStyle = b; g.fillRect(0,0,11,h); g.fillRect(w-11,0,11,h); g.fillStyle = '#0000002a'; g.fillRect(0,0,w,4); g.fillStyle = '#ffffff'; g.fillRect(0,4,w,3); pfeil(h/2, c+'99'); for (const y of [50, 128, 206]) { g.fillStyle = '#0000002e'; g.beginPath(); g.arc(24, y, 5, 0, 7); g.fill(); } }
+  if (art === 'tuch') { g.fillStyle = b; for (const x of [6, 22, w-14, w-30]) g.fillRect(x, 0, 8, h); g.globalAlpha = .35; for (const y of [20, 36, 148, 164]) g.fillRect(0, y, w, 8); g.globalAlpha = 1; g.strokeStyle = '#0000000d'; g.lineWidth = 1; for (let i = 0; i < 256; i += 5) { g.beginPath(); g.moveTo(i,0); g.lineTo(i,h); g.moveTo(0,i); g.lineTo(w,i); g.stroke(); } pfeil(92, c+'aa'); }
+  if (art === 'matte') { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { g.fillStyle = (x+y)%2 ? '#ffffff08' : '#0000001a'; g.fillRect(x*16, y*16, 16, 16); } g.fillStyle = b; g.fillRect(0,0,9,h); g.fillRect(w-9,0,9,h); pfeil(64, c); pfeil(192, c); }
+  if (art === 'weg') { for (let i = 0; i < 420; i++) { g.fillStyle = ['#ffffff30','#0000001c','#8a6a4a40'][i%3]; g.beginPath(); g.ellipse(rnd()*w, rnd()*h, 2+rnd()*5, 1.5+rnd()*3, rnd()*3, 0, 7); g.fill(); } for (let y = 0; y < 8; y++) for (const x of [9, w-9]) { g.fillStyle = y%2 ? b : c; g.beginPath(); g.ellipse(x, y*32+16, 11, 14, 0, 0, 7); g.fill(); } }
+  if (art === 'dielen') { for (let y = 0; y < 8; y++) { g.fillStyle = y%2 ? '#00000014' : '#ffffff14'; g.fillRect(0, y*32, w, 32); g.fillStyle = '#00000048'; g.fillRect(0, y*32, w, 2.5); g.fillStyle = '#4a3420'; for (const x of [20, w-20]) { g.beginPath(); g.arc(x, y*32+16, 3, 0, 7); g.fill(); } } g.fillStyle = b; g.fillRect(0,0,9,h); g.fillRect(w-9,0,9,h); pfeil(h/2, c+'99'); }
+}
+
+function baueExtras(w) {
+  const { T, S, scene, Y, mesh, mat, cyl, box, sph, tex, rnd, HP } = w, D = S.def, H = S.HALF, P = (q, s, y) => new T.Vector3(q.x+Math.cos(q.h)*s, y, q.z-Math.sin(q.h)*s);
+  const netz = (v, uv, ix, m) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); if (ix) g.setIndex(ix); g.computeVertexNormals(); return mesh(g, m); };
+  const quads = (l, c, o) => { const v = []; for (const [a, b, c, d] of l) for (const p of [a, b, c, a, c, d]) v.push(p.x, p.y, p.z); return v.length && netz(v, null, null, mat(c, { side: T.DoubleSide, ...o })); };
+
+  // Stuhl und Tisch als eigene Flächen
+  for (const [a, b, c, d, y, typ] of D.flaechen || []) { const X0 = a*2, X1 = b*2, Z0 = c*2, Z1 = d*2, h = y*D.tall, cx = (X0+X1)/2, cz = (Z0+Z1)/2, W = X1-X0, L = Z1-Z0;
+    if (typ === 'tisch') { const t = tex(256, 256, g => { g.fillStyle = Y.cloth[0]; g.fillRect(0,0,256,256); for (let i = 0; i < 4; i++) { if (i%2) { g.fillStyle = Y.cloth[1]; g.fillRect(0, i*64, 256, 64); } g.fillStyle = '#00000022'; g.fillRect(0, i*64, 256, 2); } }, W/40, L/40), p = mesh(new T.PlaneGeometry(W, L), mat('#fff', { map: t }), cx, h, cz); p.rotation.x = -HP; p.castShadow = false; mesh(box(W, 8, L), Y.hem, cx, h-4.1, cz); for (const s of [-1, 1]) for (const e of [-1, 1]) mesh(box(9, 150, 9), Y.hem, cx+s*(W/2-9), h-80, cz+e*(L/2-9)); }
+    else { const k = '#2f8f8c', s = new T.Shape(), r = 26, u = W/2, v = L/2; s.moveTo(-u+r, -v); s.lineTo(u-r, -v); s.quadraticCurveTo(u, -v, u, -v+r); s.lineTo(u, v-r); s.quadraticCurveTo(u, v, u-r, v); s.lineTo(-u+r, v); s.quadraticCurveTo(-u, v, -u, v-r); s.lineTo(-u, -v+r); s.quadraticCurveTo(-u, -v, -u+r, -v);
+      const stoff = tex(64, 64, g => { g.fillStyle = k; g.fillRect(0,0,64,64); g.fillStyle = '#ffffff14'; for (let i = 0; i < 64; i += 8) { g.fillRect(i, 0, 3, 64); g.fillRect(0, i, 64, 3); } }); stoff.repeat.set(1/14, 1/14);
+      const m = mesh(new T.ExtrudeGeometry(s, { depth: 12, bevelEnabled: false }), mat('#fff', { map: stoff }), cx, h-.05, cz); m.rotation.x = HP; const ku = mesh(new T.ExtrudeGeometry(s, { depth: 4, bevelEnabled: false }), '#39424e', cx, h-12, cz); ku.rotation.x = HP; ku.scale.set(.97, .97, 1);
+      mesh(cyl(7, 7, 110), '#59657a', cx, h-70, cz); for (let i = 0; i < 5; i++) { const q = mesh(box(100, 7, 10), '#39424e', cx+Math.cos(i*1.2566)*50, h-124, cz+Math.sin(i*1.2566)*50); q.rotation.y = -i*1.2566; mesh(sph(8), '#26272a', cx+Math.cos(i*1.2566)*98, h-138, cz+Math.sin(i*1.2566)*98); }
+      const l = new T.Group(); l.position.set(X0-13, h, cz); l.rotation.z = .1; scene.add(l); mesh(box(9, 24, 26), '#39424e', 0, 0, 0, l); const b2 = mesh(new T.CapsuleGeometry(40, L*.52, 6, 20), mat('#fff', { map: stoff }), -4, 62, 0, l); b2.rotation.x = HP; b2.scale.set(.2, 1, 1.15);
+      for (const e of [-1, 1]) { const ax = cx+10, az = cz+e*(L/2+16); mesh(box(8, 50, 8), '#39424e', ax, h+14, az); mesh(box(96, 7, 17), '#39424e', ax, h+41, az); } } }
+
+  // Überfahrbares: Laptop, Handy, Buch, Ordner, Brett, Tablett
+  const prof = (d, f) => { const u = Math.min(f, d.len-f)/5; return u >= 1 ? d.h : d.h*u*u*(3-2*u); };
+  const bild = { laptop: [256, 256, g => { g.fillStyle = '#b9c2c9'; g.fillRect(0,0,256,256); g.fillStyle = '#8d979f'; g.fillRect(0,0,256,4); g.fillRect(0,252,256,4); g.fillStyle = '#2b323c'; g.fillRect(18, 92, 220, 104); for (let y = 0; y < 6; y++) for (let x = 0; x < 14; x++) { g.fillStyle = (x*7+y*3)%19 === 0 ? '#ffb35a' : '#4b5563'; g.fillRect(22+x*15.4, 96+y*16.4, 12.6, 13); } g.fillStyle = '#a3adb5'; g.fillRect(84, 26, 88, 54); g.strokeStyle = '#8d979f'; g.lineWidth = 2; g.strokeRect(84, 26, 88, 54); }],
+    handy: [160, 256, g => { g.fillStyle = '#17191e'; g.fillRect(0,0,160,256); const l = g.createLinearGradient(0,0,160,256); l.addColorStop(0,'#5fc6e8'); l.addColorStop(.5,'#8d7fe0'); l.addColorStop(1,'#ff8fae'); g.fillStyle = l; g.beginPath(); g.roundRect(8, 10, 144, 236, 16); g.fill(); ['#fff','#ffcf4a','#7bdc8a','#ff7a6a','#59b8d9','#fff','#b58ae0','#ffcf4a','#7bdc8a','#ff7a6a','#fff','#59b8d9'].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.roundRect(20+(i%4)*32, 60+(i/4|0)*38, 24, 24, 7); g.fill(); }); g.fillStyle = '#ffffffcc'; g.font = '900 30px system-ui'; g.textAlign = 'center'; g.fillText('9:41', 80, 44); }],
+    buch: [200, 256, g => { g.fillStyle = '#d9553c'; g.fillRect(0,0,200,256); g.strokeStyle = '#ffe6b0'; g.lineWidth = 5; g.strokeRect(16, 16, 168, 224); g.save(); g.translate(100, 128); g.rotate(Math.PI); g.fillStyle = '#ffe6b0'; g.font = '900 30px Georgia, serif'; g.textAlign = 'center'; g.fillText('Das große', 0, -34); g.fillText('Tischflitzer-', 0, 2); g.fillText('Buch', 0, 38); g.restore(); }],
+    ordner: [200, 256, g => { g.fillStyle = '#2f6fa3'; g.fillRect(0,0,200,256); g.fillStyle = '#fffdf6'; g.fillRect(50, 60, 100, 136); g.save(); g.translate(100, 128); g.rotate(Math.PI); g.fillStyle = '#2f6fa3'; g.font = '900 34px system-ui'; g.textAlign = 'center'; g.fillText('2026', 0, -8); g.fillText('A – Z', 0, 34); g.restore(); g.fillStyle = '#1f4f78'; g.fillRect(0,0,12,256); g.fillRect(188,0,12,256); }],
+    brett: [200, 256, g => { g.fillStyle = '#d6a165'; g.fillRect(0,0,200,256); for (let i = 0; i < 26; i++) { g.strokeStyle = i%2 ? '#b57f4555' : '#f0c89066'; g.lineWidth = 2; g.beginPath(); g.moveTo(i*8, 0); g.bezierCurveTo(i*8+10, 80, i*8-10, 170, i*8, 256); g.stroke(); } g.strokeStyle = '#9a6a38'; g.lineWidth = 6; g.strokeRect(8, 8, 184, 240); }],
+    tablett: [200, 256, g => { const l = g.createLinearGradient(0,0,200,256); l.addColorStop(0,'#e9eef0'); l.addColorStop(.5,'#c3ccd1'); l.addColorStop(1,'#eef2f3'); g.fillStyle = l; g.fillRect(0,0,200,256); g.strokeStyle = '#97a3aa'; g.lineWidth = 8; g.strokeRect(10, 10, 180, 236); g.lineWidth = 2; g.beginPath(); g.ellipse(100, 128, 56, 76, 0, 0, 7); g.stroke(); }] };
+  for (const d of S.DECKS) { const v = [], uv = [], ix = [], sd = [], M = d.len*2, q0 = S.at(d.i), hf = d.half; for (let j = 0; j <= M; j++) { const f = j/2, a = Math.floor(f), t = f-a, q = S.at(d.i+a), r = S.at(d.i+a+1), m = { x: q.x+(r.x-q.x)*t, z: q.z+(r.z-q.z)*t, h: q.h+S.wrap(r.h-q.h)*t }, y = q.y+(r.y-q.y)*t+prof(d, f)+.11, l = P(m, hf, y+hf*q.tb), k = P(m, -hf, y-hf*q.tb); v.push(l.x, l.y, l.z, k.x, k.y, k.z); uv.push(0, j/M, 1, j/M); if (j < M) { const n = j*2; ix.push(n, n+2, n+1, n+1, n+2, n+3); } sd.push([l, k]); }
+    const b = bild[d.typ], leuchtet = d.typ === 'handy', karte = tex(...b); netz(v, uv, ix, mat('#fff', { map: karte, side: T.DoubleSide, ...(leuchtet ? { emissive: '#fff', emissiveMap: karte, emissiveIntensity: .35 } : {}) })).castShadow = false;
+    const s2 = []; for (let j = 0; j < M; j++) for (const e of [0, 1]) { const a = sd[j][e], c = sd[j+1][e]; s2.push([a, c, new T.Vector3(c.x, c.y-prof(d, (j+1)/2)-.2, c.z), new T.Vector3(a.x, a.y-prof(d, j/2)-.2, a.z)]); } quads(s2, { laptop: '#98a2aa', handy: '#17191e', buch: '#fff6e3', ordner: '#1f4f78', brett: '#a5703c', tablett: '#b4bec4' }[d.typ]);
+    if (d.typ === 'laptop') { const q = S.at(d.i+d.len/2), g = new T.Group(), e = d.seite || 1, p = P(q, e*(hf+.6), q.y+1.4); g.position.copy(p); g.rotation.y = q.h-e*HP; scene.add(g); const s = new T.Group(); s.rotation.x = -.22; g.add(s); mesh(box(d.len-6, 13, .7), '#aeb6bd', 0, 6.5, 0, s); const m = tex(384, 256, c => { c.fillStyle = '#17324a'; c.fillRect(0,0,384,256); c.fillStyle = '#fff'; c.font = '900 34px system-ui'; c.fillText('Quartalszahlen', 26, 50); [80,120,60,150,110,170].forEach((h, i) => { c.fillStyle = ['#59b8d9','#ffcf4a','#ff8a5c'][i%3]; c.fillRect(34+i*56, 236-h, 38, h); }); }); const f = mesh(new T.PlaneGeometry(d.len-7, 11.6), mat('#fff', { map: m, emissive: '#fff', emissiveMap: m, emissiveIntensity: .4 }), 0, 6.6, .4, s); f.castShadow = false; } }
+
+  // Glasflaschen für den Slalom
+  if (S.AUF.length) { const n = S.AUF.length, g = new T.LatheGeometry([[0,0],[1.2,0],[1.3,.4],[1.3,5.4],[1.05,6.6],[.45,7.8],[.42,9.6],[.55,9.7],[.55,10.2],[0,10.2]].map(q => new T.Vector2(q[0], q[1])), 20), o = new T.Object3D(), I = (geo, m, y, f) => { const x = new T.InstancedMesh(geo, m, n); S.AUF.forEach((a, i) => { o.position.set(a.x, a.y+y, a.z); o.rotation.set(0, i, 0); o.updateMatrix(); x.setMatrixAt(i, o.matrix); if (f) x.setColorAt(i, new T.Color(['#4fb08a','#5f9fd8','#e0a24a'][i%3])); }); x.castShadow = true; x.frustumCulled = false; scene.add(x); };
+    I(g, new T.MeshPhongMaterial({ transparent: true, opacity: .62, shininess: 120, specular: '#ffffff', color: '#fff' }), 0, true); I(cyl(1.33, 1.33, 2.3, 20), mat('#fff', { map: tex(128, 48, c => { c.fillStyle = '#fff6e3'; c.fillRect(0,0,128,48); c.fillStyle = '#e2412e'; c.font = '900 26px system-ui'; c.textAlign = 'center'; c.fillText('LIMO', 32, 33); c.fillText('LIMO', 96, 33); }) }), 3.2); I(cyl(.6, .6, .7, 12), mat('#e2412e'), 10.2); }
+
+  // Pfützen
+  for (const [i, p] of S.PFUETZEN.entries()) { const s = new T.Shape(), n = 26; for (let j = 0; j <= n; j++) { const a = j/n*6.2832, r = p.r*(1+.13*Math.sin(a*3+i)+.08*Math.sin(a*5+i*2)); s[j ? 'lineTo' : 'moveTo'](Math.cos(a)*r, Math.sin(a)*r); } const kaffee = i%2, g = new T.Group(); g.position.set(p.x, p.y+.17, p.z); g.rotation.set(-Math.atan(p.sl), p.h, Math.atan(p.tb), 'YXZ'); scene.add(g);
+    const a = mesh(new T.ShapeGeometry(s, 4), new T.MeshPhongMaterial({ color: kaffee ? '#5a3018' : '#58b4dc', shininess: 140, specular: '#ffffff', transparent: true, opacity: kaffee ? .92 : .8 }), 0, 0, 0, g); a.rotation.x = -HP; a.castShadow = false; const r = mesh(new T.ShapeGeometry(s, 4), kaffee ? '#3d1f0f' : '#3f93bd', 0, -.03, 0, g); r.rotation.x = -HP; r.scale.setScalar(1.07); r.castShadow = false; for (const [x, z, l] of [[-.35,-.3,.5],[.3,.25,.28]]) { const h = mesh(new T.CircleGeometry(p.r*l*.6, 14), new T.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .45 }), x*p.r, .03, z*p.r, g); h.rotation.x = -HP; h.scale.y = .35; h.castShadow = false; } }
+
+  // Frei stehende Schanzen mit Pfeilen
+  for (const r of S.FREI) { const g = new T.Group(); g.position.set(r.x, S.boden(r.x, r.z)+.03, r.z); g.rotation.y = r.h; scene.add(g); const b = r.half, V = (x, y, z) => new T.Vector3(x, y, z), ob = [V(b,0,0), V(b,r.hoch,r.len), V(-b,r.hoch,r.len), V(-b,0,0)]; const pf = tex(128, 128, c => { c.fillStyle = '#ffcf4a'; c.fillRect(0,0,128,128); c.strokeStyle = '#e2412e'; c.lineWidth = 16; for (const y of [44, 104]) { c.beginPath(); c.moveTo(24, y+14); c.lineTo(64, y-22); c.lineTo(104, y+14); c.stroke(); } });
+    const v = []; for (const p of ob) v.push(p.x, p.y, p.z); const m = netz(v, [0,0,0,1,1,1,1,0], [0,1,2,0,2,3], mat('#fff', { map: pf, side: T.DoubleSide, emissive: '#ffb02a', emissiveIntensity: .2 })); g.add(m); const s = quads([[V(b,0,0), V(b,0,r.len), V(b,r.hoch,r.len), V(b,0,0)], [V(-b,0,0), V(-b,0,r.len), V(-b,r.hoch,r.len), V(-b,0,0)], [V(b,0,r.len), V(-b,0,r.len), V(-b,r.hoch,r.len), V(b,r.hoch,r.len)]], '#c98f2a'); g.add(s);
+    // Aufkleber, die auf den Tisch hinweisen: hier geht es ab
+    for (let i = 1; i < 4; i++) { const k = mesh(new T.PlaneGeometry(b*1.5, 4), mat('#fff', { map: pf }), 0, .07, -i*7, g); k.rotation.x = -HP; k.rotation.z = Math.PI; k.castShadow = false; } }
+
+  // Kabelkanäle: schmale Rinnen mit leuchtendem Rand
+  for (const K of S.KANAL) { const l = [], in2 = [], rand = [], b = 3.75, o = 4.5, y = 1.7; for (let i = 0; i < K.length-1; i++) { const p = K[i], q = K[i+1], u = S.boden(p.x, p.z)+.06; for (const s of [-1, 1]) { l.push([P(p,s*b,u), P(q,s*b,u), P(q,s*b,u+y), P(p,s*b,u+y)], [P(p,s*o,u), P(q,s*o,u), P(q,s*o,u+y), P(p,s*o,u+y)]); rand.push([P(p,s*b,u+y), P(q,s*b,u+y), P(q,s*o,u+y), P(p,s*o,u+y)]); } in2.push([P(p,b,u), P(q,b,u), P(q,-b,u), P(p,-b,u)]); }
+    quads(l, '#8794a8'); quads(rand, '#ffcf4a', { emissive: '#ffcf4a', emissiveIntensity: .7 }); quads(in2, '#4a5468'); for (const i of [0, K.length-1]) for (const s of [-1, 1]) mesh(sph(1.5), mat('#ffcf4a', { emissive: '#ffcf4a', emissiveIntensity: .8 }), K[i].x+Math.cos(K[i].h)*s*4.1, 2, K[i].z-Math.sin(K[i].h)*s*4.1); }
+
+  // Kabelstrang als Brücke und Thermoskannen als Tunnel
+  const stuecke = f => { const N = S.track.N, o = []; let a = null, st = 0; while (st < N && f(S.at(st))) st++; for (let i = st; i <= st+N; i++) { const j = f(S.at(i)) && i < st+N; if (j && a === null) a = i; if (!j && a !== null) { o.push([a, i-1]); a = null; } } return o; };
+  for (const [a, b] of stuecke(q => q.strang)) { const C = ['#59e0ff','#2b3245','#ff8a5c','#8d5fff','#2b3245','#5dff9a','#ffcf4a','#2b3245']; for (let j = 0; j < 8; j++) { const p = []; for (let i = a; i <= b; i += 5) { const q = S.at(i), s = (j-3.5)*2.0+Math.sin(i*.045+j)*.12; p.push(P(q, s, q.y+s*q.tb-.9)); } mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p), p.length*2, 1.06, 9), mat(C[j], C[j] === '#2b3245' ? {} : { emissive: C[j], emissiveIntensity: .25 })); } for (let i = a+6; i < b; i += 26) { const q = S.at(i), m = mesh(box(16.8, .5, 1.6), '#eef1ee', q.x, q.y+.02, q.z); m.rotation.set(-Math.atan(q.sl), q.h, Math.atan(q.tb), 'YXZ'); const u = mesh(box(17.2, 2.4, 1.6), '#eef1ee', q.x, q.y-1.35, q.z); u.rotation.copy(m.rotation); } }
+  for (const [n, [a, b]] of stuecke(q => q.rohr).entries()) { const R = H+2.1, W = 28, ring = (i, r) => { const q = S.at(i), o = []; for (let j = 0; j <= W; j++) { const t = -.16+j/W*(Math.PI+.32); o.push(P(q, Math.cos(t)*r, q.y+1.1+Math.sin(t)*r)); } return o; }, haut = (r, i0, i1, m, f) => { const v = [], uv = [], ix = []; let z = 0; for (let i = i0; i <= i1; i += 2, z++) { ring(i, typeof r === 'function' ? r(i) : r).forEach((p, j) => { v.push(p.x, p.y, p.z); uv.push(j/W, (i-i0)/(i1-i0)); }); if (i+2 <= i1) for (let j = 0; j < W; j++) { const k = z*(W+1)+j; ix.push(k, k+1, k+W+1, k+1, k+W+2, k+W+1); } } const x = netz(v, uv, ix, m); x.castShadow = f; return x; };
+    const c = ['#d8443a','#2f8f8c','#e9a12a'][n%3], stahl = tex(64, 128, g => { g.fillStyle = '#c9d2d7'; g.fillRect(0,0,64,128); for (let y = 0; y < 128; y += 16) { g.fillStyle = y%32 ? '#dfe6e9' : '#aeb9bf'; g.fillRect(0, y, 64, 8); } }), dekor = tex(256, 256, g => { g.fillStyle = c; g.fillRect(0,0,256,256); g.fillStyle = '#fff6e3'; g.fillRect(0, 40, 256, 14); g.fillRect(0, 202, 256, 14); g.save(); g.translate(128, 128); g.rotate(HP); g.font = '900 56px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HEISS!', 0, -70); g.restore(); });
+    haut(R, a, b, mat('#fff', { map: stahl, side: T.DoubleSide, emissive: '#fff', emissiveMap: stahl, emissiveIntensity: .38 }), false); haut(R+.75, a+2, b-2, mat('#fff', { map: dekor, side: T.DoubleSide }), true);
+    for (const [i, s] of [[a, 1], [b-6, -1]]) haut(j => R+1.3-.25*Math.abs(j-i-3)/3, i, i+6, mat('#e6ecef', { side: T.DoubleSide }), false);
+    const stirn = [], r1 = i => { const u = ring(i, R), v = ring(i, R+1.05); for (let j = 0; j < W; j++) stirn.push([u[j], u[j+1], v[j+1], v[j]]); }; r1(a); r1(b); quads(stirn, '#aeb9bf'); }
+}
 /* ===== GRAFIK FÜR GEGNER UND ITEMS ===== */
 // Figuren aus einfachen Formen; g sitzt am Fahrerplatz
 const FIGUREN = ({ T, mesh, mat, cyl, sph, tex, HP }) => {
@@ -1249,6 +1371,8 @@ function makeRivals(w, RN) {
     for (const k of gegner) { const g = new T.Group(), sitz = new T.Group(); root.add(g); g.add(sitz); if (!karos) { mesh(box(1.8, .75, 3.1), k.wer.farbe, 0, .75, 0, g); for (const [x, z] of [[-1,.95],[1,.95],[-1,-.95],[1,-.95]]) { const r = mesh(cyl(.46, .46, .36, 14), '#2f2a2a', x, .46, z, g); r.rotation.z = HP; } }
       sitz.position.set(0, .98, -.32); F[k.wer.id](sitz); bake(sitz); const p = mesh(new T.PlaneGeometry(1.02, .36), mat('#fff', { roughness: .7, map: tex(256, 90, (x, W, H) => { x.fillStyle = '#fff6e3'; x.fillRect(0,0,W,H); x.fillStyle = k.wer.farbe; x.font = '900 62px ui-rounded, system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k.wer.name.toUpperCase(), W/2, H/2+4, W-16); }) }), 0, 1.5, -1.7, g); p.rotation.set(0, Math.PI, 0); p.rotation.order = 'YXZ'; p.rotation.x = -.12; g.traverse(x => { x.castShadow = x.receiveShadow = false; }); leute.push({ g, sitz, pitch: 0, tip: 0, yaw: 0, spin: 0, st: 0, sq: 0 }); }
   }
+  // Scheinwerfer der Gegner: Lichtfleck vor dem Kart
+  let kegel = null; if (n && w.Y.scheinwerfer) { const g = new T.PlaneGeometry(11, 24); g.rotateX(-HP); g.translate(0, 0, 13.5); kegel = new T.InstancedMesh(g, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, map: tex(64, 128, x => { const r = x.createRadialGradient(32, 118, 2, 32, 74, 62); r.addColorStop(0, '#fff0c8a0'); r.addColorStop(.45, '#fff0c845'); r.addColorStop(1, '#fff0c800'); x.fillStyle = r; x.fillRect(0,0,64,128); }) }), n); kegel.frustumCulled = false; root.add(kegel); }
   // Items: Geschenkschachteln, Kaugummi, Murmeln, Topfdeckel
   let kiste = null, band = null, gum = null, kugeln = [], schild = new Map();
   if (RN.items) {
@@ -1268,7 +1392,7 @@ function makeRivals(w, RN) {
       gegner.forEach((k, i) => { const p = mix(k, a), L = leute[i]; L.pitch += ((k.air ? clampZ(k.vy*.02) : Math.atan(p.gp))-L.pitch)*ez; L.tip += ((k.air ? 0 : Math.atan(p.gr))-L.tip)*ez; L.yaw += ((k.drift ? -k.drift*.42 : 0)-L.yaw)*Math.min(1, dt*9); L.st += (k.steer-L.st)*Math.min(1, dt*8); if (mode !== 'pause') L.spin += k.v*dt/.46;
         const dreh = k.spin > 0 ? (1.05-k.spin)/1.05*Math.PI*4 : 0; L.g.position.set(p.x, p.y, p.z); L.g.rotation.set(k.fall ? k.fall*3 : -L.pitch, p.h+L.yaw+dreh, L.tip, 'YXZ'); L.g.updateMatrix(); L.sitz.rotation.set(k.boost > 0 ? -.12 : 0, -L.st*.35, L.st*.16); L.sitz.position.y = .98+(mode === 'end' && k.done ? Math.abs(Math.sin(t*7+i))*.2 : Math.sin(t*9+i)*.012);
         if (karos) { karos.setMatrixAt(i, L.g.matrix); const R = K.pivot.rad; [[1,.95],[-1,.95],[1,-.95],[-1,-.95]].forEach(([sx, z], j) => { o.position.set(R[0]*sx, R[1], z); o.rotation.set(0, (sx < 0 ? Math.PI : 0)-(z > 0 ? L.st*.45 : 0), 0, 'YXZ'); o.scale.setScalar(1); o.updateMatrix(); body.makeRotationX(sx < 0 ? -L.spin : L.spin); M4.multiplyMatrices(L.g.matrix, o.matrix).multiply(body); raeder.setMatrixAt(i*4+j, M4); }); }
-        o.position.set(p.x, p.g+.15, p.z); o.rotation.set(-Math.atan(p.gp), L.g.rotation.y, Math.atan(p.gr), 'YXZ'); o.scale.setScalar(k.fall ? 1e-4 : 1/(1+Math.max(0, p.y-p.g)*.12)); o.updateMatrix(); soft.setMatrixAt(i, o.matrix);
+        o.position.set(p.x, p.g+.15, p.z); o.rotation.set(-Math.atan(p.gp), L.g.rotation.y, Math.atan(p.gr), 'YXZ'); o.scale.setScalar(k.fall ? 1e-4 : 1/(1+Math.max(0, p.y-p.g)*.12)); o.updateMatrix(); soft.setMatrixAt(i, o.matrix); if (kegel) { o.position.y += .12; o.rotation.y = p.h; o.updateMatrix(); kegel.setMatrixAt(i, o.matrix); kegel.instanceMatrix.needsUpdate = true; }
         if (fx && mode !== 'pause' && !k.fall && (p.x-shown.x)**2+(p.z-shown.z)**2 < 3600) { const s = Math.sin(p.h), co = Math.cos(p.h); if ((k.drift || k.off && k.v > 8) && Math.random() < dt*22) fx.dust(p.x-s*1.6, p.y, p.z-co*1.6, dustC, 1, 2, .6); if (k.boost > 0 && Math.random() < dt*40) fx.crumbs(p.x-s*2, p.y+.4, p.z-co*2, ['#ffb52e','#ff7a1a','#ffe27a'], 1, 2); } });
       if (karos) karos.instanceMatrix.needsUpdate = raeder.instanceMatrix.needsUpdate = true; if (soft) soft.instanceMatrix.needsUpdate = true;
       if (!RN.items) return;
@@ -1467,6 +1591,7 @@ const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent
 const EV = {
   rempler: () => { beep(170, 80, .09, 'triangle', .35); view.shake(.3); buzz(18); }, schachtel: () => { beep(520, 1040, .12, 'triangle', .22); view.burst(k, '#ffcf4a', 5); }, bekommen: () => { beep(1046, 1318, .14, 'triangle', .25); say(RACE.ITEMS[k.item], .9, true); buzz(15); },
   item_zucker: () => { beep(220, 1100, .5, 'sawtooth', .22); buzz(30); }, item_kaugummi: () => beep(300, 120, .22, 'sine', .4), item_murmel: () => beep(900, 300, .3, 'triangle', .3), item_deckel: () => beep(1200, 1600, .4, 'triangle', .22), item_pfeffer: () => { beep(200, 700, .3, 'square', .15); say('Alle vor dir niesen!', 1.2, true); },
+  platsch: () => { beep(520, 130, .28, 'sine', .4); view.burst(k, '#7fc6e8', 14); say('Rutschig!', .9, true); buzz(35); },
   getroffen: () => { beep(500, 90, .6, 'square', .25); view.shake(1.2); buzz(80); }, nies: () => { beep(1200, 200, .25, 'square', .2); say('Hatschi!', 1.4, true); view.shake(.8); buzz(50); }, block: () => { beep(1500, 900, .3, 'triangle', .35); say('Abgewehrt!', 1, true); },
   check: () => { beep(784, 1175, .16, 'triangle', .3); buzz(15); say(`Checkpoint ${k.cp} von ${SIM.CPS.length}`, 1, true); }, miss: () => { beep(330, 196, .3, 'square', .18); say('Checkpoint verpasst!', 2, true); }, reset: () => beep(300, 600, .25, 'triangle'),
   hop: () => beep(260, 420, .09, 'triangle'), jump: () => beep(300, 700, .25, 'triangle'), land: () => { beep(140, 60, .12, 'triangle', .5); view.shake(.5); buzz(15); },
