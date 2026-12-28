@@ -15,3 +15,7 @@ Spielen: https://coolmanom.github.io/Tischflitzer/
   - Ändert sich Verlauf oder Gegenstände einer Strecke, muss sie neu berechnet werden
 - `three.module.min.js`: 3D-Bibliothek Three.js 0.170.0 (MIT-Lizenz)
 - `sw.js`: lädt immer die neueste Version, spielt ohne Netz aus dem Speicher
+
+## Echte Rennstrecken
+
+Die Verläufe von Spielberg, Spa, Zandvoort und Portimão basieren auf [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (MIT-Lizenz, © 2019-2025 Tomislav Bacinger). Die Höhen stammen aus EU-DEM (Copernicus, 25-m-Raster), abgefragt über opentopodata.org. Verläufe und Höhen sind fürs Spiel verkleinert, geglättet und überzeichnet.
