@@ -88,7 +88,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
   <canvas id="c"></canvas>
   <div id="hud" hidden>
     <div id="stick" hidden></div>
-    <div id="info"><div id="lap"></div><div id="time">0:00.0</div><div id="best"></div><div id="coins"><i></i><span id="coinN">0</span><small>/10</small></div></div>
+    <div id="info"><div id="lap"></div><div id="time">0:00.0</div><div id="best"></div><div id="coins"><i></i><span id="coinN">0</span><small>/15</small></div></div>
     <svg id="map" viewBox="-90 -54 180 108" aria-hidden="true"><path fill="none" stroke="#2a1a12" stroke-width="13" stroke-linejoin="round"/><path fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><g id="marks"></g></svg><div id="punkte"></div><i id="dot"></i><div id="platz" hidden></div>
     <button id="pauseB" aria-label="Pause"><i></i></button>
     <button id="brake" class="pad">Bremse</button><button id="drift" class="pad">Drift</button><button id="itemB" class="pad" aria-label="Item einsetzen" hidden></button>
@@ -102,7 +102,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
   </div></section>
   <section id="pause" class="screen" hidden><div class="card">
     <h2>Pause</h2>
-    <div class="row"><button id="resume" class="big">Weiter</button><button id="again" class="sec">Neustart</button><button id="toMenu" class="sec">Strecken</button></div>
+    <div class="row"><button id="resume" class="big">Weiter</button><button id="again" class="sec">Neustart</button><button id="toMenu" class="sec">Hauptmenü</button></div>
     <div class="row"><label>Lenkung <input id="sens" type="range" min="14" max="50" step="1"> <span id="sensT"></span></label></div>
     <div class="row"><button id="calib" class="sec">Neigung ausrichten</button><span id="live"></span></div>
     <div class="row"><label><input id="useTouch" type="checkbox"> Mit Daumen lenken</label><label><input id="roll" type="checkbox"> Horizont ausgleichen</label><label><input id="snd" type="checkbox"> Ton</label><label><input id="aa" type="checkbox"> Kanten glätten</label><label><input id="showFps" type="checkbox"> Leistung anzeigen</label></div>
@@ -114,7 +114,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
   </div></section>
   <section id="end" class="screen" hidden><div class="card">
     <h2 id="endH">Im Ziel!</h2><div id="total"></div><ol id="rang" hidden></ol><ul id="laps"></ul>
-    <div class="row"><button id="again2" class="big">Nochmal</button><button id="next" class="sec">Nächste Strecke</button><button id="toMenu2" class="sec">Strecken</button></div>
+    <div class="row"><button id="again2" class="big">Nochmal</button><button id="next" class="sec">Nächste Strecke</button><button id="toMenu2" class="sec">Hauptmenü</button></div>
   </div></section>
 </div>
 <script type="module">
@@ -182,7 +182,7 @@ for (const t of NEUE_STRECKEN) if (['akten','teekueche','parkring'].includes(t.i
 const SIM = (() => {
   // ---- Werte zum Abstimmen des Fahrgefühls ----
   const CFG = {
-    coinMax: 10, coinLow: .95, coinHigh: 1.10, coinBack: 14, coinFall: 3,   // Tempo ohne / mit allen Münzen, Sekunden bis sie wiederkommen, Verlust beim Sturz
+    coinMax: 15, puff: .45, puffV: 1.13, coinLow: .95, coinHigh: 1.10, coinBack: 14, coinFall: 3,   // Tempo ohne / mit allen Münzen, Sekunden bis sie wiederkommen, Verlust beim Sturz; puff: kleiner Schub je Münze, wenn schon alle da sind
     maxSpeed: 32, accel: 1.15, offroad: 19, boostSpeed: 46, brake: 40, reverse: -8,
     turn: 1.75, driftTurn: 1.75, grip: 9, driftGrip: 3.2, gravity: 46,
     spark1: 0.75, spark2: 1.6, boost1: 0.7, boost2: 1.35, laps: 3
@@ -295,7 +295,7 @@ const SIM = (() => {
   function newKart() {
     const q = at(START - 4);
     return { x: q.x, z: q.z, y: q.y, vy: 0, vg: 0, dv: 0, g: q.y, gp: 0, gr: 0, h: q.h, v: 0, dir: q.h, steer: 0, air: false, drift: 0, charge: 0, boost: 0, hold: false,
-      off: false, fall: 0, safe: START - 4, idx: START - 4, rel: track.N-4, cp: 0, miss: false, astray: 0, hitT: 0, rub: 0, tempo: 1, begun: false, ext: WID, coins: 0, back: COINS.map(() => 0), s: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
+      off: false, fall: 0, safe: START - 4, idx: START - 4, rel: track.N-4, cp: 0, miss: false, astray: 0, hitT: 0, rub: 0, tempo: 1, puff: 0, begun: false, ext: WID, coins: 0, back: COINS.map(() => 0), s: 0, lap: 0, time: 0, lapT: 0, laps: [], done: false, wrong: 0, ev: [] };
   }
   // An einer Wand entlanggleiten statt hängen bleiben; (nx, nz) zeigt von der Wand weg
   function slide(k, nx, nz, dt) {
@@ -336,8 +336,8 @@ const SIM = (() => {
     k.boost = Math.max(0, k.boost - dt);
     if (inp.brake) k.v = Math.max(C.reverse, k.v - C.brake*dt*(k.v > 0 ? 1 : 0.4));
     else if (!k.air) {
-      const tgt = k.boost > 0 ? C.boostSpeed : k.off ? C.offroad : C.maxSpeed * (C.coinLow+(C.coinHigh-C.coinLow)*k.coins/C.coinMax) * k.tempo * (1 - 0.06*Math.abs(st)) * (1 - Math.max(-.36, Math.min(.24, k.gp*.75)));   // bergauf langsamer, bergab schneller
-      k.v += (tgt - k.v) * (1 - Math.exp(-(k.boost > 0 ? 4 : k.v > tgt ? 1.9 : C.accel)*dt));
+      const tgt = k.boost > 0 ? C.boostSpeed : k.off ? C.offroad : C.maxSpeed * (C.coinLow+(C.coinHigh-C.coinLow)*k.coins/C.coinMax) * k.tempo * (1 - 0.06*Math.abs(st)) * (1 - Math.max(-.36, Math.min(.24, k.gp*.75))) * (k.puff > 0 ? C.puffV : 1); k.puff = Math.max(0, k.puff-dt);   // bergauf langsamer, bergab schneller
+      k.v += (tgt - k.v) * (1 - Math.exp(-(k.boost > 0 ? 4 : k.v > tgt ? 1.9 : k.puff > 0 ? 5 : C.accel)*dt));
     }
     const ox = k.x, oz = k.z;
     k.x += Math.sin(k.dir)*k.v*dt; k.z += Math.cos(k.dir)*k.v*dt;
@@ -383,7 +383,7 @@ const SIM = (() => {
     const n = nearest(k.x, k.z, k.y); k.idx = n.i; k.off = !k.air && (!on || n.d > HALF+.3);
 
     if (!k.air) for (const p of PADS) { const [f, s] = local(p, k.x, k.z); if (Math.abs(at(p.i).y-k.y) < 4 && f > 0 && f < p.len && Math.abs(s) < p.half+0.6) { if (k.boost < 0.6) k.ev.push('boost'); k.boost = Math.max(k.boost, 0.9); } }
-    if (!k.done) for (let j = 0; j < COINS.length; j++) { const c = COINS[j]; if (k.back[j] > k.time) continue; const dx = c.x-k.x, dz = c.z-k.z; if (dx*dx+dz*dz < 5.3 && Math.abs(c.y-k.y) < 3) { k.back[j] = k.time+C.coinBack; COINS[j].wer = k; k.full = k.coins === C.coinMax-1; if (k.coins < C.coinMax) k.coins++; k.ev.push('coin'); } }
+    if (!k.done) for (let j = 0; j < COINS.length; j++) { const c = COINS[j]; if (k.back[j] > k.time) continue; const dx = c.x-k.x, dz = c.z-k.z; if (dx*dx+dz*dz < 5.3 && Math.abs(c.y-k.y) < 3) { k.back[j] = k.time+C.coinBack; COINS[j].wer = k; k.full = k.coins === C.coinMax-1; if (k.coins < C.coinMax) k.coins++; else { k.puff = C.puff; k.ev.push('puff'); } k.ev.push('coin'); } }
     k.wrong = Math.cos(k.h - at(n.i).h) < -0.3 ? k.wrong + dt : 0;
 
     // Runden: drei Checkpoints der Reihe nach, dann über die Startlinie
@@ -415,7 +415,7 @@ const RACE = (() => {
   const FAHRER = [
     { id: 'olivia', name: 'Olivia', farbe: '#4fa83d' }, { id: 'knacks', name: 'Knacks', farbe: '#f08a24' }, { id: 'radi', name: 'Radi', farbe: '#2f7fd0' },
     { id: 'willi', name: 'Willi', farbe: '#8a4fc0' }, { id: 'fips', name: 'Fips', farbe: '#18b3a4' } ];
-  const STUFEN = { leicht: { tempo: .85, gummi: .11, muenze: .3, drift: 0, item: 3.2 }, mittel: { tempo: .92, gummi: .08, muenze: .55, drift: .5, item: 2 }, schwer: { tempo: .985, gummi: .05, muenze: .85, drift: 1, item: 1.1 } };
+  const STUFEN = { gemütlich: { tempo: .72, gummi: .1, auf: .02, muenze: .08, drift: 0, item: 7 }, leicht: { tempo: .85, gummi: .11, muenze: .3, drift: 0, item: 3.2 }, mittel: { tempo: .92, gummi: .08, muenze: .55, drift: .5, item: 2 }, schwer: { tempo: .985, gummi: .05, muenze: .85, drift: 1, item: 1.1 } };
   /* ---- Items ---- zucker: Turbo · kaugummi: Falle hinter dir · murmel: rollt nach vorn · deckel: Schutzschild · pfeffer: alle vor dir niesen */
   const ITEMS = { zucker: 'Zuckerstoß', kaugummi: 'Kaugummi', murmel: 'Murmel', deckel: 'Topfdeckel', pfeffer: 'Pfefferwolke' };
   const CHANCE = [ ['kaugummi',5,'deckel',4,'murmel',1], ['kaugummi',3,'deckel',3,'murmel',3,'zucker',1], ['murmel',4,'zucker',3,'deckel',2,'kaugummi',2], ['murmel',3,'zucker',5,'pfeffer',1,'deckel',1], ['zucker',6,'murmel',2,'pfeffer',2], ['zucker',6,'pfeffer',4] ];
@@ -473,7 +473,7 @@ const RACE = (() => {
       A.stuck = k.v < 4 && !k.fall && R.t > 3 ? A.stuck+dt : 0; const reset = k.astray > 2.2 || A.stuck > 2.2; if (reset) A.stuck = 0;
       if (k.item) { A.use += dt; if (A.use > L.item) { const p = R.prog(k), abst = karts.filter(o => o !== k).map(o => R.prog(o)-p); const passt = k.item === 'murmel' ? abst.some(d => d > 8 && d < 90) : k.item === 'kaugummi' ? abst.some(d => d < -3 && d > -70) : k.item === 'zucker' ? kurve < .4 : true; if (passt || A.use > L.item+9) { R.use(k); A.use = 0; } } }
       // Gummiband: weit vorn etwas langsamer, weit hinten etwas schneller
-      k.tempo = L.tempo*A.gut*(1-clamp((R.prog(k)-R.prog(player))/300, -1, 1)*L.gummi);
+      k.tempo = L.tempo*A.gut*(1-clamp((R.prog(k)-R.prog(player))/300, -(L.auf ?? L.gummi)/L.gummi, 1)*L.gummi);
       return { steer: st, drift, brake: Math.abs(e) > 1.25 && k.v > 18, reset };
     }
     // Karts schieben sich gegenseitig weg und tauschen Schwung aus
@@ -911,7 +911,7 @@ function makeView(THREE, canvas, smoothEdges) {
         if (k.y < 3) { for (const c of S.CUBES) block(c.x, c.z, 1.5, 2.6); for (const p of S.PROPS) block(p[1], p[2], p[3], 4.5); } rise += (need-rise)*Math.min(1, dt*6);
         if (!k.fall) cam.position.set(k.x-cs*d*(1-rise*.05), cy-cPitch*d*.8+4.3+rise+(Math.random()-.5)*shake*.5, k.z-cc*d);
         look.set(k.x+cs*5, (k.fall ? k.y : cy)+1.2+cPitch*4, k.z+cc*5); cam.lookAt(look);
-        const f = 61+Math.max(0, k.v-15)*.45+(k.boost > 0 ? 8 : 0); fov += (f-fov)*Math.min(1, dt*5); cam.fov = fov; if (mode !== 'end') cam.rotateZ(-rollA - tip*.45);
+        const f = 61+Math.max(0, k.v-15)*.45+(k.boost > 0 ? 8 : k.puff > 0 ? 3 : 0); fov += (f-fov)*Math.min(1, dt*5); cam.fov = fov; if (mode !== 'end') cam.rotateZ(-rollA - tip*.45);
       }
       cam.updateProjectionMatrix(); R.render(scene, cam);
     },
@@ -1334,11 +1334,11 @@ const say = (t, d = 1, small) => { $('msg').textContent = t; $('msg').className 
 const show = id => { for (const s of ['title','pause','end','sensor']) $(s).hidden = s !== id; $('hud').hidden = !!id; };
 const bestT = () => { $('best').textContent = rec().best ? 'Beste Runde '+fmt(rec().best) : ''; };
 // Feld aufstellen: Gegner und Items laut Startbild
-const GEGNER = ['keine', 'leicht', 'mittel', 'schwer'];
+const GEGNER = ['keine', 'leicht', 'mittel', 'schwer', 'gemütlich'], FOLGE = [0, 4, 1, 2, 3];   // gespeicherte Nummern bleiben gültig
 function aufstellen(echt) { const g = echt ? store.gegner || 0 : 0; R = RACE.start(g ? 5 : 0, { stufe: GEGNER[g], items: echt && !!store.items, seed: echt ? 1+Math.floor(Math.random()*9999) : 1 }); k = R.player; old.k = null; view?.rivals(echt ? R : null); $('platz').hidden = !g; $('itemB').hidden = !R.items; $('punkte').replaceChildren(...R.karts.slice(1).map(q => { const e = document.createElement('i'); e.style.background = q.wer.farbe; return e; })); platz = 0; itemZ = ''; }
 let platz = 0, itemZ = '';
 const wahl = () => { $('geg').innerHTML = `Gegner <b>${GEGNER[store.gegner || 0]}</b>`; $('itm').innerHTML = `Items <b>${store.items ? 'an' : 'aus'}</b>`; };
-$('geg').onclick = () => { store.gegner = ((store.gegner || 0)+1)%4; save(); wahl(); }; $('itm').onclick = () => { store.items = !store.items; save(); wahl(); }; wahl();
+$('geg').onclick = () => { store.gegner = FOLGE[(FOLGE.indexOf(store.gegner || 0)+1)%5]; save(); wahl(); }; $('itm').onclick = () => { store.items = !store.items; save(); wahl(); }; wahl();
 $('itemB').onpointerdown = e => { e.preventDefault(); wantUse = true; }; addEventListener('keydown', e => { if (e.key === 'e' || e.key === 'Shift') wantUse = true; });
 let wantUse = false;
 function startRace() { wantUse = false; wantReset = false; $('back').hidden = true; marks = -1; aufstellen(true); steer = 0; acc = 0; view.reset(); mode = 'count'; count = 3.6; show(null); bestT(); layout(); locked = true; say('', 0); }
@@ -1423,7 +1423,8 @@ const EV = {
   check: () => { beep(784, 1175, .16, 'triangle', .3); buzz(15); say(`Checkpoint ${k.cp} von ${SIM.CPS.length}`, 1, true); }, miss: () => { beep(330, 196, .3, 'square', .18); say('Checkpoint verpasst!', 2, true); }, reset: () => beep(300, 600, .25, 'triangle'),
   hop: () => beep(260, 420, .09, 'triangle'), jump: () => beep(300, 700, .25, 'triangle'), land: () => { beep(140, 60, .12, 'triangle', .5); view.shake(.5); buzz(15); },
   boost: () => { beep(220, 900, .35, 'sawtooth', .2); view.burst(k, '#ffb52e', 10); buzz(25); }, hit: () => { beep(120, 50, .16, 'square', .4); view.shake(1); view.burst(k, '#fff6e3', 8); buzz(45); },
-  coin: () => { const f = 880*2**(Math.min(k.coins, 10)/12); beep(f, f, .07, 'triangle', .22); setTimeout(() => beep(f*1.5, f*1.5, .16, 'triangle', .2), 65); buzz(10); view.glitter(k, 5); if (k.full) { k.full = false; say('Alle Münzen: volles Tempo!', 1.3, true); [0, 4, 7, 12].forEach((h, i) => setTimeout(() => beep(784*2**(h/12), 784*2**(h/12), .14, 'triangle', .22), 130+i*75)); } },
+  puff: () => { beep(420, 900, .16, 'triangle', .2); view.glitter(k, 8); },
+  coin: () => { const f = 880*2**(Math.min(k.coins, 15)*.8/12); beep(f, f, .07, 'triangle', .22); setTimeout(() => beep(f*1.5, f*1.5, .16, 'triangle', .2), 65); buzz(10); view.glitter(k, 5); if (k.full) { k.full = false; say('Alle Münzen: volles Tempo!', 1.3, true); [0, 4, 7, 12].forEach((h, i) => setTimeout(() => beep(784*2**(h/12), 784*2**(h/12), .14, 'triangle', .22), 130+i*75)); } },
   fall: () => { beep(700, 90, .9, 'triangle'); say(k.lost ? `${SIM.def.rand || 'Vom Tisch'} gefallen! −${k.lost} Münze${k.lost > 1 ? 'n' : ''}` : `${SIM.def.rand || 'Vom Tisch'} gefallen!`, 1.4, true); }, lap: () => { beep(660, 990, .22); const l = k.laps.at(-1); say(k.lap === SIM.CFG.laps-1 ? 'Letzte Runde! '+fmt(l) : fmt(l), 1.8, true); if (!R.items && record(l)) view.confetti(60); },
   finish: () => { view.confetti(170); setTimeout(() => mode === 'end' && view.confetti(110), 900); [523,659,784,1047].forEach((f, i) => setTimeout(() => beep(f, f, .25), i*130)); finish(); }
 };
