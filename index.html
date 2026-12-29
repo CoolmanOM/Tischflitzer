@@ -1446,7 +1446,7 @@ const LANDLICHT = {   // Belichtung, Dunst (Farbe, nah, fern), Schatten auf Pfla
   zandvoort: { be: 1.12, boden: 1.35, gras: 1/.85, dunst: ['#f0a968', 160, 1900], schatten: [.42, .38, .50], glanz: .55, wasser: '#3a4a5c', hemi: ['#e6c4c8', '#a58a62', 1.2], sonne: 4.2 }
 };
 function schoeneRennbahn({ T, S, scene, B, Y, R, tex, mat, mesh, ribbon, rnd, HP }) {
-  const L = S.LAND, N = S.track.N, HALF = S.HALF, W = (L.nx-1)*L.c, D = (L.nz-1)*L.c, G = B.land, ll = LANDLICHT[S.def.id], SC = B.scale, frei = [], uT = { value: 0 }, uCam = { value: new T.Vector3() };
+  const L = S.LAND, N = S.track.N, HALF = S.HALF, W = (L.nx-1)*L.c, D = (L.nz-1)*L.c, G = B.land, ll = LANDLICHT[S.def.id], SC = B.scale, frei = [], uT = { value: 0 }, uCam = { value: new T.Vector3() }, vorn = new T.Vector3();
   const sd = new T.Vector3(B.thema.sonne[0], B.thema.sonne[2], -B.thema.sonne[1]).normalize(), sc = new T.Color().setRGB(...B.thema.licht), geoN = (p, more = {}) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); for (const [k, [a, n]] of Object.entries(more)) g.setAttribute(k, new T.Float32BufferAttribute(a, n)); return g; };
   const U = { tB: { value: B.tex.boden }, tL: { value: B.tex.licht }, tM: { value: B.tex.maske }, tK: { value: B.tex.korn }, tS: { value: B.tex.strasse }, tH: { value: B.tex.himmel }, uF: { value: new T.Vector4(L.x0, L.z0, 1/W, 1/D) }, uLi: { value: SC.licht*(ll.boden || 1) }, uSun: { value: sd }, uSunC: { value: new T.Vector3(sc.r, sc.g, sc.b) }, uGl: { value: ll.glanz }, uT, uCam };
   const KOPF = `varying vec3 vW; uniform sampler2D tB, tL, tM, tK, tS, tH; uniform vec4 uF; uniform float uLi, uGl, uT; uniform vec3 uSun, uSunC;
@@ -1489,10 +1489,10 @@ function schoeneRennbahn({ T, S, scene, B, Y, R, tex, mat, mesh, ribbon, rnd, HP
   /* Pflanzen und Zuschauer: Bilder, die sich zur Kamera drehen */
   const bilder = (kopf, ort, licht, attr, n, prog) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-.5,0,0, .5,0,0, .5,1,0, -.5,1,0], 3)); g.setIndex([0,1,2,0,2,3]); for (const [k, [a, s]] of Object.entries(attr)) g.setAttribute(k, new T.InstancedBufferAttribute(a, s)); g.instanceCount = n;
     const m = new T.ShaderMaterial({ uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, {}]), fog: true, side: T.DoubleSide, alphaToCoverage: R.getContextAttributes().antialias,
-      vertexShader: `#include <common>\n#include <fog_pars_vertex>\nvarying vec4 vQ; varying float vF; varying vec3 vS; uniform float uT; uniform vec4 uF; uniform sampler2D tL, tM, tB; uniform float uLi;\n${kopf}\nvoid main() { vec3 p; vF = 0.; vQ = vec4(0.); vS = vec3(1.);\n${ort}\nvec4 mvPosition = viewMatrix*vec4(p, 1.); gl_Position = projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
-      fragmentShader: `#include <common>\n#include <fog_pars_fragment>\nvarying vec4 vQ; varying float vF; varying vec3 vS; uniform sampler2D tA;\nvoid main() { vec2 dx = dFdx(vQ.xy)*2048., dy = dFdy(vQ.xy)*2048.; float lod = max(0., .5*log2(max(dot(dx, dx), dot(dy, dy)))), l3 = min(lod-.3, 3.); vec4 c = textureLod(tA, vQ.xy, l3); ${prog === 'baum' ? 'vec4 c2 = textureLod(tA, vQ.zw, l3); float s1 = c.a*(1.-vF), s2 = c2.a*vF; c = vec4((c.rgb*s1+c2.rgb*s2)/max(s1+s2, .001), mix(c.a, c2.a, smoothstep(.2, .8, vF)));' : ''}
+      vertexShader: `#include <common>\n#include <fog_pars_vertex>\nvarying vec4 vQ; varying float vF; varying vec3 vS, vG; uniform float uT; uniform vec4 uF; uniform sampler2D tL, tM, tB; uniform float uLi;\n${kopf}\nvoid main() { vec3 p; vF = 0.; vQ = vec4(0.); vS = vec3(1.); vG = vec3(0.);\n${ort}\nvec4 mvPosition = viewMatrix*vec4(p, 1.); gl_Position = projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`,
+      fragmentShader: `#include <common>\n#include <fog_pars_fragment>\nvarying vec4 vQ; varying float vF; varying vec3 vS, vG; uniform sampler2D tA;\nvoid main() { vec2 dx = dFdx(vQ.xy)*2048., dy = dFdy(vQ.xy)*2048.; float lod = max(0., .5*log2(max(dot(dx, dx), dot(dy, dy)))), l3 = min(lod-.3, 3.); vec4 c = textureLod(tA, vQ.xy, l3); ${prog === 'baum' ? 'vec4 c2 = textureLod(tA, vQ.zw, l3); float s1 = c.a*(1.-vF), s2 = c2.a*vF; c = vec4((c.rgb*s1+c2.rgb*s2)/max(s1+s2, .001), mix(c.a, c2.a, smoothstep(.2, .8, vF)));' : ''}
         c.a *= 1.+min(lod, 3.5)*.22; ${R.getContextAttributes().antialias ? 'c.a = clamp((c.a-.42)/max(fwidth(c.a), .0001)+.5, 0., 1.); if (c.a < .02) discard;' : 'if (c.a < .42) discard;'}
-        gl_FragColor = vec4(c.rgb*${SC.bilder.toFixed(2)}*vS, c.a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <fog_fragment>\n}` });
+        gl_FragColor = vec4(${prog === 'gras' ? `mix(c.rgb*${SC.bilder.toFixed(2)}*vS, vG, vF)` : `c.rgb*${SC.bilder.toFixed(2)}*vS`}, c.a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n#include <fog_fragment>\n}` });
     Object.assign(m.uniforms, { tA: { value: B.tex.bilder }, uT, uF: U.uF, tL: U.tL, tM: U.tM, tB: U.tB, uLi: U.uLi, ...licht }); m.userData.keep = true; frei.push(m); const o = new T.Mesh(g, m); o.frustumCulled = false; scene.add(o); return o; };
   const DREH = 'vec2 d = cameraPosition.xz-iP.xz; float ln = max(length(d), .01); d /= ln; vec3 re = vec3(d.y, 0., -d.x);', sch = { uSch: { value: new T.Vector3(...ll.schatten) } };
   { const n = G.npf, q = new Float32Array(B.bin, G.pf, n*7), P = new Float32Array(n*3), A = new Float32Array(n*4), ord = Array.from({ length: n }, (_, i) => i); ord.forEach((k, i) => { P.set([q[k*7], q[k*7+1], q[k*7+2]], i*3); A.set([q[k*7+3], q[k*7+4], q[k*7+5], q[k*7+6]], i*4); });
@@ -1503,13 +1503,13 @@ function schoeneRennbahn({ T, S, scene, B, Y, R, tex, mat, mesh, ribbon, rnd, HP
   if (G.nle) { const n = G.nle, q = new Float32Array(B.bin, G.le, n*5), P = new Float32Array(n*3), A = new Float32Array(n*2); for (let i = 0; i < n; i++) { P.set([q[i*5], q[i*5+1], q[i*5+2]], i*3); A.set([q[i*5+3], q[i*5+4]], i*2); }
     bilder('attribute vec3 iP; attribute vec2 iA; uniform vec3 uSch;', `${DREH} float hu = mod(iA.x, 4.) < .5 ? abs(sin(uT*4.6+iP.x*1.7+iP.z))*.22 : 0.; p = iP+re*position.x*1.3+vec3(0., position.y*1.625-.03+hu, 0.); vQ = vec4((mod(iA.x, 16.)+mix(.02, .98, position.x+.5))/16., 1.-(1280.+160.*(floor(iA.x/16.)+1.-mix(.01, .99, position.y)))/2048., 0., 0.); vS = mix(uSch*1.1, vec3(1.), iA.y);`, sch, { iP: [P, 3], iA: [A, 2] }, n, 'leute'); }
   /* Grasbüschel in der Nähe, Lage und Höhe rechnet die Grafikkarte */
-  { const n = 58, sp = 1.75, hd = new Float32Array(L.nx*L.nz*2); for (let i = 0; i < L.nx*L.nz; i++) { hd[i*2] = L.H[i]; hd[i*2+1] = L.near[i]; } const ht = new T.DataTexture(hd, L.nx, L.nz, T.RGFormat, T.FloatType); ht.needsUpdate = true; frei.push(ht);
+  { const n = 76, sp = 1.75, hd = new Float32Array(L.nx*L.nz*2); for (let i = 0; i < L.nx*L.nz; i++) { hd[i*2] = L.H[i]; hd[i*2+1] = L.near[i]; } const ht = new T.DataTexture(hd, L.nx, L.nz, T.RGFormat, T.FloatType); ht.needsUpdate = true; frei.push(ht);
     const I = new Float32Array(n*n*2); for (let i = 0; i < n*n; i++) I.set([i%n-n/2, Math.floor(i/n)-n/2], i*2); const dicht = { spielberg: .62, spa: .62, zandvoort: .8, portimao: .6 }[S.def.id], hoehe = { spielberg: .72, spa: .78, zandvoort: 1.0, portimao: .8 }[S.def.id];
     bilder(`attribute vec2 iG; uniform sampler2D tHo; uniform vec3 uCam; uniform vec4 uG; uniform float uGn, uGb; vec2 hz(vec2 q) { vec2 g = (q-uF.xy)/uG.z; g = clamp(g, vec2(0.), uG.xy-1.001); ivec2 i = ivec2(g); vec2 f = g-vec2(i); return mix(mix(texelFetch(tHo, i, 0).rg, texelFetch(tHo, i+ivec2(1, 0), 0).rg, f.x), mix(texelFetch(tHo, i+ivec2(0, 1), 0).rg, texelFetch(tHo, i+ivec2(1, 1), 0).rg, f.x), f.y); }`,
       `vec2 z = floor(uCam.xz/${sp})+iG; vec3 r = fract(sin(vec3(dot(z, vec2(12.99, 78.23)), dot(z, vec2(39.35, 11.14)), dot(z, vec2(73.16, 52.24))))*43758.55); vec3 iP = vec3((z.x+r.x)*${sp}, 0., (z.y+r.y)*${sp}); ${DREH} vec2 q = vec2((iP.x-uF.x)*uF.z, 1.-(iP.z-uF.y)*uF.w), h = hz(iP.xz); vec3 m = textureLod(tM, q, 0.).rgb;
-      float gr = step(max(m.r, m.g), .25)*step(${(HALF+2.6).toFixed(1)}, h.y)*step(r.z, ${dicht})*(1.-smoothstep(${(n/2*sp*.62).toFixed(1)}, ${(n/2*sp).toFixed(1)}, ln))*step(2.2, ln)*step(0., q.x)*step(q.x, 1.)*step(0., q.y)*step(q.y, 1.)*(.7+.6*r.y); iP.y = h.x-.05;
+      float gr = step(max(m.r, m.g), .25)*step(${(HALF+2.6).toFixed(1)}, h.y)*step(r.z, ${dicht})*smoothstep(0., 1., clamp((1.-smoothstep(${(n/2*sp*.60).toFixed(1)}, ${(n/2*sp*.99).toFixed(1)}, distance(iP.xz, uCam.xz)))*2.-r.y, 0., 1.))*step(2.2, ln)*step(0., q.x)*step(q.x, 1.)*step(0., q.y)*step(q.y, 1.)*(.7+.6*r.y); iP.y = h.x-.05;
       p = iP+re*position.x*1.7*gr+vec3(0., position.y*.95*gr*${hoehe.toFixed(2)}, 0.); p.xz += position.y*.10*gr*vec2(sin(uT*2.1+iP.x*.5), cos(uT*1.7+iP.z*.6)); float a = r.x > .93 ? 6.+step(.5, r.y) : floor(r.x*6.4); vQ = vec4((a+mix(.01, .99, position.x+.5))/8., 1.-(1600.+128.*(1.-mix(.01, .99, position.y)))/2048., 0., 0.);
-      vec3 li = textureLod(tL, q, 1.).rgb*uLi, b = textureLod(tB, q, 2.).rgb*li; float hb = dot(b, vec3(.33)); vS = min(li*uGn, vec3(1.25))*mix(vec3(1.), b/max(hb, .01), .55); vS = mix(vS*min(hb*uGb, 1.2), vS, .3+.5*position.y);`, { tHo: { value: ht }, uCam, uG: { value: new T.Vector4(L.nx, L.nz, L.c, 0) }, uGn: { value: ll.gras || 1/1.55 }, uGb: { value: ll.gras ? 9 : 5.5 } }, { iG: [I, 2] }, n*n, 'gras'); }
+      vec3 li = textureLod(tL, q, 1.).rgb*uLi, b = textureLod(tB, q, 2.).rgb*li; float hb = dot(b, vec3(.33)); vS = min(li*uGn, vec3(1.25))*mix(vec3(1.), b/max(hb, .01), .55); vS = mix(vS*min(hb*uGb, 1.2), vS, .3+.5*position.y); vF = smoothstep(26., 78., ln)*.72; vG = b;`, { tHo: { value: ht }, uCam, uG: { value: new T.Vector4(L.nx, L.nz, L.c, 0) }, uGn: { value: ll.gras || 1/1.55 }, uGb: { value: ll.gras ? 9 : 5.5 } }, { iG: [I, 2] }, n*n, 'gras'); }
 
   /* Leitplanke rundum */
   { const TX = S.TABLE.x, TZ = S.TABLE.z, P = [], C = [], Uv = [], ek = [[-TX,-TZ],[TX,-TZ],[TX,TZ],[-TX,TZ]]; ek.forEach((a, i) => { const b = ek[(i+1)%4], l = Math.hypot(b[0]-a[0], b[1]-a[1]), n = Math.round(l/4); for (let k = 0; k < n; k++) { const x0 = a[0]+(b[0]-a[0])*k/n, z0 = a[1]+(b[1]-a[1])*k/n, x1 = a[0]+(b[0]-a[0])*(k+1)/n, z1 = a[1]+(b[1]-a[1])*(k+1)/n, y0 = S.land(x0, z0), y1 = S.land(x1, z1); P.push(x0,y0-.2,z0, x1,y1-.2,z1, x1,y1+2.6,z1, x0,y0-.2,z0, x1,y1+2.6,z1, x0,y0+2.6,z0); const u = k%2 ? .5 : 0; Uv.push(u,0, u+.5,0, u+.5,1, u,0, u+.5,1, u,1); } });
@@ -1521,7 +1521,7 @@ function schoeneRennbahn({ T, S, scene, B, Y, R, tex, mat, mesh, ribbon, rnd, HP
   const pads = S.PADS.map(p => { const o = ribbon(p.i, p.len, p.half, .23, pad, 4.5, { roughness: .4, emissive: '#ffffff', emissiveIntensity: .3, emissiveMap: pad }); o.receiveShadow = true; return o; });
   /* Gegenlicht im Sonnenuntergang */
   let schein = null; if (S.def.id === 'zandvoort') { const w = tex(128, 128, g => { const q = g.createRadialGradient(64,64,0,64,64,64); q.addColorStop(0, '#fff2c8ff'); q.addColorStop(.12, '#ffd98aa0'); q.addColorStop(.45, '#ffb45a38'); q.addColorStop(1, '#ff9a4000'); g.fillStyle = q; g.fillRect(0,0,128,128); }); schein = new T.Sprite(new T.SpriteMaterial({ map: w, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false, opacity: .6 })); schein.scale.setScalar(1500); schein.renderOrder = 4; scene.add(schein); }
-  B.live = (t, k, cam) => { uT.value = t; uCam.value.copy(cam.position); kuppel.position.copy(cam.position); schein?.position.copy(cam.position).addScaledVector(sd, 1900); };
+  B.live = (t, k, cam) => { uT.value = t; cam.getWorldDirection(vorn); vorn.y = 0; vorn.normalize(); uCam.value.copy(cam.position).addScaledVector(vorn, 46); kuppel.position.copy(cam.position); schein?.position.copy(cam.position).addScaledVector(sd, 1900); };
   B.moving = [kuppel, ...(schein ? [schein] : [])]; B.weg = () => frei.forEach(x => x.dispose());
   return pads;
 }
@@ -1689,7 +1689,9 @@ let hold = 90, locked = false, gyro = false, up = null, quarter = 0;
 const scrA = () => ((screen.orientation?.angle ?? window.orientation ?? 0) + 360) % 360;
 function layout() {
   if (document.activeElement === $('name')) return;            // Tastatur offen: nichts drehen
-  const w = innerWidth, h = innerHeight; quarter = 0;
+  // Vom Home-Bildschirm gestartet meldet iOS die Höhe ohne Statusleiste, unten bliebe ein Balken. Dann zählt die echte Bildschirmhöhe
+  const w = innerWidth, s1 = Math.max(screen.width, screen.height), s2 = Math.min(screen.width, screen.height), voll = innerWidth > innerHeight ? s2 : s1, fehlt = navigator.standalone && Math.abs(w-(innerWidth > innerHeight ? s1 : s2)) < 2 && voll-innerHeight > 4 && voll-innerHeight < 110 ? voll-innerHeight : 0, h = innerHeight+fehlt; quarter = 0;
+  document.documentElement.style.height = document.body.style.height = fehlt ? h+'px' : '';
   if (phone) {
     const a = scrA(), wide = w > h, natWide = (a % 180 === 0) === wide;       // natWide: Tablet, das von Haus aus quer ist
     if (natWide && hold % 180) hold = 0; if (!natWide && hold % 180 === 0) hold = 90;
@@ -1697,8 +1699,8 @@ function layout() {
     quarter = ((hold - a + 360) % 360) / 90;
   }
   const odd = quarter % 2, W = odd ? h : w, H = odd ? w : h;
-  Object.assign(stage.style, { width: W+'px', height: H+'px', transform: `translate(-50%,-50%) rotate(${quarter*90}deg)` });
-  const cs = getComputedStyle($('probe')), e = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft];
+  Object.assign(stage.style, { position: fehlt ? 'absolute' : '', left: fehlt ? w/2+'px' : '', top: fehlt ? h/2+'px' : '', width: W+'px', height: H+'px', transform: `translate(-50%,-50%) rotate(${quarter*90}deg)` });
+  const cs = getComputedStyle($('probe')), e = [cs.paddingTop, cs.paddingRight, Math.max(parseFloat(cs.paddingBottom) || 0, fehlt)+'px', cs.paddingLeft];        // Knöpfe bleiben im sicheren Bereich
   ['--t','--r','--b','--l'].forEach((n, i) => stage.style.setProperty(n, e[(i + quarter) % 4]));
   view.resize(W, H);
 }
