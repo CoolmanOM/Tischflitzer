@@ -1,5 +1,5 @@
 # ===== Großraumbüro: Konferenztisch, Aktenberg, Teeküche, Serverraum =====
-import sys,time; ID=sys.argv[1]; MODUS=sys.argv[2] if len(sys.argv)>2 else 'voll'; t0=time.time(); log=lambda *a:print(round(time.time()-t0),*a,flush=True)
+import sys,time,os; ID=sys.argv[1]; MODUS=sys.argv[2] if len(sys.argv)>2 else 'voll'; t0=time.time(); log=lambda *a:print(round(time.time()-t0),*a,flush=True)
 BL='/home/claude/kart/bl/'; exec(open(BL+'basis.py').read()); exec(open(BL+'dinge.py').read())
 import numpy as np
 for k in('rand','led'): G[k]=[]
@@ -383,6 +383,11 @@ def busch(x,y,r,topf=None):
     lathe(curve([(0,0),(r*.7,0),(r*.8,r*.2),(r*.9,r*1.0),(r*.8,r*1.0),(r*.75,r*.9),(0,r*.9)],3),topf or wei,T(x,y,TH),26)
     for i in range(34): a=i*2.4; l=r*(1.3+.9*R()); h=r*(1.0+2.6*(i/34)); blatt(l,l*.26,(blg,blh)[i%2],T(x+math.cos(a)*r*.1,y+math.sin(a)*r*.1,TH+h,rz=a),.4+.4*(1-i/34),5)
     tube([(x,y,TH+r*.8),(x,y,TH+r*3.4)],r*.08,holzd,seg=6)
+def drucker():      # Laserdrucker, Vorderseite nach -y; wirft im Spiel Blätter über die Bahn
+    box(84,54,26,wei,T(0,0,15),3,3); box(80,2,9,hgr,T(0,-27,9),1,1); box(30,1.4,2,anth,T(0,-28.2,10),.4,1); box(80,2,9,hgr,T(0,-27,20),1,1); box(30,1.4,2,anth,T(0,-28.2,21),.4,1)
+    box(84,54,17,anth,T(0,0,37),3,3); box(58,3,5,schw,T(-8,-27,42),.8,1); box(58,24,2,mgr,T(-8,-36,36,rx=.22),1,2); box(86,56,9,wei,T(0,1,50),3.5,3); box(72,40,2.5,anth,T(-4,6,55.5),1,1); box(24,12,2.4,schw,T(28,-26,53,rx=.5),1,2)
+    led([fl(26,-28.3,54.6,14,6,8,T(rx=0),.3)],8); led([fl(37,-28.4,54.6,2.6,2.6,10,None,.5)],10); led([fl(37,-28.4,44,3,3,4,None,.123)],4); text('DRUCKI 3000',7,kor,T(-16,-27.2,30.3,rx=math.pi/2),.3)
+    box(26,18,6,seite,T(-4,8,59.5,rz=.12),.2,1)
 def stuhlb(x,y,a,m=None):
     m=m or petr; c=T(x,y,TH,rz=a); box(62,58,9,m,c@T(0,0,66),5,3); box(60,7,70,m,c@T(0,30,116,rx=-.14),4,3); tube([(0,0,60),(0,0,14)],4.5,alu,c,10); tube([(0,24,62),(0,34,84)],4,anth,c,8); [ (tube([(0,0,16),(math.cos(w)*36,math.sin(w)*36,9)],3.4,anth,c,6),sph(5,schw,c@T(math.cos(w)*36,math.sin(w)*36,5),8,6)) for w in[k*1.2566 for k in range(5)]]; [box(6,34,4,anth,c@T(s*33,2,90),1.5,1) for s in(-1,1)]
 def monitor(c,k=0):
@@ -426,7 +431,7 @@ if not SRV:
     if KON:    # Bildschirm und Stühle am Tisch
         box(560,16,300,schw,T(0,Wf+16,60),4,2); K=T(0,Wf+26,60,rz=math.pi); led([fl(0,0,0,540,282,8,K,.3)],8); led([fl(-200+k*70,-1.5,-110+h/2,44,h,9,K,.5) for k,h in enumerate((60,96,72,130,110,170))],9); led([fl(-90,-1.5,112,300,20,0,K,.5),fl(-140,-1.5,84,200,9,0,K,.5)],0); led([fl(180,-1.5,40-k*30,120-k*20,12,10,K,.5) for k in range(4)],10)
         [stuhlb(x,s*(TZ+74),0 if s>0 else math.pi,(petr,anth,kor,hbl)[k%4]) for s in(-1,1) for k,x in enumerate((-250,-125,0,125,250))]; [stuhlb(s*(TX+78),0,-s*math.pi/2,senf) for s in(-1,1)]
-    if AKT: X=T(120,-TZ-110,TH); box(250,60,180,hgr,T(0,0,90),4,2); [box(118,4,52,wei,T(s*61,32,32+k*56),2,2) for s in(-1,1) for k in range(3)]; [tube([(s*61-14,38,40+k*56),(s*61+14,38,40+k*56)],2,anth,seg=6) for s in(-1,1) for k in range(3)]; X=Matrix(); [ (setattr(sys.modules[__name__],'X',T(20+i*66,-TZ-110,TH+180)),karton(34)) for i in range(4)]; X=Matrix()
+    if AKT: X=T(150,-TZ-75,TH); box(250,60,180,hgr,T(0,0,90),4,2); [box(118,4,52,wei,T(s*61,32,32+k*56),2,2) for s in(-1,1) for k in range(3)]; [tube([(s*61-14,38,40+k*56),(s*61+14,38,40+k*56)],2,anth,seg=6) for s in(-1,1) for k in range(3)]; X=Matrix(); [ (setattr(sys.modules[__name__],'X',T(56+i*2,-TZ-75,TH+180+i*50,rz=i*.12)),karton(34)) for i in range(2)]; X=T(190,-TZ-75,TH+180,rz=math.pi); drucker(); X=Matrix()
     if TEE:    # Küchenzeile an der Stirnwand
         fr=M('kfr','#e4efe9','#eef6f1',.02,.4); box(1200,80,96,fr,T(0,Wf+44,TH+48),2,1); box(1212,88,7,M('stein','#d9d4c8','#e9e5db',.6,.2),T(0,Wf+44,TH+100),1.5,1); [ (box(92,3,84,M('kfr2','#8fc7b4','#a0d4c2',.02,.4),T(-550+k*100,Wf+85,TH+50),1.5,1),tube([(-566+k*100,Wf+89,TH+80),(-534+k*100,Wf+89,TH+80)],1.6,messing,seg=6)) for k in range(12)]
         fl2=M('fliese','#f3f0e6','#fdfbf4',.3,.15); [box(48,3,23,fl2,T(-590+i*50+(j%2)*25,Wf+3,TH+118+j*25),.8,1) for i in range(24) for j in range(5)]; [ (box(1100,34,6,eiche,T(0,Wf+20,TH+262+z),1,1)) for z in(0,74)]
@@ -467,7 +472,15 @@ if SRV:
     bg.inputs[0].default_value=(.16,.26,.62,1); bg.inputs[1].default_value=.16; SO=[-60,90,260]; LI=[.55,.65,1]
     for x,y,c in((-280,60,(.2,.7,1)),(280,-60,(.55,.3,1)),(0,120,(.35,.5,1)),(0,-140,(.8,.3,.9))): l=bpy.data.lights.new('a','AREA'); l.energy=520000; l.color=c; l.size=130; o=bpy.data.objects.new('a',l); o.location=(x,y,250); sc.collection.objects.link(o)
 else:
-    bg.inputs[0].default_value=(.93,.97,1,1); bg.inputs[1].default_value=.72; SO=[-150,230,240]; LI=[1,.98,.94]; sonne(SO,3.3,(1,.975,.93),.16)
+    bg.inputs[0].default_value=(.93,.97,1,1); bg.inputs[1].default_value=.72; SO=[-150,230,240]; LI=[1,.98,.94]; 
+    if os.environ.get('LICHT')=='strahl':     # tiefe Sonne durch die Fensterfront; ein unsichtbarer Fensterrahmen wirft das Muster auf den Tisch
+        SO=[-190,215,165]; LI=[1,.93,.80]; bg.inputs[0].default_value=(.86,.93,1,1); bg.inputs[1].default_value=.50; sonne(SO,6.6,(1,.92,.78),.02)
+        cur='rahmen'; G['rahmen']=[]; gm=M('rahmen','#888888','#888888',.01,.9); GY=TZ+260
+        for k in range(-3,9): x=-TX-260+k*170; box(62,4,900,gm,T(x,GY,260),0)
+        for z in(160,330,500): box(2400,4,20,gm,T(-300,GY,z),0)
+        for o in G['rahmen']: o.visible_camera=False; o.visible_diffuse=False; o.visible_glossy=False
+        G.pop('rahmen')
+    else: sonne(SO,3.3,(1,.975,.93),.16)
 for o in HUE: o.visible_shadow=False; o.visible_diffuse=not(o is (dec if not SRV else None))
 for o in G['aussen']+G['glas']: o.visible_shadow=False; o.visible_diffuse=False
 if not SRV:
