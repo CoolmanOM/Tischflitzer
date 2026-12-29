@@ -17,6 +17,11 @@ Spielen: https://coolmanom.github.io/Tischflitzer/
   - `landexport.mjs` schreibt Bodenbilder und Gelände, `boden.py` macht daraus natürliche Farben, `himmel.py` malt den Himmel, `kacheln.py` Gras, Kies und Asphalt
   - `bilder.py` und `blatt.py` rendern Pflanzen und Zuschauer aus acht Richtungen, Licht je Strecke steht in `landlib.py`
   - `bauten.py` enthält die Gebäude, `land.py <strecke> 1` berechnet das Licht (etwa 6 bis 9 Minuten), `landfertig.py <strecke>` verpackt
+- Bürostrecken (`assets/konferenz`, `akten`, `teekueche`, `server`, gemeinsame Bilder in `assets/buero`):
+  - `bexport.js` schreibt den Verlauf, `btex.py` malt Lineal, Ordner, Tastatur, Platine und die übrigen Beläge
+  - `buero.py <strecke>` baut die Szene und ruft `buerobacken.py` auf (etwa 12 bis 20 Minuten); `buero.py <strecke> schau 0,0.3,-1` rendert nur Vorschaubilder, `probe` rechnet schnell und grob
+  - `buerofertig.py <strecke>` entrauscht und verpackt
+  - Im Spiel: `bueroScene`, dort stecken auch Leuchten, Spiegelung im Glastisch und Scheinwerfer
 - `three.module.min.js`: 3D-Bibliothek Three.js 0.170.0 (MIT-Lizenz)
 - `sw.js`: lädt immer die neueste Version, spielt ohne Netz aus dem Speicher
 

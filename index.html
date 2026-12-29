@@ -191,10 +191,10 @@ const NEUE_STRECKEN = [
     auf: [['glas',44,22,0,2.7],['glas',35,28,0,-2.7],['glas',26,29.6,0,2.7],['glas',17,30,0,-2.7],['glas',8,28.4,0,2.7],['glas',0,24,0,-2.7]],
     frei: [[3,-49.6,-90,13,4.2,5]], cut: [[18,-50,0],[-34,-48,0]],
     kinds: [['mug',5],['notes',5],['bottle',3],['plant',5],['pens',4],['namecard',4],['phone',5],['calc',6],['donuts',5]] },
-  { id: 'akten', name: 'Aktenberg', info: 'Vom Stuhl auf den Tisch', table: [116, 64], theme: 'akten', bank: .5, tall: 2.5, start: [-70, 30], rand: 'Runter', grund: 7.4,
-    flaechen: [[-113,-44,-50,50,0,'stuhl'], [-37,113,-62,62,7.4,'tisch']],
-    points: [[-76,30],[-59,30],[-46,30,7.4],[-36,30,7.4],[-20,31,7.4],[6,36,7.4],[30,30,10],[56,40,14],[84,46,10],[100,30,7.4],[88,10,8.4],[60,8,13],[30,14,15],[4,14,16],[-16,2,14],[-8,-14,14],[18,-14,16],[46,-15,14],[78,-10,11],[98,-24,8],[90,-46,7.4],[64,-52,12],[44,-40,16],[26,-52,9],[8,-40,14],[-8,-50,7.4],[-24,-36,7.4],[-36,-32,7.4],[-60,-30,0],[-80,-30],[-102,-18],[-107,4],[-98,24]],
-    gaps: [[22,-14,16], [-36.6,-32,7.4,34,1]], ramps: [[-6,34,7.4]], pads: [[-62,30],[-16,-41.5,7.4],[70,9,12],[84,-12,10],[-90,-26]], many: 15,
+  { id: 'akten', name: 'Aktenberg', info: 'Vom Stuhl auf den Tisch', table: [128, 64], halb: 11.7, theme: 'akten', bank: .42, tall: 2.5, start: [-90, 30], rand: 'Runter', grund: 7.4,
+    flaechen: [[-127,-44,-50,50,0,'stuhl'], [-37,113,-62,62,7.4,'tisch']],
+    points: [[-98,29],[-77,30],[-40,30,7.4],[-34,30,7.4],[-20,31,7.4],[6,36,7.4],[30,30,10],[56,40,14],[84,46,10],[100,30,7.4],[88,10,8.4],[60,8,13],[30,14,15],[4,14,16],[-16,2,14],[-8,-14,14],[18,-14,16],[46,-15,14],[78,-10,11],[98,-24,8],[90,-46,7.4],[64,-52,12],[44,-40,16],[26,-52,9],[8,-40,14],[-8,-50,7.4],[-24,-36,7.4],[-36,-32,7.4],[-60,-30,0],[-84,-32],[-107,-22],[-116,2],[-112,20]],
+    gaps: [[22,-14,16], [-36.6,-32,7.4,34,1]], ramps: [[-6,34,7.4]], pads: [[-80,30],[-16,-41.5,7.4],[70,9,12],[84,-12,10],[-90,-26]], many: 15,
     decks: [['buch',-26,30.6,7.4,18],['ordner',92,20,7.6,18]],
     kinds: [['folder',7],['papers',7],['stapler',5],['punch',5],['books',5],['notes',5],['tape',4],['plant',5],['calc',6],['box',7]] },
   { id: 'teekueche', name: 'Teeküche', info: 'Pfützen und Kannen', rohr: true, table: [104, 60], theme: 'teekueche', bank: .4, tall: 2.5, gaps: [], start: [-36, 48],
@@ -202,9 +202,9 @@ const NEUE_STRECKEN = [
     ramps: [[16,50],[64,-13]], pads: [[-20,50],[-62,-50],[-66,-7],[78,-51],[-90,18]], pfuetzen: [[-3,50,0,-2.6,3],[30,50,0,2.6,3.2],[93,20,0,0,3],[-78,-47,0,2.4,3],[-88,-18,0,-2,3],[62,-13,0,2.6,3.2],[88,-20,0,-2.6,3],[62,-51.4,2,0,3],[-26,22,1,2,3],[-72,18,1,-2.4,3],[-90,42,0,2,3]], decks: [['tablett',-62,-6,0,20]],
     many: 16,
     kinds: [['coffee',8],['mug',6],['donuts',6],['cup',5],['milk',6],['bowl',6],['orange',4],['sponge',5],['cupcake',5],['bottle',3.4]] },
-  { id: 'server', name: 'Serverraum', info: 'Über den Kabelstrang', table: [108, 60], theme: 'server', bank: .55, tall: 2.3, gaps: [[-40,-10,12],[-38,-51,6.6]], start: [-46, 50],
+  { id: 'server', name: 'Serverraum', info: 'Über den Kabelstrang', table: [108, 60], theme: 'server', mutig: true, bank: .55, tall: 2.3, gaps: [[-40,-10,12],[-38,-51,6.6]], start: [-46, 50],
     points: [[-60,50],[-20,50],[14,50],[34,43],[52,53],[74,46],[94,42],[100,28],[92,2,1],[78,-20,3],[52,-28,4.5],[28,-16,6],[20,8,7.5],[40,28,9],[66,20,10],[70,-2,11],[48,-10,12],[22,-5,13],[-6,-5,13],[-34,-9,12],[-62,-14,7],[-88,-20,2],[-96,-38],[-78,-51],[-50,-50,5],[-24,-51,8],[0,-52,5],[20,-49,2],[22,-34],[2,-29],[-12,-18],[-14,4],[-20,24],[-40,30,2],[-60,22],[-88,20],[-98,36],[-84,50]],
-    ramps: [[0,50],[86,44],[21,-41]], pads: [[-18,50],[-4,-5,13],[-96,-34],[-15,10],[-8,-51,6]], offen: [[56,-7,12],[-26,-8,12.3]], kanal: [[[-75,20.4],[-84,27],[-87,38],[-77,48.5]], [[74,43],[80,35],[87,24],[91,12]]],
+    ramps: [[0,50],[86,44],[21,-41]], pads: [[-18,50],[-4,-5,13],[-96,-34],[-15,10],[-8,-51,6]], offen: [[56,-7,12],[-26,-8,12.3]], kanal: [[[-76,25],[-82.5,26.6],[-87.4,32],[-86.5,39],[-78,45]], [[79,38.4],[83.5,33.5],[88,26.5],[90.5,19]]],
     many: 15,
     kinds: [['rack',8],['router',6],['cable',6],['disk',5],['can',6],['mug',5],['keys',8],['battery',4]] },
   // ---- Garten und Gartenhaus ----
@@ -247,8 +247,8 @@ const SIM = (() => {
     turn: 1.75, driftTurn: 1.75, grip: 9, driftGrip: 3.2, gravity: 46,
     spark1: 0.75, spark2: 1.6, boost1: 0.7, boost2: 1.35, laps: 3
   };
-  const WID = 1.35, LEN = 1.95, INNER = 6.95;   // halbe Kartbreite und -länge, Innenkante der Banden
-  const HALF = 7.8;                       // halbe Streckenbreite
+  const WID = 1.35, LEN = 1.95;   // halbe Kartbreite und -länge, Innenkante der Banden
+  let HALF = 7.8, INNER = 6.95;           // halbe Streckenbreite, je Strecke über „halb“ änderbar
   const SIZE = 2, PROP = 1.8;             // Vergrößerung der Strecken und der Gegenstände
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -312,6 +312,8 @@ const SIM = (() => {
     const such = g => { let b = 0, bd = 1e9; o.forEach((q, i) => { const d = (q.x-g[0]*SIZE)**2+(q.z-g[1]*SIZE)**2+4*(q.y-(g[2]||0)*def.tall)**2; if (d < bd) { bd = d; b = i; } }); return b; };
     if (def.offen) { const a = such(def.offen[0]), b = such(def.offen[1]); for (let i = a; i !== b; i = ring(i+1)) { o[i].rl = o[i].rr = false; o[i].strang = true; } }
     if (def.rohr) { const u = o.map((q, i) => o.some((w, j) => Math.min(ring(i-j), ring(j-i)) > 45 && w.y-q.y > 8 && (w.x-q.x)**2+(w.z-q.z)**2 < (HALF*1.3)**2)); let d = 99; const v = u.map(() => 99); for (let r = 0; r < 2; r++) for (let i = 0; i < N; i++) { d = u[i] ? 0 : d+1; v[i] = Math.min(v[i], d); } for (let r = 0; r < 2; r++) for (let i = N-1; i >= 0; i--) { d = u[i] ? 0 : d+1; v[i] = Math.min(v[i], d); } o.forEach((q, i) => { if (v[i] < 15 && q.y < 9) { q.rohr = true; q.rl = q.rr = true; } }); }
+    // Mutprobe: Banden nur dort, wo es hoch ist und die Bahn eine enge Kurve macht
+    if (def.mutig) { const roh = o.map((q, i) => q.y > 5 && Math.abs(wrap(o[ring(i+7)].h-o[ring(i-7)].h)) > .15), w = roh.map((_, i) => { for (let j = -9; j <= 9; j++) if (roh[ring(i+j)]) return true; return false; }); o.forEach((q, i) => { if (!w[i]) q.rl = q.rr = false; else if (wrap(o[ring(i+7)].h-o[ring(i-7)].h) > 0) q.rl = false; else q.rr = false; }); }
     // Lücken; kurz davor wird nicht zurückgesetzt, sonst fehlt der Anlauf
     for (const g of def.gaps) { let b = 0, bd = 1e9; o.forEach((q, i) => { const d = (q.x-g[0]*SIZE)**2 + (q.z-g[1]*SIZE)**2 + 4*(q.y-g[2]*def.tall)**2; if (d < bd) { bd = d; b = i; } }); g.i = b; const len = g[3] || GAP; for (let j = 0; j < len; j++) o[ring(b+j)].gap = true; for (let j = -60; j < len+2; j++) o[ring(b+j)].noSafe = true; if (g[4]) for (let j = -14; j < len+14; j++) o[ring(b+j)].rl = o[ring(b+j)].rr = false; }
     for (const g of def.gaps) if (g[4]) for (let j = -3; j <= g[3]+3; j++) o[ring(g.i+j)].sl = 0;
@@ -383,7 +385,7 @@ const SIM = (() => {
   }
 
   function use(n) {
-    T = TRACKS[n]; track = buildTrack(T); TABLE = { x: T.table[0]*SIZE, z: T.table[1]*SIZE }; RAMPS = []; DECKS = []; LAND = null;
+    T = TRACKS[n]; HALF = T.halb || 7.8; INNER = HALF-.85; const B = HALF/7.8; track = buildTrack(T); TABLE = { x: T.table[0]*SIZE, z: T.table[1]*SIZE }; RAMPS = []; DECKS = []; LAND = null;
     FREI = (T.frei || []).map(([x, z, g, len, hoch, half]) => ({ x: x*SIZE, z: z*SIZE, h: g*Math.PI/180, len, hoch, half }));
     KANAL = (T.kanal || []).map(l => { const p = l.map(q => [q[0]*SIZE, q[1]*SIZE]), o = []; for (let i = 0; i < p.length-1; i++) { const [a, b, c, d] = [p[Math.max(0, i-1)], p[i], p[i+1], p[Math.min(p.length-1, i+2)]]; for (let s = 0; s < 24; s++) { const t = s/24, f = k => .5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t); o.push({ x: f(0), z: f(1) }); } } o.forEach((q, i) => { const a = o[Math.max(0, i-1)], b = o[Math.min(o.length-1, i+1)]; q.h = Math.atan2(b.x-a.x, b.z-a.z); }); return o; }); if (T.land) buildLand();
     const ix = p => nearest(p[0]*SIZE, p[1]*SIZE, (p[2] || 0)*T.tall).i;
@@ -392,7 +394,7 @@ const SIM = (() => {
     DECKS = (T.decks || []).map(([typ, x, z, h, len]) => ({ typ, i: ix([x, z, h]), len, h: typ === 'laptop' ? 1.7 : 1.2, half: HALF+.9 }));
     const lage = ([x, z, h], s) => { const q = at(ix([x, z, h])); return { x: q.x+Math.cos(q.h)*s, z: q.z-Math.sin(q.h)*s, y: q.y+s*q.tb, h: q.h, tb: q.tb, sl: q.sl, s, i: q.i0 }; };
     AUF = (T.auf || []).map(([typ, x, z, h, s]) => ({ typ, r: 1.25, ...lage([x, z, h], s) })); PFUETZEN = (T.pfuetzen || []).map(([x, z, h, s, r]) => ({ r, ...lage([x, z, h], s) }));
-    START = ix(T.start); RAMPS = [...T.ramps.map(ix), ...T.gaps.filter(g => !g[4]).map(g => g.i-13)].map(i => ({ i, len: 13, h: 3.4, half: 6.4 })); PADS = T.pads.map(p => ({ i: ix(p), len: 9, half: 3.9 }));
+    START = ix(T.start); RAMPS = [...T.ramps.map(ix), ...T.gaps.filter(g => !g[4]).map(g => g.i-13)].map(i => ({ i, len: 13, h: 3.4, half: 6.4*B })); PADS = T.pads.map(p => ({ i: ix(p), len: 9, half: 3.9*Math.sqrt(B) }));
     CUBES = [];                            // Zuckerwürfel u. Ä. als Bande an flachen Kurven
     for (let i = 0; i < track.N; i += 3) {
       const k = wrap(at(i+6).h - at(i-6).h) / 12 * SIZE, q = at(i); if (Math.abs(k) < 0.045 || q.y-q.basis > .3 || T.land || T.kanal || T.frei) continue;
@@ -409,7 +411,7 @@ const SIM = (() => {
     COINS = []; const groups = T.coinGroups || 8, PAT = [[-3.4,-3.4,-3.4], [-3.2,0,3.2], [3.4,3.4,3.4], [-2.6,0,2.6]];
     for (let g = 0; g < groups; g++) { const want = START+Math.round((g+.55)/groups*N); let i = want;
       search: for (let d = 0; d < N/groups*.45; d += 2) for (const u of [1, -1]) { const c = want+d*u; let ok = true; for (let j = -22; ok && j <= 14; j += 2) if (at(c+j).gap) ok = false; for (const q of RAMPS) if (away(c, q.i) < 26) ok = false; for (const q of PADS) if (away(c, q.i) < 20) ok = false; for (const q of CPS) if (away(c, START+q) < 9) ok = false; for (const q of DECKS) if (away(c, q.i+q.len/2) < q.len/2+8) ok = false; for (const q of [...AUF, ...PFUETZEN]) if (away(c, q.i) < 10) ok = false; if (ok) { i = c; break search; } }
-      const bend = wrap(at(i+9).h-at(i-9).h), pat = Math.abs(bend) > .3 ? Array(3).fill(3.4*Math.sign(bend)) : PAT[g%4], row = g%4 === 1 && Math.abs(bend) <= .3;
+      const bend = wrap(at(i+9).h-at(i-9).h), pat = Math.abs(bend) > .3 ? Array(3).fill(3.4*B*Math.sign(bend)) : PAT[g%4].map(v => v*B), row = g%4 === 1 && Math.abs(bend) <= .3;
       pat.forEach((s, j) => { const q = at(row ? i : i+(j-1)*5); COINS.push({ x: q.x+Math.cos(q.h)*s, z: q.z-Math.sin(q.h)*s, y: q.y+s*q.tb, h: q.h, sl: q.sl, tb: q.tb, s, i: (((row ? i : i+(j-1)*5)-START)%N+N)%N }); }); }
     Object.assign(api, { COINS, CPS, def: T, index: n, track, START, land, LAND, ORT, boden, DECKS, FREI, KANAL, AUF, PFUETZEN, laps: T.laps || CFG.laps, RAMPS, PADS, CUBES, PROPS, TABLE });
   }
@@ -537,7 +539,7 @@ const SIM = (() => {
     const ahead = rel >= hi && rel < track.N-60;                      // Checkpoint ausgelassen (zurückgefahren zählt nicht)
     k.astray = (k.off || ahead) && !k.fall ? k.astray+dt : 0;
   }
-  const api = { CFG, HALF, TRACKS, at, nearest, wrap, surf, use, newKart, step };
+  const api = { CFG, get HALF() { return HALF; }, TRACKS, at, nearest, wrap, surf, use, newKart, step };
   use(0); return api;
 })();
 /* ===== RENNEN MIT MEHREREN KARTS (ohne Grafik) =====
@@ -563,7 +565,7 @@ const RACE = (() => {
     // Item-Schachteln in Viererreihen, möglichst weit weg von Münzen, Schanzen und Lücken
     const boxes = []; if (items) for (const f of [.12, .37, .62, .87]) { const want = S.START+Math.round(f*N); let i = want;
       such: for (let d = 0; d < N*.1; d += 3) for (const u of [1, -1]) { const c = want+d*u, w = (a, b) => { const m = ((a-b)%N+N)%N; return Math.min(m, N-m); }; let ok = true; for (let j = -24; ok && j <= 16; j += 2) if (S.at(c+j).gap) ok = false; for (const q of S.RAMPS) if (w(c, q.i) < 28) ok = false; for (const q of S.PADS) if (w(c, q.i) < 16) ok = false; for (const q of S.CPS) if (w(c, S.START+q) < 10) ok = false; for (const q of S.COINS) if (w(c, S.START+q.i) < 9) ok = false; for (const q of S.DECKS) if (w(c, q.i+q.len/2) < q.len/2+8) ok = false; for (const q of [...S.AUF, ...S.PFUETZEN]) if (w(c, q.i) < 10) ok = false; if (ok) { i = c; break such; } }
-      const q = S.at(i); for (const sd of [-4.2, -1.4, 1.4, 4.2]) boxes.push({ x: q.x+Math.cos(q.h)*sd, z: q.z-Math.sin(q.h)*sd, y: q.y+sd*q.tb, s: sd, i: ((i-S.START)%N+N)%N, h: q.h, back: 0 }); }
+      const q = S.at(i); for (const sd of [-4.2, -1.4, 1.4, 4.2].map(v => v*S.HALF/7.8)) boxes.push({ x: q.x+Math.cos(q.h)*sd, z: q.z-Math.sin(q.h)*sd, y: q.y+sd*q.tb, s: sd, i: ((i-S.START)%N+N)%N, h: q.h, back: 0 }); }
     const R = { karts, player, boxes, gums: [], marbles: [], t: 0, rnd, items, stufe, N };
 
     // Wie weit ist jemand im Rennen? Zurückfahren über die Startlinie zählt nicht als Runde
@@ -594,13 +596,13 @@ const RACE = (() => {
     const hinder = [...S.AUF, ...S.PFUETZEN].map(q => ({ rel: ((q.i-S.START)%N+N)%N, s: q.s }));
     // Gegner: Spur wählen (Münzen, Schachteln, Innenkurve, ausweichen), darauf zulenken, driften, Items einsetzen
     function denke(k, dt) {
-      const A = k.ai, rel = k.rel, vor = i => ((i-rel)%N+N)%N; A.t -= dt; A.ph += dt*.5;
+      const A = k.ai, b = S.HALF/7.8, rel = k.rel, vor = i => ((i-rel)%N+N)%N; A.t -= dt; A.ph += dt*.5;
       if (A.t <= 0) { A.t = .28+rnd()*.25; let eng = false; for (let j = 0; j < 52; j += 4) if (S.at(k.idx+j).gap) eng = true; for (const q of S.RAMPS) if (vor(((q.i-S.START)%N+N)%N) < 40) eng = true;
-        const bend = wrap(S.at(k.idx+44).h-S.at(k.idx+6).h); let lane = Math.abs(bend) > .35 ? 2.9*Math.sign(bend)+Math.sin(A.ph)*.8 : Math.sin(A.ph)*3.2;
-        if (!eng) { let near = 62; for (let j = 0; j < S.COINS.length; j++) { const c = S.COINS[j], d = vor(c.i); if (back[j] <= R.t && d > 9 && d < near && (j*31+k.wer.name.length*17)%100 < L.muenze*100 && k.coins < C.coinMax) { near = d; lane = c.s; } } if (!k.item) for (const b of boxes) { const d = vor(b.i); if (d > 9 && d < 58 && b.back <= R.t && Math.abs(b.s-A.l) < 3.4) { lane = b.s; break; } } } else lane = Math.sin(A.ph)*1.3;
+        const bend = wrap(S.at(k.idx+44).h-S.at(k.idx+6).h); let lane = Math.abs(bend) > .35 ? 2.9*b*Math.sign(bend)+Math.sin(A.ph)*.8 : Math.sin(A.ph)*3.2*b;
+        if (!eng) { let near = 62; for (let j = 0; j < S.COINS.length; j++) { const c = S.COINS[j], d = vor(c.i); if (back[j] <= R.t && d > 9 && d < near && (j*31+k.wer.name.length*17)%100 < L.muenze*100 && k.coins < C.coinMax) { near = d; lane = c.s; } } if (!k.item) for (const x of boxes) { const d = vor(x.i); if (d > 9 && d < 58 && x.back <= R.t && Math.abs(x.s-A.l) < 3.4*b) { lane = x.s; break; } } } else lane = Math.sin(A.ph)*1.3;
         const weich = (d, s, w) => { if (d > 1 && d < w && Math.abs(s-lane) < 2.7) lane = s > 0 ? s-3.3 : s+3.3; };
         for (const o of karts) if (o !== k && !o.fall && o.v < k.v+1) weich(vor(o.rel), o.s, 16); for (const m of hinder) weich(vor(m.rel), m.s, 30); for (const m of R.gums) if (rnd() < .5+L.muenze*.5) weich(vor(m.rel), m.s, 34);
-        A.lane = clamp(lane, -4.6, 4.6); }
+        A.lane = clamp(lane, -4.6*b, 4.6*b); }
       A.l += clamp(A.lane-A.l, -6*dt, 6*dt);
       const q = S.at(k.idx+Math.round(9+Math.max(0, k.v)*.32)), e = wrap(Math.atan2(q.x+Math.cos(q.h)*A.l-k.x, q.z-Math.sin(q.h)*A.l-k.z)-k.h), st = clamp(-e*2.6, -1, 1), kurve = Math.abs(wrap(S.at(k.idx+34).h-S.at(k.idx+2).h));
       const drift = A.drift && (k.drift ? kurve > .35 && Math.sign(st) !== -k.drift || Math.abs(st) > .5 && Math.sign(st) === k.drift : kurve > .85 && Math.abs(st) > .35);
@@ -711,13 +713,14 @@ const THEMES = {
   torte: { air: '#ffe3ea', wall: ['#f7b7c8','#f2abbe','#eea2b7'], floor: ['#f6e3c4','#ecd3ab'], cloth: ['#7fc9c4','#ffffff66'], dots: true, hem: '#fff', road: ['#6b3f2a','#57301e55','#80503855'], edge: ['#ffb3c7','#fff6e3'], line: '#fff6e3dd', bed: '#f3d7a4', rail: ['#ff7f9f','#fff6e3'], cube: '#fff', crumb: '#ff7f9f' }
 };
 const LANDS = ['spielberg', 'spa', 'zandvoort', 'portimao'];                         // davon die Rennstrecken mit Landschaft
-const BAKED = ['kueche', 'schreibtisch', 'werkbank', 'torte', ...LANDS];                  // Strecken mit vorberechnetem Licht
+const BUEROS = ['konferenz', 'akten', 'teekueche', 'server'];
+const BAKED = ['kueche', 'schreibtisch', 'werkbank', 'torte', ...LANDS, ...BUEROS];                  // Strecken mit vorberechnetem Licht
 // Manche Server entpacken .gz schon selbst; erkennbar an den ersten zwei Bytes
 const unzip = b => { const h = new Uint8Array(b, 0, 2); return h[0] === 0x1f && h[1] === 0x8b ? new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : b; };
 const loadPack = async (T, dir, names, step = v => v) => {
   const get = async (n, how) => { const r = await fetch(dir+n); if (!r.ok) throw new Error(n+' fehlt'); return r[how](); };
   const image = n => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(step(i))); i.onerror = () => no(new Error(n+' fehlt')); i.src = dir+n+'.webp'; });
-  const head = step(await get('netze.json', 'json')); if (head.netze.rand) names.push('rand', 'randlicht');
+  const head = step(await get('netze.json', 'json')); if (head.netze.rand) names.push('rand', 'randlicht'); if (head.bilder) names.push(...head.bilder);
   const [bin, ...pics] = await Promise.all([get('netze.bin.gz', 'arrayBuffer').then(unzip).then(step), ...names.map(image)]), geo = {};
   for (const [n, e] of Object.entries(head.netze)) {
     const g = new T.BufferGeometry(), q = new Uint16Array(bin, e.pos, e.n*4), p = new Float32Array(e.n*3); for (let i = 0; i < e.n; i++) for (let k = 0; k < 3; k++) p[i*3+k] = e.lo[k]+q[i*4+k]/65535*e.ext[k];
@@ -763,13 +766,13 @@ function makeView(THREE, canvas, smoothEdges) {
   const assets = {}; let WER = { id: 'korki', name: 'Korki', farbe: '#e2412e' }, KART = null, KART2 = null, kartP = null;
   return { resize, ratio: () => ratio, settle() { skip = 40; seen.length = 0; before = 0; },
     baked: id => BAKED.includes(id), ready: id => BAKED.includes(id) ? !!assets[id] : !!KART,
-    async preload(id, tell) { if (assets[id]) return; kartP ||= loadKart(T).then(async k => { try { KART2 = await loadPack(T, 'assets/gegner/', []); } catch (e) { console.warn(e); } KART = k; }, e => { console.warn(e); kartP = null; }); if (!BAKED.includes(id)) { await kartP; return; } const a = await (LANDS.includes(id) ? loadLand(T, R, id, tell) : loadBaked(T, R, 'assets/'+id+'/', tell)); await kartP; if (assets[id]) a.free(); else assets[id] = a; }, info: () => R.info.render, speicher: () => ({ ...R.info.memory, programme: R.info.programs.length }),
+    async preload(id, tell) { if (assets[id]) return; kartP ||= loadKart(T).then(async k => { try { KART2 = await loadPack(T, 'assets/gegner/', []); } catch (e) { console.warn(e); } KART = k; }, e => { console.warn(e); kartP = null; }); if (!BAKED.includes(id)) { await kartP; return; } const a = await (LANDS.includes(id) ? loadLand(T, R, id, tell) : BUEROS.includes(id) ? loadBuero(T, R, id, tell) : loadBaked(T, R, 'assets/'+id+'/', tell)); await kartP; if (assets[id]) a.free(); else assets[id] = a; }, info: () => R.info.render, speicher: () => ({ ...R.info.memory, programme: R.info.programs.length }),
     load() { world?.dispose(); for (const id of Object.keys(assets)) if (id !== S.def.id) { assets[id].free(); delete assets[id]; } world = makeWorld(); world.fahrer(WER); }, fahrer(w) { WER = w; world?.fahrer(w); }, draw: (...a) => world.draw(...a), warm: () => world.warm(), reset: () => world.reset(),
     burst: (...a) => world.burst(...a), glitter: (...a) => world.glitter(...a), rivals: r => world?.rivals(r), alpha: a => world.alpha(a), confetti: n => world.confetti(n), brake: b => world.brake(b), shake: a => world.shake(a), probe: () => world.probe(), mapView: () => world.mapView() };
 
   function makeWorld() {
   const B = assets[S.def.id];              // vorberechnetes Licht vorhanden?
-  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = B?.land ? LANDLICHT[S.def.id].be : B ? { schreibtisch: .82, werkbank: .92, torte: .78 }[S.def.id] || .74 : 1.12;
+  R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = B?.land ? LANDLICHT[S.def.id].be : B?.buero ? BUEROLICHT[S.def.id].be : B ? { schreibtisch: .82, werkbank: .92, torte: .78 }[S.def.id] || .74 : 1.12;
   const Y = THEMES[S.def.theme], TX = S.TABLE.x, TZ = S.TABLE.z;
   const scene = new T.Scene(); scene.background = new T.Color(Y.air); scene.fog = new T.Fog(Y.air, 300, S.def.land ? 1500 : 1000);
   const hemi = new T.HemisphereLight('#fff3dc', '#7d9a90', 1.7); scene.add(hemi);
@@ -809,7 +812,7 @@ function makeView(THREE, canvas, smoothEdges) {
     const m = mesh(g, mat('#fff', { map, roughness: 0.9, side: T.DoubleSide, ...o })); m.castShadow = false; return m;
   };
   let padMeshes = [], envRT = null;
-  if (B) padMeshes = B.land ? schoeneRennbahn({ T, S, scene, B, Y, R, tex, mat, mesh, ribbon, rnd, HP }) : bakedScene(); else {
+  if (B) padMeshes = B.land ? schoeneRennbahn({ T, S, scene, B, Y, R, tex, mat, mesh, ribbon, rnd, HP }) : B.buero ? bueroScene({ T, S, scene, B, R, tex, mat, mesh, ribbon, rnd, HP }) : bakedScene(); else {
   // Raum
   const kasten = { T, scene, Y, S, TX, TZ, mesh, mat, cyl, box, sph, tex, rnd, HP };
   if (Y.ort) neueUmgebung(kasten); else {
@@ -990,14 +993,14 @@ function makeView(THREE, canvas, smoothEdges) {
   scene.updateMatrixWorld(true); const moving = new Set(); [kart, blob, cam, ...(B ? B.moving : [])].forEach(o => o.traverse(c => moving.add(c))); scene.traverse(o => { if (!moving.has(o)) o.matrixAutoUpdate = false; });
   R.shadowMap.autoUpdate = !!B; R.shadowMap.needsUpdate = true;
   if (B) {                                 // Sonne begleitet das Kart und wirft nur dessen Schatten
-    sun.color.set('#ffd9a0'); sun.intensity = 4.4; hemi.color.set('#fff0d8'); hemi.groundColor.set('#a9835c'); hemi.intensity = 1.5; scene.fog = new T.Fog('#f4dcb4', 260, 2100); scene.background.set('#f4e3c4'); if (B.land) { const q = LANDLICHT[S.def.id]; scene.fog.color.set(q.dunst[0]); scene.fog.near = q.dunst[1]; scene.fog.far = q.dunst[2]; scene.background.set(q.dunst[0]); hemi.color.set(q.hemi[0]); hemi.groundColor.set(q.hemi[1]); }
+    sun.color.set('#ffd9a0'); sun.intensity = 4.4; hemi.color.set('#fff0d8'); hemi.groundColor.set('#a9835c'); hemi.intensity = 1.5; scene.fog = new T.Fog('#f4dcb4', 260, 2100); scene.background.set('#f4e3c4'); if (B.land) { const q = LANDLICHT[S.def.id]; scene.fog.color.set(q.dunst[0]); scene.fog.near = q.dunst[1]; scene.fog.far = q.dunst[2]; scene.background.set(q.dunst[0]); hemi.color.set(q.hemi[0]); hemi.groundColor.set(q.hemi[1]); } if (B.buero) { const q = BUEROLICHT[S.def.id]; scene.fog.color.set(q.luft); scene.fog.near = 1500; scene.fog.far = 9000; scene.background.set(q.luft); hemi.color.set(q.hemi[0]); hemi.groundColor.set(q.hemi[1]); }
     Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 90 }); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -.001; sun.shadow.normalBias = .03; sun.shadow.radius = 2.5;
     blob.material.opacity = .55; scene.add(sun.target); [sun, sun.target].forEach(o => o.matrixAutoUpdate = true);
   }
   const SD = B ? new T.Vector3(B.thema.sonne[0], B.thema.sonne[2], -B.thema.sonne[1]).normalize().multiplyScalar(70) : null;
-  if (B) sun.color.setRGB(...B.thema.licht.map(v => v**(B.land ? 1 : .7)));
+  if (B) sun.color.setRGB(...B.thema.licht.map(v => v**(B.land || B.buero ? 1 : .7)));
   // Scheinwerfer: echtes Licht vom eigenen Kart
-  let spot = null; if (Y.scheinwerfer) { spot = new T.SpotLight('#fff0c8', 420, 150, .56, .75, 1.05); scene.add(spot, spot.target); }
+  let spot = null; if (Y.scheinwerfer && !B) { spot = new T.SpotLight('#fff0c8', 420, 150, .56, .75, 1.05); scene.add(spot, spot.target); }
   /* Fahrer am eigenen Kart: Korki sitzt fest im Modell, die anderen kommen als Figur dazu, das Rot wird zur Farbe des Fahrers */
   let gast = null, werIst = ''; const setzFahrer = w => { const n = w.id+w.name; if (!fig || n === werIst) return; werIst = n; const eigen = w.id !== 'korki';
     if (gast) { gast.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) { x.material.map?.dispose(); x.material.dispose(); } }); gast.removeFromParent(); gast = null; }
@@ -1022,7 +1025,7 @@ function makeView(THREE, canvas, smoothEdges) {
       if (B) {
         sun.target.position.set(k.x, k.y, k.z); sun.position.set(k.x+SD.x, k.y+SD.y, k.z+SD.z);
         const q = S.at(k.idx), sd = (k.x-q.x)*Math.cos(q.h) - (k.z-q.z)*Math.sin(q.h), c = Math.max(0, Math.min(4, Math.round((.5-sd/S.HALF/2)*5-.5))), v = B.sonne[(Math.floor((((k.idx%S.track.N)+S.track.N)%S.track.N)/2))*5+c] / 99;
-        shade += (Math.min(1, v*1.15)-shade)*Math.min(1, dt*9); sun.intensity = .5+4.2*shade; hemi.intensity = 1.05+.45*shade; if (B.land) { const q = LANDLICHT[S.def.id]; sun.intensity = .4+q.sonne*shade; hemi.intensity = q.hemi[2]*(.75+.25*shade); } B.live(t, k, cam);
+        shade += (Math.min(1, v*1.15)-shade)*Math.min(1, dt*9); sun.intensity = .5+4.2*shade; hemi.intensity = 1.05+.45*shade; if (B.land) { const q = LANDLICHT[S.def.id]; sun.intensity = .4+q.sonne*shade; hemi.intensity = q.hemi[2]*(.75+.25*shade); } if (B.buero) { const q = BUEROLICHT[S.def.id]; sun.intensity = q.sonne*(.2+.8*shade); hemi.intensity = q.hemi[2]*(.72+.28*shade); } B.live(t, k, cam);
       }
       kart.position.set(k.x, k.y, k.z); kart.rotation.order = 'YXZ'; kart.rotation.y = k.h;
       const pT = k.air ? Math.max(-.35, Math.min(.35, k.vy*.02)) : Math.atan(k.gp), tT = k.air ? 0 : Math.atan(k.gr), ez = Math.min(1, dt*14); pitch += (pT-pitch)*ez; tip += (tT-tip)*ez; kart.rotation.z = tip;
@@ -1059,6 +1062,7 @@ function makeView(THREE, canvas, smoothEdges) {
         look.set(k.x+cs*5, (k.fall ? k.y : cy)+1.2+cPitch*4, k.z+cc*5); cam.lookAt(look);
         const f = 61+Math.max(0, k.v-15)*.45+(k.boost > 0 ? 8 : k.puff > 0 ? 3 : 0); fov += (f-fov)*Math.min(1, dt*5); cam.fov = fov; if (mode !== 'end') cam.rotateZ(-rollA - tip*.45);
       }
+      if (B?.spiegel) { cam.updateProjectionMatrix(); cam.updateMatrixWorld(); B.spiegel(cam); }
       cam.updateProjectionMatrix(); R.render(scene, cam);
     },
     mapView() { cam.position.set(0, TX*1.45, 1); cam.lookAt(0, 0, 0); cam.fov = 50; cam.updateProjectionMatrix(); R.render(scene, cam); }
@@ -1525,6 +1529,104 @@ function schoeneRennbahn({ T, S, scene, B, Y, R, tex, mat, mesh, ribbon, rnd, HP
   B.moving = [kuppel, ...(schein ? [schein] : [])]; B.weg = () => frei.forEach(x => x.dispose());
   return pads;
 }
+/* ===== BÜROSTRECKEN IN SCHÖNER GRAFIK =====
+   Licht und Farben fertig berechnet (siehe blender/buero.py); hier kommen Beläge, Leuchten, Spiegelung und Scheinwerfer dazu */
+
+async function loadBuero(T, R, id, tell = () => {}) {
+  const names = ['atlas', 'raum', 'tisch', 'strasse', 'umgebung'], dir = 'assets/'+id+'/'; let done = 0; const step = v => { tell(Math.min(1, ++done/(names.length+2))); return v; }, tex = {}, small = R.capabilities.maxTextureSize < 4096;
+  const { head, pics, geo } = await loadPack(T, dir, names, step);
+  names.forEach((n, i) => { let im = pics[i]; const k = n.split('/').pop(), kachel = /^[bt]_|^rand$/.test(k); if (small && im.width > 2048) { const c = document.createElement('canvas'), f = 2048/im.width; c.width = 2048; c.height = im.height*f; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); im = c; }
+    const t = tex[k] = new T.Texture(im); t.colorSpace = k === 'b_platine_licht' ? T.NoColorSpace : T.SRGBColorSpace; t.anisotropy = kachel ? 10 : 4; if (kachel) t.wrapS = t.wrapT = T.RepeatWrapping; if (k === 'umgebung') t.mapping = T.EquirectangularReflectionMapping; t.needsUpdate = true; });
+  const pm = new T.PMREMGenerator(R), rt = pm.fromEquirectangular(tex.umgebung); pm.dispose(); tex.umgebung.dispose();
+  return { buero: true, tex, env: rt.texture, geo, teile: head.teile, scale: head.scale, sonne: head.sonne, thema: head.thema, free() { Object.values(tex).forEach(t => t.dispose()); Object.values(geo).forEach(g => g.dispose()); rt.dispose(); } };
+}
+const BUEROLICHT = {   // Belichtung, Hintergrund, Umgebungslicht oben/unten/Stärke, Licht auf dem Kart, Aufhellung
+  konferenz: { be: .78, luft: '#dfe8ec', hemi: ['#f4f8fb', '#c9b79c', 1.6], sonne: 3.4, hell: .02 },
+  akten: { be: .76, luft: '#dfe8ec', hemi: ['#f4f8fb', '#cfcfcf', 1.6], sonne: 3.4, hell: .02 },
+  teekueche: { be: .80, luft: '#e6ebea', hemi: ['#f6f8f8', '#d8cdbd', 1.6], sonne: 3.4, hell: .02 },
+  server: { be: 1.15, luft: '#050816', hemi: ['#7f9dff', '#3bc4e8', 2.3], sonne: 2.1, hell: 0 }
+};
+function bueroScene({ T, S, scene, B, R, tex, mat, mesh, ribbon, rnd, HP, cam0 }) {
+  const id = S.def.id, SRV = id === 'server', LL = BUEROLICHT[id], frei = [], uT = { value: 0 }, HALF = S.HALF, LN = 8;
+  const uK = { value: Array.from({ length: LN }, () => new T.Vector4(0, -999, 0, 0)) }; B.lampen = SRV ? uK.value : null;
+  const uM = { value: null }, uMM = { value: new T.Matrix4() };
+  const LAMPE = `uniform vec4 uK[${LN}]; float lampen(vec3 w) { float a = 1.; for (int i = 0; i < ${LN}; i++) { vec4 k = uK[i]; vec2 d = w.xz-k.xz; if (dot(d, d) > 1500. || abs(w.y-k.y) > 9.) continue; vec2 f = vec2(sin(k.w), cos(k.w)); float l = dot(d, f)-1.2, s = d.x*f.y-d.y*f.x; if (l < 0.) continue;
+      float b = .55+l*.20, e = exp(-pow((s-.62)/b, 2.))+exp(-pow((s+.62)/b, 2.)); float v = min(1., e)*smoothstep(0., 2.6, l)*exp(-l*.045)*(1.-smoothstep(2.5, 9., abs(w.y-k.y))); a *= 1.-v*(i == 0 ? .8 : .34); } return min(.8, 1.-a); }`;
+  const baked = (mapa, sc, kind, light, spec = 1) => {
+    const m = new T.MeshStandardMaterial({ color: '#000', emissive: '#fff', emissiveMap: mapa, envMap: B.env, envMapIntensity: kind === 'raum' ? .3 : .8, roughness: .9 }); m.userData.keep = true; frei.push(m);
+    const platte = kind === 'tisch' || kind === 'strasse', leit = SRV && light && mapa === B.tex.b_platine; m.customProgramCacheKey = () => 'buero-'+kind+SRV+!!leit;
+    m.onBeforeCompile = p => {
+      Object.assign(p.uniforms, { uSc: { value: sc }, tLight: { value: light || null }, uLift: { value: LL.hell }, uSpec: { value: spec }, uT, uK, uM, uMM, tG: { value: B.tex.b_platine_licht || null } });
+      p.vertexShader = p.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aR; attribute vec2 aL; varying float vR; varying vec2 vL; varying vec3 vW; varying vec4 vM; uniform mat4 uMM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = aR.x; vL = aL; vW = position; vM = uMM*vec4(position, 1.);');
+      p.fragmentShader = p.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vR; varying vec2 vL; varying vec3 vW; varying vec4 vM; uniform float uSc, uSpec, uLift, uT; uniform sampler2D tLight, tG, uM; float gSun = 0.;\n${SRV && kind !== 'raum' ? LAMPE : ''}`)
+        .replace('#include <shadowmap_pars_fragment>', '#include <shadowmap_pars_fragment>\n#include <shadowmask_pars_fragment>').replace('#include <roughnessmap_fragment>', `float roughnessFactor = ${platte ? SRV ? '.22' : '.5' : 'vR'};`)
+        .replace('#include <emissivemap_fragment>', `vec3 al = texture2D(emissiveMap, vEmissiveMapUv).rgb, bk = al*uSc;
+          ${light ? 'vec3 li = texture2D(tLight, vL).rgb; bk *= li; bk += al*uLift; gSun = smoothstep(.3, .75, dot(li, vec3(.33)));' : 'gSun = smoothstep(.12, .5, dot(bk, vec3(.33)));'}
+          ${kind === 'raum' ? '' : `float ks = getShadowMask(); bk *= mix(vec3(${SRV ? '.55,.58,.70' : '.46,.49,.55'}), vec3(1.), max(ks, 1.-gSun));`}
+          ${SRV && kind !== 'raum' ? `float hl = lampen(vW); bk += ${light ? '(al*2.4+.13)' : '(bk*3.+.07)'}*vec3(1.35, 1.2, .92)*hl;` : ''}
+          ${leit ? `{ vec4 g = texture2D(tG, vEmissiveMapUv); float ph = fract(vEmissiveMapUv.y*1.+g.g*3.-uT*.55), pu = pow(ph, 9.); bk += vec3(.05, .62, 1.)*g.r*(.16+1.9*pu); float pf = fract(vEmissiveMapUv.y*2.-uT*1.1); bk += vec3(.55, .22, 1.)*g.b*(.55+1.5*pow(pf, 4.)); }` : ''}
+          ${SRV && platte ? `{ vec3 V = normalize(cameraPosition-vW); float fr = .10+.75*pow(1.-max(V.y, 0.), 4.); vec2 q = vM.xy/vM.w; float d = min(1., length(cameraPosition-vW)*.004); vec3 sp = vec3(0.); for (int i = 0; i < 5; i++) { float o = float(i-2); sp += texture2D(uM, q+vec2(0., o*.0042)).rgb; } bk += sp*.2*fr*(1.-smoothstep(.4, 2.2, vW.y)); }` : ''}
+          totalEmissiveRadiance = bk;`)
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= gSun*uSpec; reflectedLight.indirectSpecular *= uSpec;');
+    };
+    return m;
+  };
+  const show = (n, m) => { const o = new T.Mesh(B.geo[n], m); o.userData.keep = true; o.receiveShadow = n !== 'raum'; o.castShadow = false; o.frustumCulled = false; scene.add(o); return o; }, platten = [];
+  const atlas = show('atlas', baked(B.tex.atlas, B.scale.atlas, 'atlas')), raum = show('raum', baked(B.tex.raum, B.scale.raum, 'raum'));
+  const GL = { b_lineal: .3, b_stahl: 1.4, b_laptop: .8, b_handy: 1.2, b_tablett: 1.5, b_ordner: .35, b_ordnerd: .35, b_stifte: .4, b_tastatur: .3, b_glasrampe: 1.4, b_platine: .5, t_teekueche: .55, t_konferenz: .22, t_akten: .28, t_server: .5 };
+  for (const [n, bild, licht] of B.teile) platten.push(show(n, baked(B.tex[bild], B.scale[licht], licht, B.tex[licht], GL[bild] ?? .06)));
+  if (B.geo.rand) show('rand', baked(B.tex.rand, B.scale.randlicht, 'rand', B.tex.randlicht, .8));
+  if (B.geo.aussen) { const m = new T.MeshBasicMaterial({ map: B.tex.g_buero, fog: false, color: new T.Color(1.12, 1.18, 1.24) }); m.userData.keep = true; frei.push(m); show('aussen', m).receiveShadow = false; }
+  if (B.geo.glas) { const m = new T.MeshStandardMaterial({ color: '#e8fff6', roughness: .04, envMap: B.env, envMapIntensity: 1.7, transparent: true, opacity: .2, depthWrite: false }); m.userData.keep = true; frei.push(m); show('glas', m).renderOrder = 3; }
+  // Alles, was leuchtet: Farbe steckt in uv.x, Takt in uv.y
+  { const m = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { uT }, vertexShader: 'varying vec2 vU; void main() { vU = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
+      fragmentShader: `varying vec2 vU; uniform float uT; float zu(float n) { return fract(sin(n*91.7)*4373.5); }
+        void main() { int k = int(vU.x); float v = vU.y, t = uT; vec3 c = vec3(1.6);
+          if (k == 1) { float p = fract(v/120.-t*.42); c = vec3(.10, .85, 1.25)*(.95+2.2*pow(p, 14.)); } else if (k == 2) { float p = fract(v/90.-t*.5); c = vec3(.62, .22, 1.5)*(.9+2.*pow(p, 12.)); }
+          else if (k >= 3 && k <= 5) { float s = zu(floor(v*997.)), an = step(.34, zu(floor(t*(1.5+7.*s)+s*50.)+s*13.)); vec3 q = k == 3 ? vec3(.12, 1.25, .38) : k == 4 ? vec3(1.4, .10, .10) : vec3(1.3, .62, .06); c = q*(.12+1.25*an); }
+          else if (k == 6) c = vec3(.10, .72, 1.05)*(.85+.25*sin(t*1.3+v*.05)); else if (k == 7) c = vec3(.50, .20, 1.25)*(.85+.25*sin(t*1.1+v*.05+2.)); else if (k == 8) c = vec3(.10, .27, .52); else if (k == 9) c = vec3(1.2, .55, .22); else if (k == 10) c = vec3(.38, 1.0, .62);
+          else if (k == 11) { float f = zu(floor(t*14.)); c = vec3(1.5, .22, .78)*(f > .965 ? .45 : 1.); }
+          gl_FragColor = vec4(c, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }); m.userData.keep = true; frei.push(m); const o = show('led', m); o.receiveShadow = false; }
+
+  // Startlinie und Turbofelder
+  const paint = (i0, len, half, y, map, per, o) => { const m = ribbon(i0, len, half, y, map, per, o); m.receiveShadow = true; return m; };
+  paint(S.START-1, 3, HALF-.7, .09, tex(256, 64, g => { g.clearRect(0,0,256,64); for (let i = 0; i < 12; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i+j)%2 ? '#1d2127f0' : '#ffffffe8'; g.fillRect(i*21.4, j*21.4, 21.4, 21.4); } }), 3, { transparent: true, roughness: .9, ...(SRV ? { emissive: '#8fd8ff', emissiveIntensity: .5 } : {}) });
+  const PC = { konferenz: ['#f0703f','#8f2f12'], akten: ['#1f9d94','#0c4f4b'], teekueche: ['#23a08c','#0f5348'], server: ['#1a1440','#ff3fb4'] }[id];
+  const pad = tex(256, 192, (g, w, h) => { g.fillStyle = PC[0]; g.fillRect(3, 0, w-6, h); g.lineJoin = g.lineCap = 'round'; for (const [c, l, o] of [[PC[1],44,4],[SRV ? '#ffe3f6' : '#fff6e3',SRV ? 18 : 30,0]]) { g.strokeStyle = c; g.lineWidth = l; for (const q of [-192, 0, 192]) { g.beginPath(); g.moveTo(46, h*.7+q+o); g.lineTo(w/2, h*.28+q+o); g.lineTo(w-46, h*.7+q+o); g.stroke(); } } });
+  const pads = S.PADS.map(p => paint(p.i, p.len, p.half, .1, pad, 4.5, { roughness: .35, emissive: '#ffffff', emissiveIntensity: .3, emissiveMap: pad }));
+  // Pfützen: Wasser und Kaffee mit echter Spiegelung
+  for (const [i, p] of S.PFUETZEN.entries()) { const s = new T.Shape(), n = 40; for (let j = 0; j <= n; j++) { const a = j/n*6.2832, r = p.r*(1+.13*Math.sin(a*3+i)+.08*Math.sin(a*5+i*2)); s[j ? 'lineTo' : 'moveTo'](Math.cos(a)*r, Math.sin(a)*r); } const kaffee = i%2, g = new T.Group(); g.position.set(p.x, p.y+.13, p.z); g.rotation.set(-Math.atan(p.sl), p.h, Math.atan(p.tb), 'YXZ'); scene.add(g);
+    const r = mesh(new T.ShapeGeometry(s, 4), mat(kaffee ? '#2c1408' : '#2f86ad', { transparent: true, opacity: kaffee ? .5 : .35 }), 0, 0, 0, g); r.rotation.x = -HP; r.scale.setScalar(1.05); r.castShadow = false; const a = mesh(new T.ShapeGeometry(s, 4), mat(kaffee ? '#4a2510' : '#5fc3e6', { roughness: .03, metalness: .45, envMapIntensity: 2.6, transparent: true, opacity: kaffee ? .94 : .62 }), 0, .04, 0, g); a.rotation.x = -HP; a.castShadow = false; }
+
+  const soft = tex(64, 64, g => { const q = g.createRadialGradient(32,32,0,32,32,32); q.addColorStop(0,'#ffffffff'); q.addColorStop(.4,'#ffffff66'); q.addColorStop(1,'#ffffff00'); g.fillStyle = q; g.fillRect(0,0,64,64); });
+  const steam = []; S.PROPS.forEach(p => { const top = { mug: 1.2, cup: .75, coffee: .62 }[p[0]]; if (top && !SRV) for (let i = 0; i < 4; i++) { const o = new T.Sprite(new T.SpriteMaterial({ transparent: true, depthWrite: false, map: soft, color: '#ffffff', opacity: 0 })), kl = p[0] === 'coffee' ? .5 : 1; o.userData = { x: p[1], y: p[3]*top, z: p[2], r: p[3]*kl, f: i/4 }; o.renderOrder = 4; scene.add(o); steam.push(o); } });
+  // Serverraum: Lichtschein an den Bahnkanten und Spiegelbild im Glastisch
+  let rt = null, spiegelt = null;
+  if (SRV) {
+    const ht = tex(64, 4, (g, w, h) => { const q = g.createLinearGradient(0,0,w,0); q.addColorStop(0,'#000'); q.addColorStop(.35,'#0e2c3c'); q.addColorStop(.5,'#5cc8f0'); q.addColorStop(.65,'#0e2c3c'); q.addColorStop(1,'#000'); g.fillStyle = q; g.fillRect(0,0,w,h); }), N = S.track.N, V = [], U = [], I = [];
+    for (const e of [1, -1]) for (let i = 0; i <= N; i++) { const q = S.at(i), n = V.length/3; for (const w of [-1.7, 1.7]) { const s = e*(HALF+.18)+w; V.push(q.x+Math.cos(q.h)*s, q.y+s*q.tb+.22, q.z-Math.sin(q.h)*s); U.push(w > 0 ? 1 : 0, 0); } if (i < N && !(q.gap && S.at(i+1).gap)) I.push(n, n+2, n+1, n+1, n+2, n+3); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); const m = new T.MeshBasicMaterial({ map: ht, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, opacity: .55, fog: false }), schein = new T.Mesh(g, m); schein.frustumCulled = false; schein.renderOrder = 2; scene.add(schein);
+    rt = new T.WebGLRenderTarget(768, 356, { type: T.HalfFloatType, samples: 0 }); uM.value = rt.texture; frei.push(rt);
+    const vc = new T.PerspectiveCamera(), cp = new T.Vector3(), rm = new T.Matrix4(), la = new T.Vector3(), up = new T.Vector3(), pl = new T.Plane(), cl = new T.Vector4(), q4 = new T.Vector4(), leer = new T.DataTexture(new Uint8Array(4), 1, 1); leer.needsUpdate = true; frei.push(leer);
+    spiegelt = cam => {
+      cp.setFromMatrixPosition(cam.matrixWorld); if (cp.y < .5) return; rm.extractRotation(cam.matrixWorld); la.set(0, 0, -1).applyMatrix4(rm).add(cp); la.y *= -1; up.set(0, 1, 0).applyMatrix4(rm); up.y *= -1; up.negate(); vc.position.set(cp.x, -cp.y, cp.z); vc.up.copy(up).negate(); vc.lookAt(la); vc.far = cam.far; vc.near = cam.near; vc.updateMatrixWorld(); vc.projectionMatrix.copy(cam.projectionMatrix);
+      uMM.value.set(.5,0,0,.5, 0,.5,0,.5, 0,0,.5,.5, 0,0,0,1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse);
+      pl.set(new T.Vector3(0, 1, 0), -.02).applyMatrix4(vc.matrixWorldInverse); cl.set(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant); const P = vc.projectionMatrix.elements; q4.set((Math.sign(cl.x)+P[8])/P[0], (Math.sign(cl.y)+P[9])/P[5], -1, (1+P[10])/P[14]); cl.multiplyScalar(2/cl.dot(q4)); P[2] = cl.x; P[6] = cl.y; P[10] = cl.z+1; P[14] = cl.w; vc.projectionMatrixInverse.copy(vc.projectionMatrix).invert();
+      const s = R.shadowMap.autoUpdate, tm = R.toneMapping; R.shadowMap.autoUpdate = false; R.toneMapping = T.NoToneMapping; platten.forEach(o => o.visible = false); schein.visible = false; uM.value = leer; R.setRenderTarget(rt); R.clear(); R.render(scene, vc); R.setRenderTarget(null); uM.value = rt.texture; platten.forEach(o => o.visible = true); schein.visible = true; R.shadowMap.autoUpdate = s; R.toneMapping = tm;
+    };
+  }
+  // Leuchtringe über der Bahn: nur dort, wo Platz nach oben und zur Seite ist
+  const ringe = []; if (SRV) { const N = S.track.N, rr = HALF+3.4, rm = [['#2fd8ff', 1], ['#ff4fc0', -1]]; let letzter = -999;
+    for (let i = 60; i < N-80 && ringe.length < 5; i += 5) { const q = S.at(S.START+i); if (i-letzter < 330 || Math.abs(S.wrap(S.at(S.START+i+16).h-S.at(S.START+i-16).h)) > .16 || q.gap || q.strang) continue;
+      if (S.track.pts.some((w, j) => { const d = Math.abs(((j-S.START-i)%N+N+N/2)%N-N/2); return d > 24 && Math.hypot(w.x-q.x, w.z-q.z) < rr+HALF+2; }) || S.PROPS.some(p => Math.hypot(p[1]-q.x, p[2]-q.z) < rr+p[3])) continue; letzter = i;
+      const g = new T.Group(); g.position.set(q.x, q.y+1.5, q.z); g.rotation.set(-Math.atan(q.sl), q.h, 0, 'YXZ'); scene.add(g); const teile = [];
+      rm.forEach(([c, d], n) => { for (const [dick, op] of [[.14, 1], [.5, .22]]) { const s = new T.Group(); g.add(s); s.position.z = n*1.1; for (let k = 0; k < 3; k++) { const o = new T.Mesh(new T.TorusGeometry(rr+n*.9, dick, 8, 26, 1.55), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(op === 1 ? 2.2 : 1), transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false })); o.rotation.z = k*2.0944; s.add(o); } teile.push([s, d]); } }); ringe.push({ g, teile }); } }
+  B.spiegel = spiegelt;
+  B.live = (t, k) => { uT.value = t; if (SRV) { uK.value[0].set(k.x, k.y, k.z, k.h); for (const r of ringe) for (const [s, d] of r.teile) s.rotation.z = t*.7*d; }
+    for (const o of steam) { const u = o.userData, f = (u.f+t*.11)%1, s = u.r*(.35+f*.95); o.position.set(u.x+Math.sin(t*.7+f*5+u.f*9)*u.r*.16, u.y+f*u.r*1.9, u.z+Math.cos(t*.5+f*4)*u.r*.12); o.scale.set(s, s*1.5, 1); o.material.opacity = Math.sin(f*Math.PI)*.2; } };
+  B.moving = [...steam, ...ringe.map(r => r.g)]; B.weg = () => { frei.forEach(x => x.dispose()); B.spiegel = null; };
+  return pads;
+}
 /* ===== BESONDERE STRECKENTEILE (einfache Grafik): Beläge, überfahrbare Dinge, Flaschen, Pfützen, Röhren, Kabel ===== */
 // Belag: kein Asphalt, sondern etwas, das auf dem Tisch liegen könnte; Kachel = 20 Längen
 function malBelag(g, w, h, Y, rnd) {
@@ -1633,7 +1735,7 @@ function makeRivals(w, RN) {
       sitz.position.set(0, .98, -.32); F[k.wer.id](sitz); bake(sitz); const p = mesh(new T.PlaneGeometry(1.02, .36), mat('#fff', { roughness: .7, map: tex(256, 90, (x, W, H) => { x.fillStyle = '#fff6e3'; x.fillRect(0,0,W,H); x.fillStyle = k.wer.farbe; x.font = '900 62px ui-rounded, system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(k.wer.name.toUpperCase(), W/2, H/2+4, W-16); }) }), 0, 1.5, -1.7, g); p.rotation.set(0, Math.PI, 0); p.rotation.order = 'YXZ'; p.rotation.x = -.12; g.traverse(x => { x.castShadow = x.receiveShadow = false; }); leute.push({ g, sitz, pitch: 0, tip: 0, yaw: 0, spin: 0, st: 0, sq: 0 }); }
   }
   // Scheinwerfer der Gegner: Lichtfleck vor dem Kart
-  let kegel = null; if (n && w.Y.scheinwerfer) { const g = new T.PlaneGeometry(11, 24); g.rotateX(-HP); g.translate(0, 0, 13.5); kegel = new T.InstancedMesh(g, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, map: tex(64, 128, x => { const r = x.createRadialGradient(32, 118, 2, 32, 74, 62); r.addColorStop(0, '#fff0c8a0'); r.addColorStop(.45, '#fff0c845'); r.addColorStop(1, '#fff0c800'); x.fillStyle = r; x.fillRect(0,0,64,128); }) }), n); kegel.frustumCulled = false; root.add(kegel); }
+  let kegel = null; if (n && w.Y.scheinwerfer && !w.B) { const g = new T.PlaneGeometry(11, 24); g.rotateX(-HP); g.translate(0, 0, 13.5); kegel = new T.InstancedMesh(g, new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, map: tex(64, 128, x => { const r = x.createRadialGradient(32, 118, 2, 32, 74, 62); r.addColorStop(0, '#fff0c8a0'); r.addColorStop(.45, '#fff0c845'); r.addColorStop(1, '#fff0c800'); x.fillStyle = r; x.fillRect(0,0,64,128); }) }), n); kegel.frustumCulled = false; root.add(kegel); }
   // Items: Geschenkschachteln, Kaugummi, Murmeln, Topfdeckel
   let kiste = null, band = null, gum = null, kugeln = [], schild = new Map();
   if (RN.items) {
@@ -1653,7 +1755,7 @@ function makeRivals(w, RN) {
       gegner.forEach((k, i) => { const p = mix(k, a), L = leute[i]; L.pitch += ((k.air ? clampZ(k.vy*.02) : Math.atan(p.gp))-L.pitch)*ez; L.tip += ((k.air ? 0 : Math.atan(p.gr))-L.tip)*ez; L.yaw += ((k.drift ? -k.drift*.42 : 0)-L.yaw)*Math.min(1, dt*9); L.st += (k.steer-L.st)*Math.min(1, dt*8); if (mode !== 'pause') L.spin += k.v*dt/.46;
         const dreh = k.spin > 0 ? (1.05-k.spin)/1.05*Math.PI*4 : 0; L.g.position.set(p.x, p.y, p.z); L.g.rotation.set(k.fall ? k.fall*3 : -L.pitch, p.h+L.yaw+dreh, L.tip, 'YXZ'); L.g.updateMatrix(); L.sitz.rotation.set(k.boost > 0 ? -.12 : 0, -L.st*.35, L.st*.16); L.sitz.position.y = .98+(mode === 'end' && k.done ? Math.abs(Math.sin(t*7+i))*.2 : Math.sin(t*9+i)*.012);
         if (karos) { karos.setMatrixAt(i, L.g.matrix); const R = K.pivot.rad; [[1,.95],[-1,.95],[1,-.95],[-1,-.95]].forEach(([sx, z], j) => { o.position.set(R[0]*sx, R[1], z); o.rotation.set(0, (sx < 0 ? Math.PI : 0)-(z > 0 ? L.st*.45 : 0), 0, 'YXZ'); o.scale.setScalar(1); o.updateMatrix(); body.makeRotationX(sx < 0 ? -L.spin : L.spin); M4.multiplyMatrices(L.g.matrix, o.matrix).multiply(body); raeder.setMatrixAt(i*4+j, M4); }); }
-        o.position.set(p.x, p.g+.15, p.z); o.rotation.set(-Math.atan(p.gp), L.g.rotation.y, Math.atan(p.gr), 'YXZ'); o.scale.setScalar(k.fall ? 1e-4 : 1/(1+Math.max(0, p.y-p.g)*.12)); o.updateMatrix(); soft.setMatrixAt(i, o.matrix); if (kegel) { o.position.y += .12; o.rotation.y = p.h; o.updateMatrix(); kegel.setMatrixAt(i, o.matrix); kegel.instanceMatrix.needsUpdate = true; }
+        o.position.set(p.x, p.g+.15, p.z); o.rotation.set(-Math.atan(p.gp), L.g.rotation.y, Math.atan(p.gr), 'YXZ'); o.scale.setScalar(k.fall ? 1e-4 : 1/(1+Math.max(0, p.y-p.g)*.12)); o.updateMatrix(); soft.setMatrixAt(i, o.matrix); if (w.B?.lampen && i < 7) w.B.lampen[i+1].set(p.x, k.fall ? -999 : p.y, p.z, p.h); if (kegel) { o.position.y += .12; o.rotation.y = p.h; o.updateMatrix(); kegel.setMatrixAt(i, o.matrix); kegel.instanceMatrix.needsUpdate = true; }
         if (fx && mode !== 'pause' && !k.fall && (p.x-shown.x)**2+(p.z-shown.z)**2 < 3600) { const s = Math.sin(p.h), co = Math.cos(p.h); if ((k.drift || k.off && k.v > 8) && Math.random() < dt*22) fx.dust(p.x-s*1.6, p.y, p.z-co*1.6, dustC, 1, 2, .6); if (k.boost > 0 && Math.random() < dt*40) fx.crumbs(p.x-s*2, p.y+.4, p.z-co*2, ['#ffb52e','#ff7a1a','#ffe27a'], 1, 2); } });
       if (karos) karos.instanceMatrix.needsUpdate = raeder.instanceMatrix.needsUpdate = true; if (soft) soft.instanceMatrix.needsUpdate = true;
       if (!RN.items) return;
@@ -1866,7 +1968,7 @@ const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent
 const EV = {
   rempler: () => { beep(170, 80, .09, 'triangle', .35); view.shake(.3); buzz(18); }, schachtel: () => { beep(520, 1040, .12, 'triangle', .22); view.burst(k, '#ffcf4a', 5); }, bekommen: () => { beep(1046, 1318, .14, 'triangle', .25); say(RACE.ITEMS[k.item], .9, true); buzz(15); },
   item_zucker: () => { beep(220, 1100, .5, 'sawtooth', .22); buzz(30); }, item_kaugummi: () => beep(300, 120, .22, 'sine', .4), item_murmel: () => beep(900, 300, .3, 'triangle', .3), item_deckel: () => beep(1200, 1600, .4, 'triangle', .22), item_pfeffer: () => { beep(200, 700, .3, 'square', .15); say('Alle vor dir niesen!', 1.2, true); },
-  platsch: () => { beep(520, 130, .28, 'sine', .4); view.burst(k, '#7fc6e8', 14); say('Rutschig!', .9, true); buzz(35); },
+  platsch: () => { beep(520, 130, .28, 'sine', .4); view.burst(k, '#7fc6e8', 14); buzz(35); },
   getroffen: () => { if (k.lostHit) { say(`Getroffen! −${k.lostHit} Münze${k.lostHit > 1 ? 'n' : ''}`, 1.4, true); view.glitter(k, 14); } beep(500, 90, .6, 'square', .25); view.shake(1.2); buzz(80); }, nies: () => { beep(1200, 200, .25, 'square', .2); say('Hatschi!', 1.4, true); view.shake(.8); buzz(50); }, block: () => { beep(1500, 900, .3, 'triangle', .35); say('Abgewehrt!', 1, true); },
   check: () => { beep(784, 1175, .16, 'triangle', .3); buzz(15); say(`Checkpoint ${k.cp} von ${SIM.CPS.length}`, 1, true); }, miss: () => { beep(330, 196, .3, 'square', .18); say('Checkpoint verpasst!', 2, true); }, reset: () => beep(300, 600, .25, 'triangle'),
   hop: () => beep(260, 420, .09, 'triangle'), jump: () => beep(300, 700, .25, 'triangle'), land: () => { beep(140, 60, .12, 'triangle', .5); view.shake(.5); buzz(15); },
