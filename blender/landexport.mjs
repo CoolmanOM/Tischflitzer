@@ -1,0 +1,10 @@
+import {chromium} from 'playwright'; import fs from 'fs';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await(await b.newContext({viewport:{width:844,height:390},serviceWorkers:'block'})).newPage();p.on('pageerror',e=>console.log('FEHLER',e.message));
+await p.route('**/index.html',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync('../tischflitzer/index.html','utf8').replace('let R = RACE.start(0), mode =','window.SIM=SIM;window.GB=gelaendeBild;window.TH=THEMES;let R = RACE.start(0), mode =')}));
+await p.goto('http://localhost:8130/index.html');await p.waitForFunction(()=>window.GB);await p.waitForTimeout(3000);
+for(const t of (process.argv[2]||'12,13,14,15').split(',').map(Number)){const id=await p.evaluate(i=>{window.__stop=1;SIM.use(i);return SIM.def.id},t);
+for(const [n,s,m] of [['farbe',4096,false],['maske',2048,true]]){const u=await p.evaluate(([s,m])=>{let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647;return GB(SIM,TH[SIM.def.theme],rnd,s,m).bild.toDataURL('image/png')},[s,m]);fs.writeFileSync(`bl/land/${id}_${n}.png`,Buffer.from(u.split(',')[1],'base64'))}
+const d=await p.evaluate(()=>{const S=SIM,L=S.LAND,O=S.ORT,t=S.track,c=2.5,nx=(L.nx-1)*2+1,nz=(L.nz-1)*2+1,B=[];for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=L.x0+i*c,z=L.z0+j*c;B.push(+S.boden(x,z).toFixed(2))}const {kv}=GB(S,TH[S.def.theme],()=>.5,64);
+return {id:S.def.id,HALF:S.HALF,N:t.N,START:S.START,TABLE:S.TABLE,mean:L.mean,x0:L.x0,z0:L.z0,c:L.c,nx:L.nx,nz:L.nz,H:[...L.H].map(v=>+v.toFixed(2)),near:[...L.near].map(v=>+v.toFixed(1)),fc:c,fx:nx,fz:nz,B,kv:kv.map(v=>+v.toFixed(3)),pts:t.pts.map(q=>[q.x,q.y,q.z,q.h,q.tb]),seen:O.seen,bauten:O.bauten,baeume:O.baeume,baum:O.O.baum,solar:(O.O.solar||[]),W:O.W,D:O.D,uv0:O.uv(0,0),PROPS:S.PROPS,CPS:S.CPS}});
+fs.writeFileSync(`bl/land/${id}.json`,JSON.stringify(d));console.log(id,'Bäume',d.baeume.length,'Bauten',d.bauten.length,'Props',JSON.stringify(d.PROPS.slice(0,3)),d.PROPS.length,'Raster',d.nx,d.nz,'mean',d.mean.toFixed(1),d.TABLE)}
+await b.close();

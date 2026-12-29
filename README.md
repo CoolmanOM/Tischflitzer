@@ -13,6 +13,10 @@ Spielen: https://coolmanom.github.io/Tischflitzer/
   - `szene.py` ist der Frühstückstisch, `welt.py` und `dinge.py` sind die anderen drei Strecken, `kart.py` das Kart mit Fahrer Korki
   - `bake.py <strecke>` berechnet das Licht, `fertig.py <strecke>` entrauscht und verpackt
   - Ändert sich Verlauf oder Gegenstände einer Strecke, muss sie neu berechnet werden
+- Rennstrecken (`assets/spielberg`, `spa`, `zandvoort`, `portimao`, `assets/land`): eigener Weg, weil dort tausende Bäume stehen
+  - `landexport.mjs` schreibt Bodenbilder und Gelände, `boden.py` macht daraus natürliche Farben, `himmel.py` malt den Himmel, `kacheln.py` Gras, Kies und Asphalt
+  - `bilder.py` und `blatt.py` rendern Pflanzen und Zuschauer aus acht Richtungen, Licht je Strecke steht in `landlib.py`
+  - `bauten.py` enthält die Gebäude, `land.py <strecke> 1` berechnet das Licht (etwa 6 bis 9 Minuten), `landfertig.py <strecke>` verpackt
 - `three.module.min.js`: 3D-Bibliothek Three.js 0.170.0 (MIT-Lizenz)
 - `sw.js`: lädt immer die neueste Version, spielt ohne Netz aus dem Speicher
 
