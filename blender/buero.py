@@ -373,7 +373,8 @@ else:
     elif KON: [ (box(150,18,6,anth,T(s*(TX-120),0,-10),2,2),tube([(s*(TX-120),0,-10),(s*(TX-120),0,TH)],12,anth,seg=20),lathe([(0,0),(70,0),(70,4),(0,8)],anth,T(s*(TX-120),0,TH),36)) for s in(-1,1)]
     else: [box(14,14,-6-TH,anth,T(s*(TX-20),u*(TZ-20),(TH-6)/2),1,1) for s in(-1,1) for u in(-1,1)]
 # ===== Raum =====
-cur='raum'; Wx,Wb,Wf,Wt=1050,760,-680,330; HUE=[]
+cur='raum'; Wx,Wb,Wf,Wt=1050,760,-680,330; HUE=[]; FRONT=KON or AKT; FEN=[]
+if FRONT: Wb,Wt=640,520      # hohe Räume mit Fensterfront vom Boden bis zur Decke
 def wand(pts,m):
     o=strip(pts,m); HUE.append(o); me=o.data      # Innenseite zeigt in den Raum
     for f in me.polygons:
@@ -403,14 +404,18 @@ if not SRV:
     wand([(Vector((-Wx,Wf,TH)),Vector((-Wx,Wf,Wt))),(Vector((-Wx,Wb,TH)),Vector((-Wx,Wb,Wt)))],wp if not TEE else ww); wand([(Vector((Wx,Wf,TH)),Vector((Wx,Wf,Wt))),(Vector((Wx,Wb,TH)),Vector((Wx,Wb,Wt)))],ww); wand([(Vector((-Wx,Wf,TH)),Vector((-Wx,Wf,Wt))),(Vector((Wx,Wf,TH)),Vector((Wx,Wf,Wt)))],ww)
     dec=box(2*Wx,Wb-Wf,8,M('deck','#f3f5f6','#fbfcfc',.01,.9),T(0,(Wb+Wf)/2,Wt+4),0); HUE.append(dec)
     # Fensterfront
-    HUE.append(box(2*Wx,14,46,wei,T(0,Wb,TH+23),1,1)); [HUE.append(box(12,16,Wt-TH,anth,T(-Wx+k*2*Wx/9,Wb,(Wt+TH)/2),1,1)) for k in range(10)]; [HUE.append(box(2*Wx,14,8,anth,T(0,Wb,z),1,1)) for z in(TH+50,170,Wt-4)]
+    if FRONT:
+        FEN.append(box(2*Wx,30,30,wei,T(0,Wb,TH+15),2,1)); [FEN.append(box(60,34,Wt-TH,wei,T(-Wx+k*210,Wb,(Wt+TH)/2),3,2)) for k in range(11)]; [FEN.append(box(9,14,Wt-TH,anth,T(-Wx+105+k*210,Wb,(Wt+TH)/2),1,1)) for k in range(10)]; [FEN.append(box(2*Wx,14,h,anth,T(0,Wb,z),1,1)) for z,h in((90,9),(300,9),(Wt-5,10))]; HUE+=FEN
+    else:
+        HUE.append(box(2*Wx,14,46,wei,T(0,Wb,TH+23),1,1)); [HUE.append(box(12,16,Wt-TH,anth,T(-Wx+k*2*Wx/9,Wb,(Wt+TH)/2),1,1)) for k in range(10)]; [HUE.append(box(2*Wx,14,8,anth,T(0,Wb,z),1,1)) for z in(TH+50,170,Wt-4)]
     # Deckenlichter und Lamellen
     led([fl(-760+k*304,0,Wt-7,30,1000,0,T(0,40,0)@T(rx=0),.2,'z') if 0 else ([Vector((-760+k*304+a,40+b,Wt-6)) for a,b in((-14,-520),(-14,520),(14,520),(14,-520))],.2,.2) for k in range(6)],0); [HUE.append(box(6,900,26,(hgr,petr,hgr)[k%3],T(-912+k*76,40,Wt-22),1,1)) for k in range(25) if (k-2)%4]
     # Inseln
     pl=[(-760,430,0),(-440,520,0),(420,540,0),(760,430,0),(-800,-430,0),(800,-440,0)] if not KON else [(-800,560,0),(800,560,0),(-820,-480,0),(820,-480,0),(-380,600,0),(400,600,0)]
     if TEE: pl=pl[:4]+[(-820,-330,0)]
+    if FRONT: pl=[(x,min(y,452),a) for x,y,a in pl]
     for k,(x,y,a) in enumerate(pl): platz(x,y,a,k)
-    for x,y,r in((-960,120,34),(960,150,38),(-560,-560,30),(560,-590,32),(-980,680,36),(990,680,34),(60,690,30)): busch(x,y,r,(wei,kor,petr,anth)[int(R()*4)])
+    for x,y,r in((-960,120,34),(960,150,38),(-560,-560,30),(560,-590,32),(-980,680,36),(990,680,34),(60,690,30)): busch(x,min(y,Wb-62),r,(wei,kor,petr,anth)[int(R()*4)])
     # Regal mit Ordnern an der Stirnwand
     def regalb(x,y,a,b=300,n=4):
         c=T(x,y,TH,rz=a); box(b,46,6,eiche,c@T(0,0,4),1,1); [box(6,46,n*70+10,eiche,c@T(s*b/2,0,n*35+4),1,1) for s in(-1,0,1)]
@@ -439,7 +444,7 @@ if not SRV:
         box(120,92,300,alu,T(690,Wf+50,TH+150),5,3); [tube([(640,Wf+99,TH+a),(640,Wf+99,TH+b)],2.6,anth,seg=8) for a,b in((40,150),(190,270))]; X=T(-300,Wf+44,TH+104); coffee(46); X=T(-420,Wf+44,TH+104); coffee(40); X=T(240,Wf+40,TH+104); tube(curve([(0,-20,0),(0,-20,50),(0,10,66),(0,26,50)],5),3.4,alu,seg=10); X=Matrix(); box(110,60,2,anth,T(240,Wf+50,TH+103),1,1)
         for x in(-200,0,200): tube([(x,0,Wt),(x,0,236)],.9,schw,seg=5); lathe(curve([(4,40),(12,37),(42,10),(50,0),(46,0),(36,10),(8,32)],4),(kor,senf,petr)[(x//200)%3],T(x,0,200),34); sph(11,wei,T(x,0,206),14,10)
         [ (lathe([(0,116),(26,116),(28,121),(26,126),(0,127)],eiche,T(x,s*(TZ+56),TH),26),[tube([(x+math.cos(w)*26,s*(TZ+56)+math.sin(w)*26,TH),(x+math.cos(w)*16,s*(TZ+56)+math.sin(w)*16,TH+117)],2.4,anth,seg=6) for w in(.8,2.4,3.9,5.5)],torus(24,1.4,anth,T(x,s*(TZ+56),TH+40),20,6)) for s in(-1,1) for x in(-210,-70,70,210)]
-    cur='aussen'; bm=bmesh.new(); ut=bm.loops.layers.uv.new('tile'); f=bm.faces.new([bm.verts.new(v) for v in((-2100,Wb+650,-560),(2100,Wb+650,-560),(2100,Wb+650,1000),(-2100,Wb+650,1000))]); [setattr(l[ut],'uv',c) for l,c in zip(f.loops,((0,0),(1,0),(1,1),(0,1)))]; bm2(bm,M('garden','#fff',img=BL+'g_buero.png'),False); cur='raum'
+    cur='aussen'; bm=bmesh.new(); ut=bm.loops.layers.uv.new('tile'); f=bm.faces.new([bm.verts.new(v) for v in[(x*(1.3 if FRONT else 1),Wb+650,z) for x,z in((-2100,-560),(2100,-560),(2100,1500 if FRONT else 1000),(-2100,1500 if FRONT else 1000))]]); [setattr(l[ut],'uv',c) for l,c in zip(f.loops,((0,0),(1,0),(1,1),(0,1)))]; bm2(bm,M('garden','#fff',img=BL+'g_buero.png'),False); cur='raum'
 else:
     Wx,Wb,Wf,Wt=780,560,-560,300; dk=M('dk','#1a2030','#232b3e',.02,.35); HUE.append(box(2*Wx,Wb-Wf,8,M('dbod','#121826','#1a2234',.02,.15),T(0,0,TH-4),0)); HUE.append(box(2*Wx,Wb-Wf,8,dk,T(0,0,Wt+4),0))
     for k in range(1,13): led([([Vector((-Wx+k*120+a,b,TH+.6)) for a,b in((-1,Wf),(1,Wf),(1,Wb),(-1,Wb))],0,60)],6 if k%2 else 7)
@@ -473,21 +478,18 @@ if SRV:
     for x,y,c in((-280,60,(.2,.7,1)),(280,-60,(.55,.3,1)),(0,120,(.35,.5,1)),(0,-140,(.8,.3,.9))): l=bpy.data.lights.new('a','AREA'); l.energy=520000; l.color=c; l.size=130; o=bpy.data.objects.new('a',l); o.location=(x,y,250); sc.collection.objects.link(o)
 else:
     bg.inputs[0].default_value=(.93,.97,1,1); bg.inputs[1].default_value=.72; SO=[-150,230,240]; LI=[1,.98,.94]; 
-    if os.environ.get('LICHT')=='strahl':     # tiefe Sonne durch die Fensterfront; ein unsichtbarer Fensterrahmen wirft das Muster auf den Tisch
-        SO=[-190,215,165]; LI=[1,.93,.80]; bg.inputs[0].default_value=(.86,.93,1,1); bg.inputs[1].default_value=.50; sonne(SO,6.6,(1,.92,.78),.02)
-        cur='rahmen'; G['rahmen']=[]; gm=M('rahmen','#888888','#888888',.01,.9); GY=TZ+260
-        for k in range(-3,9): x=-TX-260+k*170; box(62,4,900,gm,T(x,GY,260),0)
-        for z in(160,330,500): box(2400,4,20,gm,T(-300,GY,z),0)
-        for o in G['rahmen']: o.visible_camera=False; o.visible_diffuse=False; o.visible_glossy=False
-        G.pop('rahmen')
+    if FRONT:     # tiefe Sonne durch die Fensterfront: die sichtbaren Pfeiler werfen das Muster, Decke und Nachbarwand halten den Rest ab
+        SO=[-160,215,135]; LI=[1,.93,.80]; bg.inputs[0].default_value=(.86,.93,1,1); bg.inputs[1].default_value=.64; sonne(SO,7.2,(1,.92,.78),.014)
+        cur='rahmen'; G['rahmen']=[]; gm=M('rahmen','#888888','#888888',.01,.9); box(6000,4,1500,gm,T(0,Wb,Wt+750),0); [box(2000,4,2200,gm,T(s*(Wx+1000),Wb,400),0) for s in(-1,1)]
+        for o in G.pop('rahmen'): o.visible_camera=False; o.visible_diffuse=False; o.visible_glossy=False
     else: sonne(SO,3.3,(1,.975,.93),.16)
-for o in HUE: o.visible_shadow=False; o.visible_diffuse=not(o is (dec if not SRV else None))
+for o in HUE: o.visible_shadow=o in FEN; o.visible_diffuse=not(o is (dec if not SRV else None))
 for o in G['aussen']+G['glas']: o.visible_shadow=False; o.visible_diffuse=False
 if not SRV:
     for o in G['led']: o.visible_shadow=False; o.visible_diffuse=False
     for o in G['raum']:
         c=o.data
-        if len(c.vertices) and min(v.co.z for v in c.vertices)>TH+240: o.visible_shadow=False; o.visible_diffuse=False
+        if o not in FEN and len(c.vertices) and min(v.co.z for v in c.vertices)>TH+240: o.visible_shadow=False; o.visible_diffuse=False
 sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.max_bounces=5; sc.cycles.diffuse_bounces=4; sc.cycles.use_adaptive_sampling=True
-THEMA=dict(sonne=SO,licht=LI,rows=ROWS,reihen=RG,belaege=[n for n,_ in STR],tische=[n for n,_ in TI],strang=G.pop('strang',None)); print('Flächen',ID,{k:(len(v),sum(len(o.data.polygons) for o in v)) for k,v in G.items()})
+THEMA=dict(fenster=dict(y=Wb,x0=-Wx,abstand=210,pfeiler=60) if not SRV and FRONT else None,sonne=SO,licht=LI,rows=ROWS,reihen=RG,belaege=[n for n,_ in STR],tische=[n for n,_ in TI],strang=G.pop('strang',None)); print('Flächen',ID,{k:(len(v),sum(len(o.data.polygons) for o in v)) for k,v in G.items()})
 exec(open(BL+'buerobacken.py').read())

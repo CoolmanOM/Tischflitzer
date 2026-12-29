@@ -1541,8 +1541,8 @@ async function loadBuero(T, R, id, tell = () => {}) {
   return { buero: true, tex, env: rt.texture, geo, teile: head.teile, scale: head.scale, sonne: head.sonne, thema: head.thema, free() { Object.values(tex).forEach(t => t.dispose()); Object.values(geo).forEach(g => g.dispose()); rt.dispose(); } };
 }
 const BUEROLICHT = {   // Belichtung, Hintergrund, Umgebungslicht oben/unten/Stärke, Licht auf dem Kart, Aufhellung
-  konferenz: { be: .78, luft: '#dfe8ec', hemi: ['#f4f8fb', '#c9b79c', 1.6], sonne: 3.4, hell: .02 },
-  akten: { be: .76, luft: '#dfe8ec', hemi: ['#f4f8fb', '#cfcfcf', 1.6], sonne: 3.4, hell: .02 },
+  konferenz: { be: .85, luft: '#dfe8ec', hemi: ['#f4f8fb', '#c9b79c', 1.6], sonne: 3.4, hell: .02 },
+  akten: { be: .80, luft: '#dfe8ec', hemi: ['#f4f8fb', '#cfcfcf', 1.6], sonne: 3.4, hell: .02 },
   teekueche: { be: .80, luft: '#e6ebea', hemi: ['#f6f8f8', '#d8cdbd', 1.6], sonne: 3.4, hell: .02 },
   server: { be: 1.15, luft: '#050816', hemi: ['#7f9dff', '#3bc4e8', 2.3], sonne: 2.1, hell: 0 }
 };
@@ -1624,14 +1624,16 @@ function bueroScene({ T, S, scene, B, R, tex, mat, mesh, ribbon, rnd, HP, cam0 }
       const g = new T.Group(); g.position.set(q.x, q.y+1.5, q.z); g.rotation.set(-Math.atan(q.sl), q.h, 0, 'YXZ'); scene.add(g); const teile = [];
       rm.forEach(([c, d], n) => { for (const [dick, op] of [[.14, 1], [.5, .22]]) { const s = new T.Group(); g.add(s); s.position.z = n*1.1; for (let k = 0; k < 3; k++) { const o = new T.Mesh(new T.TorusGeometry(rr+n*.9, dick, 8, 26, 1.55), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(op === 1 ? 2.2 : 1), transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false, fog: false })); o.rotation.z = k*2.0944; s.add(o); } teile.push([s, d]); } }); ringe.push({ g, teile }); } }
   // Staub in der Luft; bei tiefer Sonne leuchtet er in den Lichtstrahlen der Fenster auf
-  const add = { transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }, so = B.thema.sonne, tief = !SRV && so[2] < 200, LC = new T.Color().setRGB(...B.thema.licht), GZ = -(S.TABLE.z+260), X0 = -S.TABLE.x-260, RA = 170, RB = 62;
+  const add = { transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }, so = B.thema.sonne, FE = B.thema.fenster, tief = !!FE, LC = new T.Color().setRGB(...B.thema.licht), GZ = FE ? -FE.y : 0, X0 = FE?.x0, RA = FE?.abstand, RB = FE?.pfeiler;   // Fensterebene, erster Pfeiler, Abstand, Breite
   const DN = SRV ? 90 : 170, dp = new Float32Array(DN*3), dc = new Float32Array(DN*3), dr = Array.from({ length: DN }, () => [Math.random(), Math.random(), Math.random(), Math.random()*6.3]), dg = new T.BufferGeometry(); dg.setAttribute('position', new T.BufferAttribute(dp, 3)); dg.setAttribute('color', new T.BufferAttribute(dc, 3));
   const dust = new T.Points(dg, new T.PointsMaterial({ ...add, map: soft, vertexColors: true, size: SRV ? .24 : .34, opacity: .6, sizeAttenuation: true })); dust.frustumCulled = false; dust.renderOrder = 6; scene.add(dust);
-  const inSonne = (x, y, z) => { if (!tief) return .5; const s = (z-GZ)/so[1], xg = x+so[0]*s, q = ((xg-X0)/RA%1+1)%1; return q > .2 && q < .8 ? 1 : .12; };
+  const inSonne = (x, y, z) => { if (!tief) return .5; const s = (z-GZ)/so[1], xg = x+so[0]*s, q = ((xg-X0)/RA%1+1)%1; return q > .16 && q < .84 ? 1 : .12; };
   const staub = (t, cam) => { const X = 60, H = 26, by = Math.max(0, cam.position.y-10); for (let i = 0; i < DN; i++) { const q = dr[i], w = (v, c, s) => c+((((v*s-c)%s)+s)%s)-s/2, x = dp[i*3] = w(q[0]+t*.004+Math.sin(t*.3+q[3])*.008, cam.position.x, X), y = dp[i*3+1] = by+1+((q[1]+t*.006)%1)*H, z = dp[i*3+2] = w(q[2]+Math.cos(t*.23+q[3])*.01, cam.position.z, X), h = inSonne(x, y, z); if (SRV) { dc[i*3] = .22; dc[i*3+1] = .6; dc[i*3+2] = 1; } else { dc[i*3] = h; dc[i*3+1] = h*.92; dc[i*3+2] = h*.76; } } dg.attributes.position.needsUpdate = dg.attributes.color.needsUpdate = true; };
-  if (tief) { const V = [], U = [], I = [], ob = 326, quad = (a, b, c, d, f) => { const n = V.length/3; V.push(...a, ...b, ...c, ...d); U.push(0, 1, f, 1, 1, f, 1, 0, f, 0, 0, f); I.push(n, n+2, n+1, n, n+3, n+2); };
-    for (let k = -4; k < 9; k++) { const xm = X0+k*RA+RA/2, w = (RA-RB)/2; for (const zl of [-150, -30, 90]) { const s0 = (zl-GZ)/so[1], x = xm-so[0]*s0; if (Math.abs(x) > S.TABLE.x+110) continue; const f = ob/so[2], oben = (px, pz) => [px+so[0]*f, ob, pz-so[1]*f];
-        quad(oben(x-w, zl), oben(x+w, zl), [x+w, 0, zl], [x-w, 0, zl], .5+((k*7+zl)%5+5)%5*.12); for (const e of [-.55, .55]) quad(oben(x+e*w, zl-42), oben(x+e*w, zl+42), [x+e*w, 0, zl+42], [x+e*w, 0, zl-42], .4); } }
+  if (tief) { const V = [], U = [], I = [], quad = (a, b, c, d, f) => { const n = V.length/3; V.push(...a, ...b, ...c, ...d); U.push(0, 1, f, 1, 1, f, 1, 0, f, 0, 0, f); I.push(n, n+2, n+1, n, n+3, n+2); };
+    // Jeder Strahl beginnt an einer Glasscheibe zwischen zwei Pfeilern und folgt der Sonne bis zum Tisch
+    const w = (RA-RB)/2, scheibe = (px, pz) => { const s0 = (pz-GZ)/so[1]; return [px+so[0]*s0, so[2]*s0, GZ+1]; };
+    for (let k = 0; k < 10; k++) for (const zl of [-130, -20, 95]) { const s0 = (zl-GZ)/so[1], x = X0+(k+.5)*RA-so[0]*s0; if (Math.abs(x) > S.TABLE.x+140) continue;
+      quad(scheibe(x-w, zl), scheibe(x+w, zl), [x+w, 0, zl], [x-w, 0, zl], .5+((k*7+zl)%5+5)%5*.12); for (const e of [-.55, .55]) quad(scheibe(x+e*w, zl-40), scheibe(x+e*w, zl+40), [x+e*w, 0, zl+40], [x+e*w, 0, zl-40], .4); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(V, 3)); g.setAttribute('aU', new T.Float32BufferAttribute(U, 3)); g.setIndex(I);
     const m = new T.ShaderMaterial({ ...add, side: T.DoubleSide, uniforms: { uT, uC: { value: LC } }, vertexShader: 'attribute vec3 aU; varying vec3 vU; varying vec3 vP; void main() { vU = aU; vec4 p = modelViewMatrix*vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix*p; }',
       fragmentShader: `varying vec3 vU; varying vec3 vP; uniform float uT; uniform vec3 uC; void main() { float r = smoothstep(0., .22, vU.x)*smoothstep(0., .22, 1.-vU.x), st = .78+.22*sin(vU.x*23.+vU.z*31.)*sin(vU.x*9.+uT*.12+vU.z*7.); float a = r*st*smoothstep(0., .30, vU.y)*smoothstep(18., 95., length(vP))*vU.z*.30; gl_FragColor = vec4(uC*uC*a, 1.); }` }); m.userData.keep = true; frei.push(m);
