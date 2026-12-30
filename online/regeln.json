@@ -1,0 +1,64 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "raeume": {
+      "$code": {
+        ".write": "auth != null && ((!data.exists() && newData.child('gast').val() === auth.uid) || (data.child('gast').val() === auth.uid && !newData.exists()) || (data.child('neu').val() < now - 43200000 && (!newData.exists() || newData.child('gast').val() === auth.uid)))",
+        ".validate": "$code.matches(/^[A-Z2-9]{5}$/) && newData.hasChildren(['gast', 'neu', 'v'])",
+        "gast": { ".read": "auth != null", ".validate": "newData.isString() && newData.val().length < 129" },
+        "neu": { ".read": "auth != null", ".validate": "newData.isNumber() && newData.val() <= now" },
+        "v": { ".read": "auth != null", ".validate": "newData.isNumber()" },
+        "lauf": {
+          ".read": "auth != null",
+          ".write": "auth != null && data.parent().child('gast').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length < 6000"
+        },
+        "spieler": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && (auth.uid === $uid || data.parent().parent().child('gast').val() === auth.uid) && (!newData.exists() || data.parent().parent().child('gast').exists())",
+            ".validate": "newData.hasChildren(['name', 'figur', 'da'])",
+            "name": { ".validate": "newData.isString() && newData.val().length < 13" },
+            "figur": { ".validate": "newData.isString() && newData.val().length < 13" },
+            "da": { ".validate": "newData.isNumber()" },
+            "info": { ".validate": "newData.isString() && newData.val().length < 300" },
+            "$rest": { ".validate": false }
+          }
+        },
+        "post": {
+          "$ziel": {
+            ".read": "auth != null && auth.uid === $ziel",
+            ".write": "auth != null && auth.uid === $ziel && !newData.exists()",
+            "$id": {
+              ".write": "auth != null && !data.exists() && root.child('raeume').child($code).child('spieler').child(auth.uid).exists()",
+              ".validate": "newData.hasChildren(['von', 'd'])",
+              "von": { ".validate": "newData.val() === auth.uid" },
+              "d": { ".validate": "newData.isString() && newData.val().length < 12000" },
+              "$rest": { ".validate": false }
+            }
+          }
+        },
+        "live": {
+          ".read": "auth != null && root.child('raeume').child($code).child('spieler').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('raeume').child($code).child('spieler').child(auth.uid).exists())",
+            ".validate": "newData.isString() && newData.val().length < 3000"
+          }
+        },
+        "ereignis": {
+          ".read": "auth != null && root.child('raeume').child($code).child('spieler').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('raeume').child($code).child('gast').val() === auth.uid && !newData.exists()",
+          "$id": {
+            ".write": "auth != null && !data.exists() && root.child('raeume').child($code).child('spieler').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['von', 'd'])",
+            "von": { ".validate": "newData.val() === auth.uid" },
+            "d": { ".validate": "newData.isString() && newData.val().length < 2000" },
+            "$rest": { ".validate": false }
+          }
+        },
+        "$rest": { ".validate": false }
+      }
+    }
+  }
+}

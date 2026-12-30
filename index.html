@@ -44,6 +44,8 @@ p{margin:0 0 14px}
 .kopf{display:flex;align-items:center;gap:12px}.kopf h2{margin:0;font-size:28px;font-weight:900;line-height:1.1;color:#fff}.zur{width:46px;height:46px;border-radius:14px;background:#ffffff26;color:#fff;font-size:32px;line-height:1;padding:0 0 5px;touch-action:manipulation}
 #leute{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}#leute button{display:flex;flex-direction:column;align-items:center;gap:2px;background:#ffffff26;color:#fff;border-radius:14px;padding:8px 4px 7px;font-weight:700;touch-action:manipulation}#leute svg{width:52px;height:52px}#leute button[aria-pressed=true]{background:var(--butter);color:var(--ink)}
 .name{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.name input{flex:1;min-width:0;width:100%;font:inherit;font-size:18px;font-weight:700;color:var(--ink);background:var(--paper);border:0;border-radius:12px;padding:0 14px;min-height:52px;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+.breit{width:100%;margin-top:16px}#onCode{text-transform:uppercase;letter-spacing:.22em;font-size:22px}#onCode::placeholder{letter-spacing:0;text-transform:none;font-size:18px}#onMeld{min-height:40px}#lobEin{margin-left:auto;color:var(--ink)}#lobCode{letter-spacing:.06em}
+#lobLeute{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 16px}#lobLeute div{display:flex;align-items:center;gap:8px;background:#ffffff26;color:#fff;border-radius:14px;padding:6px 10px;min-height:58px;line-height:1.2;font-weight:700}#lobLeute .leer{background:none;border:2px dashed #ffffff55;font-weight:500;font-size:14px;justify-content:center}#lobLeute svg{width:42px;height:42px;flex:none}#lobLeute small{display:block;font-size:13px;font-weight:500}#lobInfo{margin:0}
 .note{font-size:14px;font-weight:500;margin:14px 0 0;color:#e2f1ec}
 #hud{position:absolute;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 0 #0007}
 #hud button{pointer-events:auto}
@@ -104,13 +106,25 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
     <div class="modi">
       <button id="mVersus"><svg viewBox="0 0 32 32"><path d="M7 3v26" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M8 5h18v13H8z" fill="#fff6e3"/><path d="M8 5h4.5v4.3H8zM17 5h4.5v4.3H17zM12.5 9.300H17v4.300h-4.500zM21.5 9.300H26v4.300h-4.500zM8 13.600h4.500V18H8zM17 13.600h4.500V18H17z" fill="#2a1a12"/></svg><span><b>Versus</b>Rennen gegen fünf Gegner</span></button>
       <button id="mZeit"><svg viewBox="0 0 32 32"><circle cx="16" cy="18.5" r="10.5" fill="#fff6e3" stroke="currentColor" stroke-width="3"/><path d="M12.5 3h7M16 3v4M16 18.500l4.5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span><b>Zeitfahren</b>Allein gegen deine Bestzeit</span></button>
-      <button id="mOnline" disabled><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c-8 7-8 17 0 24M16 4c8 7 8 17 0 24"/></svg><span><b>Online</b>Mit Freunden fahren, kommt bald</span></button>
+      <button id="mOnline"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c-8 7-8 17 0 24M16 4c8 7 8 17 0 24"/></svg><span><b>Online</b>Mit Freunden fahren</span></button>
     </div>
   </div>
   <div class="l" data-seite="fahrer" hidden>
     <div class="kopf"><button class="zur" id="zuStart" aria-label="Zurück">‹</button><h2>Wer fährt?</h2></div>
     <div id="leute"></div>
     <div class="start"><label class="name">Name <input id="name" type="text" maxlength="10" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"></label><button id="zuStrecke" class="big">Weiter</button></div>
+  </div>
+  <div class="l" data-seite="online" hidden>
+    <div class="kopf"><button class="zur" id="onZur" aria-label="Zurück">‹</button><h2>Online</h2></div>
+    <button id="onAuf" class="big breit">Raum öffnen</button>
+    <p class="note">Oder den Code eines Freundes eingeben:</p>
+    <div class="start"><label class="name"><input id="onCode" type="text" maxlength="5" aria-label="Raumcode" placeholder="Code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></label><button id="onRein" class="big">Beitreten</button></div>
+    <p class="note" id="onMeld" role="status"></p>
+  </div>
+  <div class="l" data-seite="lobby" hidden>
+    <div class="kopf"><button class="zur" id="lobZur" aria-label="Raum verlassen">‹</button><h2 id="lobCode"></h2><button id="lobEin" class="sec">Einladen</button></div>
+    <div id="lobLeute"></div>
+    <div class="start"><button id="lobLos" class="big">Strecke wählen</button><p class="note" id="lobInfo" role="status"></p></div>
   </div>
   <div class="l" data-seite="strecke" hidden>
     <div class="kopf"><button class="zur" id="zuFahrer" aria-label="Zurück">‹</button><h2 id="modT">Versus</h2></div>
@@ -609,41 +623,46 @@ const RACE = (() => {
   const ITEMS = { zucker: 'Zuckerstoß', kaugummi: 'Kaugummi', murmel: 'Murmel', deckel: 'Topfdeckel', pfeffer: 'Pfefferwolke' };
   const CHANCE = [ ['kaugummi',5,'deckel',4,'murmel',1], ['kaugummi',3,'deckel',3,'murmel',3,'zucker',1], ['murmel',4,'zucker',3,'deckel',2,'kaugummi',2], ['murmel',3,'zucker',5,'pfeffer',1,'deckel',1], ['zucker',6,'murmel',2,'pfeffer',2], ['zucker',6,'pfeffer',4] ];
 
-  function start(n, { stufe = 'mittel', items = false, seed = 1, wer = KORKI } = {}) {
+  function start(n, { stufe = 'mittel', items = false, seed = 1, wer = KORKI, feld = null, ich = 0, leite = false, uhr = null, melde = () => {} } = {}) {
     let s = seed*7919 % 2147483646 + 1; for (let i = 0; i < 5; i++) s = s*16807 % 2147483647; const rnd = () => (s = s*16807 % 2147483647) / 2147483647;
     const N = S.track.N, L = STUFEN[stufe] || STUFEN.mittel, player = S.newKart(), karts = [player], back = player.back, liste = FAHRER.map(q => q.id === wer.id ? KORKI : q), order = FAHRER.map((_, i) => i).sort(() => rnd()-.5);
     player.wer = wer;
     const stell = (k, slot) => { const q = S.at(S.START-6-slot*5.2), sd = slot%2 ? 2.9 : -2.9; Object.assign(k, { x: q.x+Math.cos(q.h)*sd, z: q.z-Math.sin(q.h)*sd, y: q.y+sd*q.tb, h: q.h, dir: q.h, idx: S.START-6-slot*5, safe: S.START-6, rel: N-6-Math.round(slot*5.2), s: sd }); };
     for (let i = 0; i < n; i++) { const k = S.newKart(); k.back = back; k.wer = liste[order[i]]; stell(k, i); k.ai = { lane: k.s, l: k.s, t: rnd()*.4, stuck: 0, use: 0, gut: 1.008-i*.005, drift: rnd() < L.drift, ph: rnd()*6.28 }; k.tempo = L.tempo; karts.push(k); }
     if (n) stell(player, n);
+    // Online: jeder Platz gehört einem Handy (fern) oder dem Computer; Computerkarts rechnet nur der Gastgeber
+    const alsKi = (k, i) => { k.ai = { lane: k.s, l: k.s, t: rnd()*.4, stuck: 0, use: 0, gut: 1.008-i*.005, drift: rnd() < L.drift, ph: rnd()*6.28 }; k.tempo = L.tempo; k.fern = false; };
+    if (feld) feld.forEach((q, i) => { const k = i === ich ? player : S.newKart(); k.back = back; k.nr = i; k.wer = q.wer; k.mensch = !!q.uid; k.uid = q.uid; stell(k, i); if (k !== player) { if (q.uid || !leite) k.fern = true; else alsKi(k, i); karts.push(k); } });
     // Item-Schachteln in Viererreihen, möglichst weit weg von Münzen, Schanzen und Lücken
     const boxes = []; if (items) for (const f of [.12, .37, .62, .87]) { const want = S.START+Math.round(f*N); let i = want;
       such: for (let d = 0; d < N*.1; d += 3) for (const u of [1, -1]) { const c = want+d*u, w = (a, b) => { const m = ((a-b)%N+N)%N; return Math.min(m, N-m); }; let ok = true; for (let j = -24; ok && j <= 16; j += 2) if (S.at(c+j).gap) ok = false; for (const q of S.RAMPS) if (w(c, q.i) < 28) ok = false; for (const q of S.PADS) if (w(c, q.i) < 16) ok = false; for (const q of S.CPS) if (w(c, S.START+q) < 10) ok = false; for (const q of S.COINS) if (w(c, S.START+q.i) < 9) ok = false; for (const q of S.DECKS) if (w(c, q.i+q.len/2) < q.len/2+8) ok = false; for (const q of [...S.AUF, ...S.PFUETZEN]) if (w(c, q.i) < 10) ok = false; if (ok) { i = c; break such; } }
       const q = S.at(i); for (const sd of [-4.2, -1.4, 1.4, 4.2].map(v => v*S.HALF/7.8)) boxes.push({ x: q.x+Math.cos(q.h)*sd, z: q.z-Math.sin(q.h)*sd, y: q.y+sd*q.tb, s: sd, i: ((i-S.START)%N+N)%N, h: q.h, back: 0 }); }
-    const R = { karts, player, boxes, gums: [], marbles: [], t: 0, rnd, items, stufe, N };
+    let kn = 0; const R = { online: !!feld, karts, player, boxes, gums: [], marbles: [], t: 0, rnd, items, stufe, N };
 
     // Wie weit ist jemand im Rennen? Zurückfahren über die Startlinie zählt nicht als Runde
     R.prog = k => k.lap*N + (k.rel > N*.85 && k.cp < S.CPS.length ? k.rel-N : k.rel);
     R.rang = () => [...karts].sort((a, b) => a.done && b.done ? a.time-b.time : a.done ? -1 : b.done ? 1 : R.prog(b)-R.prog(a));
     R.platz = k => R.rang().indexOf(k)+1;
 
-    const treffer = (k, art) => { if (k.fall || k.spin > 0 || k.schutz > 0 && art !== 'pfeffer') { if (k.schutz > 0) { k.schutz = 0; k.ev.push('block'); } return; } if (art === 'pfeffer') { if (k.schutz > 0) { k.schutz = 0; k.ev.push('block'); return; } k.nies = 2.6; k.ev.push('nies'); return; } k.spin = 1.05; k.boost = 0; k.drift = 0; k.charge = 0; k.lostHit = Math.min(C.coinHit, k.coins); k.coins -= k.lostHit; k.ev.push('getroffen'); };
-    R.use = k => { const it = k.item; if (!it || k.fall || k.spin > 0 || k.done) return; k.item = null; k.ev.push('item_'+it); const f = [Math.sin(k.h), Math.cos(k.h)];
+    const treffer = (k, art) => { if (k.fern || k.fall || k.spin > 0 || k.schutz > 0 && art !== 'pfeffer') { if (k.schutz > 0) { k.schutz = 0; k.ev.push('block'); } return; } if (art === 'pfeffer') { if (k.schutz > 0) { k.schutz = 0; k.ev.push('block'); return; } k.nies = 2.6; k.ev.push('nies'); return; } k.spin = 1.05; k.boost = 0; k.drift = 0; k.charge = 0; k.lostHit = Math.min(C.coinHit, k.coins); k.coins -= k.lostHit; k.ev.push('getroffen'); };
+    R.use = k => { const it = k.item; if (!it || k.fall || k.spin > 0 || k.done) return; k.item = null; k.ev.push('item_'+it); const id = (k.nr || 0)*1000+(++kn); if (feld) melde('u', k.nr, it, ...[k.x, k.y, k.z, k.h].map(v => +v.toFixed(3)), k.idx, k.auf ? S.WEGE.indexOf(k.auf) : -1, k.wj, +k.s.toFixed(2), id, Math.round(R.prog(k))); wirke(k, it, id); };
+    const wirke = (k, it, id) => { const f = [Math.sin(k.h), Math.cos(k.h)];
       if (it === 'zucker') k.boost = Math.max(k.boost, 1.7);
       if (it === 'deckel') k.schutz = 9;
-      if (it === 'kaugummi') { const x = k.x-f[0]*3.4, z = k.z-f[1]*3.4, p = S.grund(x, z, k.y), auf = Math.abs(p.s) < p.H; R.gums.push({ x, z, y: auf ? p.y : k.y, rel: ((p.i-S.START)%N+N)%N, s: p.s, t: 40, neu: .5, von: k }); if (R.gums.length > 14) R.gums.shift(); }
-      if (it === 'murmel') { const q = k.idx; R.marbles.push({ W: k.auf, j: k.wj+3, i: q+5, s: clamp(k.s, -5.6, 5.6), x: k.x+f[0]*3, z: k.z+f[1]*3, y: k.y, h: k.h, t: 6, neu: .25, von: k, roll: 0 }); }
+      if (it === 'kaugummi') { const x = k.x-f[0]*3.4, z = k.z-f[1]*3.4, p = S.grund(x, z, k.y), auf = Math.abs(p.s) < p.H; R.gums.push({ id, x, z, y: auf ? p.y : k.y, rel: ((p.i-S.START)%N+N)%N, s: p.s, t: 40, neu: .5, von: k }); if (R.gums.length > 14) R.gums.shift(); }
+      if (it === 'murmel') { const q = k.idx; R.marbles.push({ id, W: k.auf, j: k.wj+3, i: q+5, s: clamp(k.s, -5.6, 5.6), x: k.x+f[0]*3, z: k.z+f[1]*3, y: k.y, h: k.h, t: 6, neu: .25, von: k, roll: 0 }); }
       if (it === 'pfeffer') { const p = R.prog(k); for (const o of karts) if (o !== k && !o.done && R.prog(o) > p) treffer(o, 'pfeffer'); } };
+    const los = (art, m) => { if (feld) melde(art, m.id); };
 
     const wuerfel = k => { const lead = Math.min(5, Math.round((R.platz(k)-1)*5/Math.max(1, karts.length-1))), c = CHANCE[karts.length === 1 ? 4 : lead]; let sum = 0; for (let i = 1; i < c.length; i += 2) sum += c[i]; let r = rnd()*sum; for (let i = 0; i < c.length; i += 2) if ((r -= c[i+1]) <= 0) return karts.length === 1 && c[i] === 'pfeffer' ? 'zucker' : c[i]; return 'zucker'; };
     function dinge(dt) {
-      for (const k of karts) { k.spin = Math.max(0, (k.spin||0)-dt); k.nies = Math.max(0, (k.nies||0)-dt); k.schutz = Math.max(0, (k.schutz||0)-dt); if (k.wahl > 0 && (k.wahl -= dt) <= 0) { k.item = wuerfel(k); k.ev.push('bekommen'); } }
-      for (const b of boxes) { if (b.back > R.t) continue; for (const k of karts) if (!k.fall && !k.done && (b.x-k.x)**2+(b.z-k.z)**2 < 4.6 && Math.abs(b.y-k.y) < 3) { b.back = R.t+4.5; b.wer = k; k.ev.push('schachtel'); if (!k.item && !(k.wahl > 0)) k.wahl = .9; break; } }
-      for (let g = R.gums.length-1; g >= 0; g--) { const m = R.gums[g]; m.t -= dt; m.neu -= dt; let weg = m.t <= 0; for (const k of karts) if (!weg && !k.air && !(m.neu > 0 && k === m.von) && (m.x-k.x)**2+(m.z-k.z)**2 < 3.2 && Math.abs(m.y-k.y) < 2) { treffer(k, 'kaugummi'); weg = true; } if (weg) R.gums.splice(g, 1); }
+      for (const k of karts) { k.spin = Math.max(0, (k.spin||0)-dt); k.nies = Math.max(0, (k.nies||0)-dt); k.schutz = Math.max(0, (k.schutz||0)-dt); if (!k.fern && k.wahl > 0 && (k.wahl -= dt) <= 0) { k.item = wuerfel(k); k.ev.push('bekommen'); } }
+      for (const b of boxes) { if (b.back > R.t) continue; for (const k of karts) if (!k.fern && !k.fall && !k.done && (b.x-k.x)**2+(b.z-k.z)**2 < 4.6 && Math.abs(b.y-k.y) < 3) { b.back = R.t+4.5; b.wer = k; k.ev.push('schachtel'); if (feld) melde('b', k.nr, boxes.indexOf(b)); if (!k.item && !(k.wahl > 0)) k.wahl = .9; break; } }
+      for (let g = R.gums.length-1; g >= 0; g--) { const m = R.gums[g]; m.t -= dt; m.neu -= dt; let weg = m.t <= 0; for (const k of karts) if (!weg && !k.fern && !k.air && !(m.neu > 0 && k === m.von) && (m.x-k.x)**2+(m.z-k.z)**2 < 3.2 && Math.abs(m.y-k.y) < 2) { treffer(k, 'kaugummi'); los('g', m); weg = true; } if (weg) R.gums.splice(g, 1); }
       for (let g = R.marbles.length-1; g >= 0; g--) { const m = R.marbles[g]; m.t -= dt; m.neu -= dt; m.i += 58*dt; m.roll += 58*dt; let ziel = null, best = 26;
         for (const k of karts) { const d = ((k.idx-Math.round(m.i))%N+N)%N; if (k !== m.von && !k.fall && !k.done && d < best) { best = d; ziel = k; } } if (ziel) m.s += clamp(ziel.s-m.s, -7*dt, 7*dt);
         if (m.W) { m.i -= 58*dt; m.j += 58*dt; if (m.j >= m.W.len-2) { m.i = m.W.bis+1; m.W = null; m.s = 0; } else m.i = m.W.pts[Math.floor(m.j)].mi; } const a = Math.floor(m.W ? m.j : m.i), f = (m.W ? m.j : m.i)-a, p = m.W ? m.W.pts[a] : S.at(a), q = m.W ? m.W.pts[a+1] : S.at(a+1), mix = n => p[n]+(q[n]-p[n])*f, co = Math.cos(p.h), si = Math.sin(p.h); m.x = mix('x')+co*m.s; m.z = mix('z')-si*m.s; m.h = p.h; const y = mix('y')+m.s*mix('tb'); m.y = p.gap ? Math.max(m.y-4*dt, y-1) : Math.max(y, m.y-20*dt);
-        let weg = m.t <= 0; for (const k of karts) if (!weg && !(m.neu > 0 && k === m.von) && (m.x-k.x)**2+(m.z-k.z)**2 < 4.4 && Math.abs(m.y-k.y) < 3) { treffer(k, 'murmel'); weg = true; }
+        let weg = m.t <= 0; for (const k of karts) if (!weg && !k.fern && !(m.neu > 0 && k === m.von) && (m.x-k.x)**2+(m.z-k.z)**2 < 4.4 && Math.abs(m.y-k.y) < 3) { treffer(k, 'murmel'); los('m', m); weg = true; }
         for (let j = R.gums.length-1; !weg && j >= 0; j--) if ((m.x-R.gums[j].x)**2+(m.z-R.gums[j].z)**2 < 3) { R.gums.splice(j, 1); weg = true; } if (weg) R.marbles.splice(g, 1); }
     }
 
@@ -668,25 +687,126 @@ const RACE = (() => {
       A.stuck = k.v < 4 && !k.fall && R.t > 3 ? A.stuck+dt : 0; const reset = k.astray > 2.2 || A.stuck > 2.2; if (reset) A.stuck = 0;
       if (k.item) { A.use += dt; if (A.use > L.item) { const p = R.prog(k), abst = karts.filter(o => o !== k).map(o => R.prog(o)-p); const passt = k.item === 'murmel' ? abst.some(d => d > 8 && d < 90) : k.item === 'kaugummi' ? abst.some(d => d < -3 && d > -70) : k.item === 'zucker' ? kurve < .4 : true; if (passt || A.use > L.item+9) { R.use(k); A.use = 0; } } }
       // Gummiband: weit vorn etwas langsamer, weit hinten etwas schneller
-      k.tempo = L.tempo*A.gut*(1-clamp((R.prog(k)-R.prog(player))/300, -(L.auf ?? L.gummi)/L.gummi, 1)*L.gummi);
+      k.tempo = L.tempo*A.gut*(1-clamp((R.prog(k)-bezug())/300, -(L.auf ?? L.gummi)/L.gummi, 1)*L.gummi);
       return { steer: st, drift, brake: Math.abs(e) > 1.25 && k.v > 18, reset };
     }
+    const bezug = () => { if (!feld) return R.prog(player); let n = 0, s = 0; for (const k of karts) if (k.mensch && !k.ai) { n++; s += R.prog(k); } return n ? s/n : R.prog(player); };
+    // Fremdes Kart: letzte Meldung bis jetzt weiterrechnen, Sprünge weich ausgleichen
+    function fern(k, dt) { const n = k.nach; if (!n) return; const a = clamp((uhr()-n.t)/1000, -.05, .4), w = n.w*a, d = n.dir+w*.5, e = Math.exp(-dt*8); k.ab.x *= e; k.ab.y *= e; k.ab.z *= e; k.ab.h *= e; k.x = n.x+Math.sin(d)*n.v*a+k.ab.x; k.z = n.z+Math.cos(d)*n.v*a+k.ab.z; const st = n.v*a*n.gp; k.y = n.y+(n.air ? n.vy*a-C.gravity*a*a*.5 : st)+k.ab.y; k.g = n.g+st; if (n.air && k.y < k.g) k.y = k.g; if (!n.air) k.g = k.y; k.h = n.h+w+k.ab.h; k.dir = n.dir+w; }
+    const FELDER = ['x','y','z','h','dir','v','vy','g','gp','gr','steer'];
+    R.packe = () => { const z = v => +v.toFixed(2)+'', t = Math.round(uhr()); return t+';'+karts.filter(k => !k.fern).map(k => { const w = clamp(k.lh === undefined ? 0 : wrap(k.h-k.lh)/Math.max(.02, R.t-k.lt), -4, 4); k.lh = k.h; k.lt = R.t; return [k.nr, ...FELDER.map(f => f === 'h' || f === 'dir' ? k[f].toFixed(3) : z(k[f])), z(w), +k.air, k.drift, z(k.charge), z(k.boost), z(k.spin||0), z(k.nies||0), z(k.schutz||0), z(k.fall), k.coins, k.lap, k.cp, k.rel, k.idx, z(k.s), k.auf ? S.WEGE.indexOf(k.auf) : -1, k.wj, +k.done, +k.off, z(k.time)].join(','); }).join(';'); };
+    // Meldung eines anderen Handys; der Gastgeber darf auch Karts melden, deren Handy verstummt ist
+    R.nimm = (von, s, istLeiter) => { const [t0, ...l] = s.split(';'), t = +t0; if (!(t > 0)) return; for (const q of l) { const a = q.split(',').map(Number), k = karts.find(o => o.nr === a[0]); if (!k || k === player || a.length < 32 || a.some(v => !Number.isFinite(v))) continue; const eigen = k.uid === von; if (!eigen && !(istLeiter && (!k.mensch || !(uhr()-k.eigenT < 1500)))) continue; if (eigen) { k.eigenT = uhr(); if (k.ai && k.mensch) { k.ai = null; k.fern = true; k.nach = null; } } if (!k.fern || k.nach && k.nach.von === von && t <= k.nach.t) continue;
+        const n = { t, von }; FELDER.forEach((f, i) => n[f] = a[i+1]); [n.w, n.air] = [a[12], a[13]]; const alt = { x: k.x, y: k.y, z: k.z, h: k.h }, neu = !k.nach; k.nach = n; k.ab = { x: 0, y: 0, z: 0, h: 0 }; [k.air, k.drift, k.charge, k.boost, k.spin, k.nies, k.schutz, k.fall, k.coins, k.lap, k.cp, k.rel, k.idx, k.s] = [!!a[13], ...a.slice(14, 27)]; k.auf = S.WEGE[a[27]] || null; k.wj = a[28]; const fertig = !!a[29]; k.off = !!a[30]; k.time = a[31]; k.done = fertig; k.v = n.v; k.vy = n.vy; k.gp = n.gp; k.gr = n.gr; k.steer = n.steer; fern(k, 0); const D = Math.hypot(alt.x-k.x, alt.z-k.z); if (!neu && D < 16) { k.ab = { x: alt.x-k.x, y: clamp(alt.y-k.y, -4, 4), z: alt.z-k.z, h: wrap(alt.h-k.h) }; fern(k, 0); } } };
+    R.hoere = (von, d) => { const [art, a, b, ...c] = d, k = karts.find(o => o.nr === a);
+      if (art === 'u' && k && k.fern && ITEMS[b]) { const [x, y, z, h, idx, auf, wj, sp, id] = c; if (![x, y, z, h, idx, wj, sp].every(Number.isFinite)) return; const o = { nr: k.nr, x, y, z, h, idx, auf: S.WEGE[auf] || null, wj, s: sp }, echt = {}; for (const f in o) { echt[f] = k[f]; k[f] = o[f]; } if (b === 'pfeffer') { const p = c[9]; Object.assign(k, echt); for (const q of karts) if (!q.fern && !q.done && R.prog(q) > p) treffer(q, 'pfeffer'); } else { wirke(k, b, id); Object.assign(k, echt); } }
+      if (art === 'b' && boxes[b]) { boxes[b].back = R.t+4.5; boxes[b].wer = k; }
+      if (art === 'c' && k && S.COINS[b]) { back[b] = player.time+C.coinBack; S.COINS[b].wer = k; }
+      if (art === 'g') { const i = R.gums.findIndex(m => m.id === a); if (i >= 0) R.gums.splice(i, 1); } if (art === 'm') { const i = R.marbles.findIndex(m => m.id === a); if (i >= 0) R.marbles.splice(i, 1); }
+      if (art === 'z' && k && k.fern && Number.isFinite(b)) { k.done = true; k.time = b; } };
+    // Gastgeber: Kart eines verstummten Handys fährt der Computer weiter
+    R.uebernimm = k => { if (!k.fern || !k.mensch || k.done) return; const n = k.nach; k.back = back; alsKi(k, 3); k.ai.l = k.ai.lane = clamp(k.s, -4, 4); k.nach = null; if (!n) k.idx = k.idx; k.safe = k.idx; k.begun = true; k.fall = 0; };
+    R.stell = diff => { R.t += diff; for (const k of karts) if (!k.fern && !k.done) { k.time += diff; k.lapT += diff; } };
     // Karts schieben sich gegenseitig weg und tauschen Schwung aus
     function rempeln() {
       for (let i = 0; i < karts.length; i++) for (let j = i+1; j < karts.length; j++) { const a = karts[i], b = karts[j]; if (a.fall || b.fall || Math.abs(a.y-b.y) > 2.4) continue;
-        const dx = b.x-a.x, dz = b.z-a.z, d = Math.hypot(dx, dz) || .01, m = 2.75; if (d >= m) continue; const nx = dx/d, nz = dz/d, p = (m-d)*.5; a.x -= nx*p; a.z -= nz*p; b.x += nx*p; b.z += nz*p;
+        const dx = b.x-a.x, dz = b.z-a.z, d = Math.hypot(dx, dz) || .01, m = 2.75; if (d >= m) continue; const nx = dx/d, nz = dz/d, p = (m-d)*.5; if (a.fern && b.fern) continue; if (!a.fern) { a.x -= nx*p; a.z -= nz*p; } if (!b.fern) { b.x += nx*p; b.z += nz*p; }
         const va = [Math.sin(a.dir)*a.v, Math.cos(a.dir)*a.v], vb = [Math.sin(b.dir)*b.v, Math.cos(b.dir)*b.v], r = (va[0]-vb[0])*nx+(va[1]-vb[1])*nz; if (r <= 0) continue; const J = r*.72;
-        for (const [k, v, u] of [[a, va, -J], [b, vb, J]]) { const x = v[0]+nx*u, z = v[1]+nz*u, back = k.v < -.5 ? -1 : 1, w = Math.hypot(x, z); if (w < .5 || back < 0) { k.v *= .6; continue; } const dir = Math.atan2(x, z); if (Math.abs(wrap(dir-k.h)) > 1.3) { k.v = Math.max(0, k.v*.55); continue; } k.dir = dir; k.v = w; }
-        if (r > 3) for (const k of [a, b]) if (!(k.remT > R.t)) { k.remT = R.t+.35; k.ev.push('rempler'); } }
+        for (const [k, v, u] of [[a, va, -J], [b, vb, J]]) { if (k.fern) continue; const x = v[0]+nx*u, z = v[1]+nz*u, back = k.v < -.5 ? -1 : 1, w = Math.hypot(x, z); if (w < .5 || back < 0) { k.v *= .6; continue; } const dir = Math.atan2(x, z); if (Math.abs(wrap(dir-k.h)) > 1.3) { k.v = Math.max(0, k.v*.55); continue; } k.dir = dir; k.v = w; }
+        if (r > 3) for (const k of [a, b]) if (!k.fern && !(k.remT > R.t)) { k.remT = R.t+.35; k.ev.push('rempler'); } }
     }
     R.step = (inp, dt) => { R.t += dt; if (items) dinge(dt);
-      for (const k of karts) { let i = k === player ? inp : k.done ? { steer: denke(k, dt).steer, drift: false, brake: k.v > 14 } : denke(k, dt); if (k === player && inp.use) { R.use(k); inp.use = false; }
+      for (const k of karts) { if (k.fern) { fern(k, dt); continue; } let i = k === player ? inp : k.done ? { steer: denke(k, dt).steer, drift: false, brake: k.v > 14 } : denke(k, dt); if (k === player && inp.use) { R.use(k); inp.use = false; }
         if (k.spin > 0) { i = { steer: 0, drift: false, brake: false, reset: i.reset }; k.v *= 1-2.4*dt; } else if (k.nies > 0) { i = { ...i, steer: clamp(i.steer+Math.sin(R.t*21)*.45, -1, 1) }; k.v *= 1-.42*dt; }
-        S.step(k, i, dt); if (k === player) inp.reset = false; if (k !== player && k.ev.length) { k.was = k.ev; k.ev = []; } }
+        S.step(k, i, dt); if (feld && k.ev.includes('coin')) { const bis = k.time+C.coinBack; for (let j = 0; j < back.length; j++) if (Math.abs(back[j]-bis) < .02 && S.COINS[j].wer === k) melde('c', k.nr, j); } if (feld && k.ev.includes('finish')) melde('z', k.nr, +k.time.toFixed(3)); if (k === player) inp.reset = false; if (k !== player && k.ev.length) { k.was = k.ev; k.ev = []; } }
       if (karts.length > 1) rempeln(); };
     return R;
   }
   return { start, KORKI, FAHRER, STUFEN, ITEMS };
+})();
+/* ===== VERBINDUNG ZWISCHEN DEN HANDYS =====
+   Firebase verwaltet Räume, Spieler und den Start. Im Rennen sprechen die Handys direkt miteinander (WebRTC);
+   klappt das bei jemandem nicht, laufen dessen Daten automatisch über Firebase. */
+const NETZ = (() => {
+  const CFG = { apiKey: 'AIzaSyALn9HgO1A6W3r6o-dq_NQ74ji69rK727I', authDomain: 'tischflitzer.firebaseapp.com', databaseURL: 'https://tischflitzer-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'tischflitzer', appId: '1:448136980293:web:b1d1f10631a30624c8002c' };
+  const VERSION = 1, MAX = 6, ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+  let F = null, db = null, uid = null, offset = 0, laden = null, raum = null;
+  const uhr = () => Date.now()+offset, fehler = t => Object.assign(new Error(t), { klar: true });
+  const frist = (p, ms, t) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(fehler(t)), ms))]);
+  const KEIN = 'Keine Verbindung zum Server. Prüfe dein Internet und versuche es nochmal.';
+  function anmelden() {
+    return laden ||= (async () => { F = await import('./firebase.min.js'); const app = F.initializeApp(CFG), auth = F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence, F.inMemoryPersistence] });
+      db = F.getDatabase(app); if (window.__fbTest) F.connectDatabaseEmulator(db, 'localhost', window.__fbTest);
+      F.onValue(F.ref(db, '.info/serverTimeOffset'), s => { offset = s.val() || 0; }); uid = (await F.signInAnonymously(auth)).user.uid; })().catch(e => { console.warn(e); laden = null; throw e.klar ? e : fehler(KEIN); });
+  }
+  const weg = (...p) => F.ref(db, ['raeume', raum?.code, ...p].join('/'));
+
+  async function oeffnen(ich, h) {
+    await frist(anmelden(), 15000, KEIN);
+    for (let i = 0; i < 6; i++) { const code = Array.from(crypto.getRandomValues(new Uint8Array(5)), v => ZEICHEN[v%32]).join('');
+      try { await frist(F.set(F.ref(db, 'raeume/'+code), { gast: uid, neu: F.serverTimestamp(), v: VERSION, spieler: { [uid]: karte(ich) } }), 12000, KEIN); } catch (e) { if (e.klar) throw e; console.warn(e); continue; }
+      return eintreten(code, uid, ich, h); }
+    throw fehler('Der Raum konnte nicht geöffnet werden. Stimmen die Zugriffsregeln in Firebase?');
+  }
+  async function beitreten(code, ich, h) {
+    code = code.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 5) throw fehler('Der Code hat fünf Zeichen.'); await frist(anmelden(), 15000, KEIN);
+    const lies = async n => (await frist(F.get(F.ref(db, `raeume/${code}/${n}`)), 12000, KEIN)).val(), [gast, v, sp] = await Promise.all([lies('gast'), lies('v'), lies('spieler')]).catch(e => { throw e.klar ? e : fehler(KEIN); });
+    if (!gast || !sp?.[gast]) throw fehler(`Den Raum ${code} gibt es nicht oder nicht mehr.`);
+    if (v !== VERSION) throw fehler('Ihr habt verschiedene Spielversionen. Bitte ladet das Spiel auf beiden Handys neu.');
+    if (Object.keys(sp).length >= MAX && !sp[uid]) throw fehler('Der Raum ist schon voll.');
+    return eintreten(code, gast, ich, h);
+  }
+  const karte = ich => ({ name: String(ich.name).slice(0, 12), figur: ich.id, da: raum?.da || uhr(), info: raum?.info || 'lobby' });
+
+  async function eintreten(code, gast, ich, h) {
+    const r = raum = { code, gast, ich, h, da: uhr(), info: 'lobby', leute: [], peers: new Map(), ab: [], nr: 0, gesehen: new Map(), start: Date.now(), hostWeg: 0, serverLive: 0 };
+    // Nach einem Verbindungsabbruch lehnt der Server ab, bis man wieder eingetragen ist: dann neu anhören
+    const hoer = (p, f, art = 'onValue') => { let stop = () => {}; const an = () => { if (raum === r) stop = F[art](weg(...p), s => { if (raum === r) f(s); }, () => setTimeout(an, 900)); }; an(); r.ab.push(() => stop()); };
+    const mich = weg('spieler', uid);
+    // Bei jedem (Wieder-)Verbinden eintragen und für den Fall eines Abbruchs das Austragen vormerken
+    r.ab.push(F.onValue(F.ref(db, '.info/connected'), s => { if (!s.val() || raum !== r) return; F.onDisconnect(mich).remove(); F.set(mich, karte(r.ich)).catch(e => { console.warn(e); if (raum === r && !r.leute.length) raus('Der Raum ist nicht mehr da.'); }); }));
+    await frist(F.set(mich, karte(ich)), 12000, KEIN).catch(e => { verlassen(); throw e.klar ? e : fehler('Beitreten hat nicht geklappt. Versuche es nochmal.'); });
+    hoer(['spieler'], s => { const v = s.val() || {}; r.leute = Object.entries(v).map(([u, q]) => ({ uid: u, name: String(q.name || '').slice(0, 12), figur: String(q.figur), da: +q.da || 0, info: q.info || '', gast: u === gast, ich: u === uid })).sort((a, b) => b.gast-a.gast || a.da-b.da || (a.uid < b.uid ? -1 : 1));
+      r.hostWeg = v[gast] ? 0 : r.hostWeg || Date.now(); if (v[uid]) paare(r); h.spieler?.(r.leute); });
+    hoer(['gast'], s => { if (s.val()) r.echt = true; else if (r.echt) raus('Der Gastgeber hat den Raum geschlossen.'); });
+    hoer(['lauf'], s => { try { const l = JSON.parse(s.val() || 'null'); if (l) h.lauf?.(l); } catch (e) { console.warn(e); } });
+    hoer(['post', uid], s => { const q = s.val(); F.remove(s.ref).catch(() => {}); if (q && typeof q.d === 'string') post(r, q.von, q.d); }, 'onChildAdded');
+    hoer(['ereignis'], s => { const q = s.val(); if (q && q.von !== uid) empfang(r, q.von, q.d); }, 'onChildAdded');
+    r.leben = new Map(); hoer(['live'], s => { const v = s.val() || {}; for (const [u, d] of Object.entries(v)) if (u !== uid && r.leben.get(u) !== d) { r.leben.set(u, d); if (!r.peers.get(u)?.offen) h.live?.(u, String(d)); } });
+    r.takt = setInterval(() => { if (raum !== r) return; if (r.hostWeg && !r.peers.get(gast)?.offen && Date.now()-r.hostWeg > (r.info === 'rennen' ? 45000 : 15000)) raus('Der Gastgeber hat den Raum verlassen.'); for (const p of r.peers.values()) p.pruefe(); }, 1000);
+    return { code, gast: gast === uid };
+  }
+  function raus(t) { const h = raum?.h; verlassen(); h?.raus?.(t); }
+  function verlassen() {
+    const r = raum; if (!r) return; raum = null; clearInterval(r.takt); r.ab.forEach(f => f()); r.peers.forEach(p => p.zu()); const b = F.ref(db, 'raeume/'+r.code), m = F.ref(db, `raeume/${r.code}/spieler/${uid}`);
+    F.onDisconnect(m).cancel().catch(() => {}); (r.gast === uid ? F.remove(b) : Promise.all([F.remove(F.ref(db, `raeume/${r.code}/live/${uid}`)), F.remove(m)])).catch(() => {});
+  }
+
+  /* --- Direkte Leitungen: je zwei Handys eine, wer die kleinere Kennung hat, ruft an --- */
+  function paare(r) { const da = new Set(r.leute.map(l => l.uid)); for (const u of da) if (u !== uid && !r.peers.has(u)) r.peers.set(u, leitung(r, u)); for (const [u, p] of r.peers) if (!da.has(u) && !p.offen) { p.zu(); r.peers.delete(u); } }
+  const senden = (r, u, d) => F.push(F.ref(db, `raeume/${r.code}/post/${u}`), { von: uid, d: JSON.stringify(d) }).catch(e => console.warn('Post', e.message));
+  function leitung(r, u) {
+    const p = { offen: false, versuch: 0, pc: null, zuletzt: 0, seit: 0 }, ruft = uid < u; if (window.__ohneRtc || !window.RTCPeerConnection) return { offen: false, zu() {}, pruefe() {}, post() {} };
+    const neu = () => { p.zu(); p.seit = Date.now(); const pc = p.pc = new RTCPeerConnection({ iceServers: window.__fbTest ? [] : ICE });
+      p.e = pc.createDataChannel('e', { negotiated: true, id: 1 }); p.l = pc.createDataChannel('l', { negotiated: true, id: 2, ordered: false, maxRetransmits: 0 });
+      const auf = () => { if (p.pc !== pc) return; const o = p.e.readyState === 'open' && p.l.readyState === 'open'; if (o !== p.offen) { p.offen = o; if (o) { p.versuch = 0; p.zuletzt = Date.now(); } r.h.leitung?.(); } };
+      for (const c of [p.e, p.l]) { c.onopen = c.onclose = auf; c.onmessage = m => { p.zuletzt = Date.now(); if (raum !== r || typeof m.data !== 'string' || !m.data) return; c === p.l ? r.h.live?.(u, m.data) : empfang(r, u, m.data); }; }
+      pc.onconnectionstatechange = () => { if (p.pc === pc && ['failed', 'closed'].includes(pc.connectionState)) { p.offen = false; r.h.leitung?.(); } }; return pc; };
+    const fertig = pc => new Promise(z => { if (pc.iceGatheringState === 'complete') return z(); const t = setTimeout(z, 2500); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); z(); } }; });
+    p.anruf = async () => { try { const pc = neu(), k = p.kennung = Math.random().toString(36).slice(2, 8); p.versuch++; await pc.setLocalDescription(await pc.createOffer()); await fertig(pc); if (p.pc === pc && raum === r) senden(r, u, { a: 'ruf', k, s: pc.localDescription.sdp }); } catch (e) { console.warn('Anruf', e); } };
+    p.post = async d => { try { if (d.a === 'ruf' && !ruft) { const pc = neu(); await pc.setRemoteDescription({ type: 'offer', sdp: d.s }); await pc.setLocalDescription(await pc.createAnswer()); await fertig(pc); if (p.pc === pc && raum === r) senden(r, u, { a: 'antwort', k: d.k, s: pc.localDescription.sdp }); }
+      if (d.a === 'antwort' && ruft && d.k === p.kennung && p.pc?.signalingState === 'have-local-offer') await p.pc.setRemoteDescription({ type: 'answer', sdp: d.s }); } catch (e) { console.warn('Post', e); } };
+    p.pruefe = () => { if (p.offen) { try { p.e.send(''); } catch {} if (Date.now()-p.zuletzt > 6000) { p.offen = false; p.seit = 0; r.h.leitung?.(); } } else if (ruft && Date.now()-p.seit > 9000+p.versuch*6000 && r.leute.some(l => l.uid === u)) p.anruf(); };
+    p.zu = () => { const pc = p.pc; p.pc = null; p.offen = false; try { pc?.close(); } catch {} };
+    if (ruft) p.anruf(); return p;
+  }
+  function post(r, von, d) { try { d = JSON.parse(d); } catch { return; } if (!r.peers.has(von) && von !== uid) r.peers.set(von, leitung(r, von)); r.peers.get(von)?.post(d); }
+  const andere = r => r.leute.filter(l => !l.ich).map(l => l.uid);
+  // Ereignisse kommen sicher und nur einmal an, auch wenn sie auf beiden Wegen laufen
+  function empfang(r, von, s) { let d; try { d = JSON.parse(s); } catch { return; } if (!Array.isArray(d)) return; const [n, ...rest] = d, g = r.gesehen.get(von) || r.gesehen.set(von, new Set()).get(von); if (g.has(n)) return; g.add(n); if (g.size > 6000) g.delete(g.values().next().value); r.h.ereignis?.(von, rest); }
+  function ereignis(...d) { const r = raum; if (!r) return; const s = JSON.stringify([r.da.toString(36)+(++r.nr), ...d]); let rest = false; for (const u of andere(r)) { const p = r.peers.get(u); if (p?.offen) { try { p.e.send(s); continue; } catch {} } rest = true; } if (rest) F.push(weg('ereignis'), { von: uid, d: s }).catch(e => console.warn('Ereignis', e.message)); }
+  function live(s) { const r = raum; if (!r) return; let rest = false; for (const u of andere(r)) { const p = r.peers.get(u); if (p?.offen) { try { if (p.l.bufferedAmount < 6000) p.l.send(s); continue; } catch {} } rest = true; } const t = Date.now(); if (rest && t-r.serverLive > 115) { r.serverLive = t; F.set(weg('live', uid), s).catch(() => {}); } }
+  return { oeffnen, beitreten, verlassen, uhr, ereignis, live, MAX, get uid() { return uid; }, get raum() { return raum; }, lauf(l) { if (raum) { if (l.id && !l.start) F.remove(weg('ereignis')).catch(() => {}); return F.set(weg('lauf'), JSON.stringify(l)).catch(e => console.warn('Lauf', e.message)); } }, info(t) { if (raum && raum.info !== t) { raum.info = t; F.set(weg('spieler', uid), karte(raum.ich)).catch(() => {}); } }, direkt: u => !!raum?.peers.get(u)?.offen };
 })();
 /* ===== EFFEKTE: weiche Partikel, Funken, Reifenspuren =====
    Zwei Töpfe: "matt" (Staub, Konfetti) und "hell" (Funken, Flammen). Jedes Teilchen ist ein kleines Bild, das zur Kamera zeigt. */
@@ -2122,6 +2242,7 @@ const view = makeView(THREE, $('c'), store.aa);
 // Wer am Steuer sitzt: gewählte Figur und eigener Name
 const LEUTE = [RACE.KORKI, ...RACE.FAHRER], wer = () => { const f = LEUTE.find(q => q.id === store.fahrer) || LEUTE[0]; return { ...f, name: (store.name || '').trim() || f.name }; };
 view.fahrer(wer());
+let ON = null, netzPause = false;      // ON: laufende Online-Sitzung (siehe online.js)
 let R = RACE.start(0), mode = 'title', k = R.player, T0 = 0, count = 0, msgT = 0, acc = 0, last = performance.now();
 
 /* --- Bühne: bleibt immer im Querformat und fest zum Gerät, auch wenn das Handy den Bildschirm dreht.
@@ -2215,15 +2336,16 @@ const show = id => { for (const s of ['title','pause','end','sensor']) $(s).hidd
 const bestT = () => { $('best').textContent = rec().best ? 'Beste Runde '+fmt(rec().best) : ''; };
 // Feld aufstellen: Gegner und Items laut Startbild
 const GEGNER = ['keine', 'leicht', 'mittel', 'schwer', 'gemütlich'], FOLGE = [0, 4, 1, 2, 3];   // gespeicherte Nummern bleiben gültig
-function aufstellen(echt) { const zeit = store.modus === 'zeit', g = echt && !zeit ? store.gegner || 0 : 0; R = RACE.start(g ? 5 : 0, { wer: wer(), stufe: GEGNER[g], items: echt && !zeit && !!store.items, seed: echt ? 1+Math.floor(Math.random()*9999) : 1 }); k = R.player; old.k = null; view?.rivals(echt ? R : null); $('platz').hidden = !g; $('itemB').hidden = !R.items; $('punkte').replaceChildren(...R.karts.slice(1).map(q => { const e = document.createElement('i'); e.style.background = q.wer.farbe; return e; })); platz = 0; itemZ = ''; }
+function aufstellen(echt) { const zeit = store.modus !== 'versus' && store.modus !== undefined, g = echt && !zeit ? store.gegner || 0 : 0; R = RACE.start(g ? 5 : 0, { wer: wer(), stufe: GEGNER[g], items: echt && !zeit && !!store.items, seed: echt ? 1+Math.floor(Math.random()*9999) : 1 }); k = R.player; old.k = null; view?.rivals(echt ? R : null); $('platz').hidden = !g; $('itemB').hidden = !R.items; $('punkte').replaceChildren(...R.karts.slice(1).map(q => { const e = document.createElement('i'); e.style.background = q.wer.farbe; return e; })); platz = 0; itemZ = ''; }
 let platz = 0, itemZ = '';
 const wahl = () => { $('geg').innerHTML = `Gegner <b>${GEGNER[store.gegner || 0]}</b>`; $('itm').innerHTML = `Items <b>${store.items ? 'an' : 'aus'}</b>`; };
 $('geg').onclick = () => { store.gegner = FOLGE[FOLGE.indexOf(store.gegner || 0)%4+1]; save(); wahl(); }; $('itm').onclick = () => { store.items = !store.items; save(); wahl(); }; wahl();
 $('itemB').onpointerdown = e => { e.preventDefault(); wantUse = true; }; addEventListener('keydown', e => { if (e.key === 'e' || e.key === 'Shift') wantUse = true; });
 let wantUse = false;
 function startRace() { wantUse = false; wantReset = false; $('back').hidden = true; marks = -1; aufstellen(true); steer = 0; acc = 0; view.reset(); mode = 'count'; count = 3.6; show(null); bestT(); layout(); locked = true; say('', 0); }
-function pause() { if (mode === 'race' || mode === 'count') { mode = 'pause'; show('pause'); $('hud').hidden = true; } }
-function resume() { mode = 'count'; count = 1.8; locked = false; layout(); locked = true; show(null); }
+function pause() { if (R.online) { if (mode === 'race' || mode === 'count') { netzPause = true; pauseText(); show('pause'); } return; } pauseText(); if (mode === 'race' || mode === 'count') { mode = 'pause'; show('pause'); $('hud').hidden = true; } }
+const pauseText = () => { $('again').hidden = $('andere').hidden = R.online; $('toMenu').textContent = R.online ? 'Raum verlassen' : 'Hauptmenü'; $('pause').querySelector('h2').textContent = R.online ? 'Das Rennen läuft weiter' : 'Pause'; };
+function resume() { if (netzPause) { netzPause = false; locked = false; layout(); locked = true; show(null); return; } mode = 'count'; count = 1.8; locked = false; layout(); locked = true; show(null); }
 
 /* Bewegungssensor freigeben. Safari erlaubt die Frage nur direkt beim Tippen, deshalb kommt sie IMMER zuerst,
    ohne vorher auf irgendetwas zu warten. Gibt zurück, woran es lag: 'ok', 'nein', 'rahmen', 'http', 'stumm'. */
@@ -2256,14 +2378,15 @@ async function needTilt(next) {        // next läuft, sobald Neigung klappt ode
 $('retry').onclick = () => needTilt(after);
 $('thumbs').onclick = () => { store.touch = true; save(); setTouch(true); after?.(); };
 $('go').onclick = () => {
+  if (ON) { audio(); return onlineStart(); }
   audio(); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {}
   if (phone && !gyro && !store.touch) { $('go').textContent = 'Moment …'; needTilt(startRace).finally(() => $('go').textContent = 'Losfahren'); }
   else { setTouch(store.touch); startRace(); }
 };
 $('back').onclick = () => { wantReset = true; $('back').hidden = true; };
 addEventListener('keydown', e => { if (e.key === 'r') wantReset = true; });
-$('pauseB').onclick = pause; $('resume').onclick = resume; $('toMenu').onclick = $('toMenu2').onclick = () => menu(); $('next').onclick = async () => { menu(); if (await pick((store.map+1) % SIM.TRACKS.length)) startRace(); };
-$('again').onclick = $('again2').onclick = () => { locked = false; startRace(); };
+$('pauseB').onclick = pause; $('resume').onclick = resume; $('toMenu').onclick = $('toMenu2').onclick = () => { onlineEnde(); menu(); }; $('next').onclick = async () => { menu(); if (await pick((store.map+1) % SIM.TRACKS.length)) startRace(); };
+$('again').onclick = $('again2').onclick = () => { if (R.online) return zurLobby(); locked = false; startRace(); };
 $('calib').onclick = () => { locked = false; layout(); setTimeout(() => { calibrate(); $('calib').textContent = gyro ? 'Ausgerichtet' : 'Kein Sensor'; setTimeout(() => $('calib').textContent = 'Neigung ausrichten', 1400); }, 150); };
 const sensT = () => $('sensT').textContent = store.sens < 23 ? 'direkt' : store.sens < 35 ? 'normal' : 'ruhig';
 $('sens').value = store.sens; sensT(); $('sens').oninput = e => { store.sens = +e.target.value; sensT(); save(); };
@@ -2272,7 +2395,7 @@ $('roll').checked = store.roll; $('roll').onchange = e => { store.roll = e.targe
 $('aa').checked = store.aa; $('aa').onchange = e => { store.aa = e.target.checked; save(); location.reload(); };
 $('showFps').checked = store.fps; $('fps').hidden = !store.fps; $('showFps').onchange = e => { store.fps = e.target.checked; $('fps').hidden = !store.fps; save(); };
 $('snd').checked = store.snd; $('snd').onchange = e => { store.snd = e.target.checked; if (master) master.gain.value = store.snd ? .5 : 0; save(); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); ac?.suspend?.(); } else ac?.resume?.(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!R.online) pause(); ac?.suspend?.(); } else ac?.resume?.(); });
 
 // Streckenwahl
 let mapS = .6, marks = -1;
@@ -2290,17 +2413,17 @@ async function pick(i, force) {
     try { await view.preload(SIM.def.id, p => { if (me === opening && !open) $('go').textContent = `Lädt … ${Math.round(p*100)} %`; }); } catch (e) { console.warn(e); }
     if (me !== opening) return false;
   }
-  view.load(); open = true; layout(); view.warm(); view.settle(); $('go').disabled = false; $('go').textContent = 'Losfahren'; return true;
+  view.load(); open = true; layout(); view.warm(); view.settle(); wahlMelden(); $('go').disabled = false; $('go').textContent = 'Losfahren'; return true;
 }
 const BILD = (() => { const a = (x, y, d = 5.5) => [-1, 1].map(s => `<circle cx="${x+s*d}" cy="${y}" r="4.3" fill="#fff"/><circle cx="${x+s*d*.9}" cy="${y+.6}" r="2.2" fill="#1a1210"/>`).join('')+`<path d="M${x-4} ${y+7.5}q4 4 8 0" stroke="#2a1a12" stroke-width="1.8" fill="none" stroke-linecap="round"/>`; return {
   korki: '<path d="M13 22h26l1 24H12z" fill="#d3a06a"/><path d="M12 23a14 14 0 0 1 28 0z" fill="#ffcf4a"/><path d="M12 23h28M14 17h24" stroke="#2a1a12" stroke-width="2.5"/>'+a(26, 31), olivia: '<ellipse cx="26" cy="28" rx="14" ry="19" fill="#7ba83a"/><circle cx="26" cy="9" r="4" fill="#e2412e"/>'+a(26, 25), knacks: '<ellipse cx="26" cy="27" rx="17" ry="18.5" fill="#b98650"/><path d="M26 8.500c-3 6 3 10 0 14" stroke="#8f6236" stroke-width="2.5" fill="none"/><path d="M10 20h32" stroke="#59b8d9" stroke-width="4"/>'+a(26, 28), radi: '<rect x="11" y="26" width="30" height="20" rx="3" fill="#2f6fd0"/><path d="M11 27V13q0-6 6-6h18q6 0 6 6v14z" fill="#ff9db2"/><path d="M11 27h30" stroke="#fff6e3" stroke-width="3"/>'+a(26, 16), willi: '<rect x="9" y="9" width="34" height="35" rx="6" fill="#fffaf0"/><g fill="#2a1a12"><circle cx="15" cy="15" r="2.5"/><circle cx="37" cy="15" r="2.5"/><circle cx="15" cy="38.5" r="2.5"/><circle cx="37" cy="38.5" r="2.5"/></g>'+a(26, 25), fips: '<path d="M14 11q12-7 24 0l3 32H11z" fill="#cfd8dd"/><path d="M10 43h32" stroke="#9aa7ae" stroke-width="4" stroke-linecap="round"/><g fill="#7f8a91"><circle cx="19" cy="14" r="1.5"/><circle cx="26" cy="12" r="1.5"/><circle cx="33" cy="14" r="1.5"/></g>'+a(26, 25) }; })();
 function leute() { const w = wer(); $('leute').replaceChildren(...LEUTE.map(f => { const b = document.createElement('button'); b.innerHTML = `<svg viewBox="0 0 52 52" aria-hidden="true">${BILD[f.id]}</svg>`; b.append(f.name); b.setAttribute('aria-pressed', f.id === w.id); b.onclick = () => { store.fahrer = f.id; save(); neuerFahrer(); beep(660, 880, .09, 'triangle', .2); }; return b; })); $('name').placeholder = LEUTE.find(f => f.id === w.id).name; }
 function neuerFahrer() { k.wer = wer(); view.fahrer(k.wer); leute(); }
 $('name').value = store.name || ''; $('name').oninput = e => { store.name = e.target.value.replace(/\s+/g, ' ').slice(0, 10); save(); }; $('name').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') e.target.blur(); }; $('name').onblur = () => { neuerFahrer(); scrollTo(0, 0); setTimeout(layout, 350); };
-function seite(n) { document.querySelectorAll('[data-seite]').forEach(e => e.hidden = e.dataset.seite !== n); if (n === 'fahrer') leute(); if (n === 'strecke') { const z = store.modus === 'zeit'; $('modT').textContent = z ? 'Zeitfahren' : 'Versus'; $('geg').hidden = $('itm').hidden = z; wahl(); chips(); } }
+function seite(n) { document.querySelectorAll('[data-seite]').forEach(e => e.hidden = e.dataset.seite !== n); if (n === 'fahrer') leute(); if (n === 'lobby') lobbyZeigen(); if (n === 'strecke') { const z = store.modus === 'zeit'; $('modT').textContent = ON ? 'Raum '+ON.code : z ? 'Zeitfahren' : 'Versus'; $('geg').hidden = $('itm').hidden = z; wahl(); chips(); wahlMelden(); } }
 $('mVersus').onclick = () => { store.modus = 'versus'; store.gegner ||= 4; save(); seite('fahrer'); }; $('mZeit').onclick = () => { store.modus = 'zeit'; save(); seite('fahrer'); };
-$('zuStart').onclick = () => seite('start'); $('zuFahrer').onclick = () => seite('fahrer'); $('zuStrecke').onclick = () => { $('name').blur(); seite('strecke'); }; $('andere').onclick = $('andere2').onclick = () => { menu(); seite('strecke'); };
-function menu() { seite('start'); locked = false; aufstellen(false); view.reset(); mode = 'title'; chips(); show('title'); layout(); }
+$('zuStart').onclick = () => seite('start'); $('zuFahrer').onclick = () => seite(ON ? 'lobby' : 'fahrer'); $('zuStrecke').onclick = () => { $('name').blur(); seite(store.modus === 'online' ? 'online' : 'strecke'); }; $('andere').onclick = $('andere2').onclick = () => { menu(); seite('strecke'); };
+function menu() { netzPause = false; seite('start'); locked = false; aufstellen(false); view.reset(); mode = 'title'; chips(); show('title'); layout(); }
 const dot = $('dot'), knob = $('gauge').firstChild; let knobC = '#fff';
 const put = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
 
@@ -2326,7 +2449,8 @@ function finish() {
   mode = 'end'; $('hud').hidden = true;
   $('total').textContent = fmt(k.time); { const p = R.platz(k); $('endH').textContent = feld ? ['Gewonnen!', 'Platz 2!', 'Platz 3!'][p-1] || `Platz ${p}` : isT && was && !R.items ? 'Neue Bestzeit!' : 'Im Ziel!'; }
   $('laps').replaceChildren(...k.laps.map((l, i) => { const e = document.createElement('li'); e.textContent = `Runde ${i+1}: ${fmt(l)}`; return e; }), (() => { const e = document.createElement('li'); e.textContent = 'Beste Runde: '+fmt(Math.min(rec().best || 1e9, ...k.laps)); return e; })());
-  setTimeout(() => { if (mode !== 'end') return; $('rang').hidden = !feld; if (feld) $('rang').replaceChildren(...R.rang().map((q, i) => { const e = document.createElement('li'), d = document.createElement('i'), s = document.createElement('span'); d.style.background = q.wer.farbe || '#e2412e'; s.textContent = q.done ? fmt(q.time) : 'fährt noch'; e.append(`${i+1}.`, d, q.wer.name, s); if (q === k) e.className = 'ich'; return e; })); show('end'); }, feld ? 2200 : 1300);
+  const rang = () => $('rang').replaceChildren(...R.rang().map((q, i) => { const e = document.createElement('li'), d = document.createElement('i'), s = document.createElement('span'); d.style.background = q.wer.farbe || '#e2412e'; s.textContent = q.done ? fmt(q.time) : 'fährt noch'; e.append(`${i+1}.`, d, q.wer.name, s); if (q === k) e.className = 'ich'; return e; }));
+  setTimeout(() => { if (mode !== 'end') return; $('rang').hidden = !feld; if (feld) rang(); if (R.online) { const Z = R, i = setInterval(() => { if (R !== Z || mode !== 'end') return clearInterval(i); $('endH').textContent = ['Gewonnen!', 'Platz 2!', 'Platz 3!'][R.platz(k)-1] || `Platz ${R.platz(k)}`; rang(); }, 600); } $('again2').textContent = R.online ? 'Zur Lobby' : 'Nochmal'; $('next').hidden = $('andere2').hidden = !!R.online; $('toMenu2').textContent = R.online ? 'Raum verlassen' : 'Hauptmenü'; show('end'); }, feld ? 2200 : 1300);
 }
 
 // Zwischen zwei Rechenschritten überblenden, damit Kart und Kamera gleichmäßig gleiten
@@ -2347,7 +2471,8 @@ function frame(now) {
   meter(dt);
   for (const f of [1/120, 1/60, 1/30]) if (Math.abs(dt-f) < .0015) dt = f;         // Safari misst nur auf ganze Millisekunden, das glätten
   if (mode !== 'pause') T0 += dt;
-  let i = readInput(dt);
+  let i = readInput(dt); if (netzPause) i = { steer: 0, drift: false, brake: false, reset: false };
+  if (ON) onlineTakt(dt);
   if (mode === 'count') {
     const b = Math.ceil(count); count -= dt; const n = Math.ceil(count);
     if (n !== b && n > 0 && n <= 3 || msgT <= 0 && n <= 3 && n > 0 && $('msg').textContent !== String(n)) { if (!$('msg').classList.contains('s') || msgT <= 0) say(String(n), 1); beep(440, 440, .15); }
@@ -2369,7 +2494,7 @@ function frame(now) {
     if (R.karts.length > 1) { const P = $('punkte').children; for (let j = 1; j < R.karts.length; j++) P[j-1].style.transform = `translate3d(${(R.karts[j].x*mapS).toFixed(1)}px,${(R.karts[j].z*mapS).toFixed(1)}px,0)`; }
     dot.style.transform = `translate3d(${(k.x*mapS).toFixed(1)}px,${(k.z*mapS).toFixed(1)}px,0)`; }
   if (!$('hud').hidden) knob.style.transform = `translate3d(${(i.steer*64).toFixed(1)}px,0,0)`;
-  if (mode === 'pause') put('live', gyro ? `Neigung gerade: ${Math.abs(Math.round(tilt-zero))}° ${tilt-zero < -1 ? 'links' : tilt-zero > 1 ? 'rechts' : ''}` : 'Kein Neigungssensor aktiv');
+  if (mode === 'pause' || netzPause) put('live', gyro ? `Neigung gerade: ${Math.abs(Math.round(tilt-zero))}° ${tilt-zero < -1 ? 'links' : tilt-zero > 1 ? 'rechts' : ''}` : 'Kein Neigungssensor aktiv');
   engine();
   view.alpha(Math.min(1, acc*120));
   view.draw(smooth(), dt, mode, T0, store.roll && gyro && !touchOn() ? rollT*Math.PI/180*.5 : 0);
@@ -2381,6 +2506,81 @@ if (!phone) $('hint').textContent = 'Am PC: Pfeiltasten lenken, Leertaste drifte
 requestAnimationFrame(frame);
 // Liegt das Spiel neben dem Würfelspiel, speichert dessen Offline-Cache auch diese Seite. Eigenen Eintrag löschen, damit Updates ankommen.
 if (location.pathname.endsWith('tischflitzer.html')) setTimeout(async () => { try { for (const n of await caches.keys()) await (await caches.open(n)).delete(location.href, { ignoreSearch: true }); } catch {} }, 4000);
+
+/* ===== ONLINE: LOBBY UND GEMEINSAMES RENNEN ===== */
+const figur = id => LEUTE.find(f => f.id === id) || LEUTE[0];
+const eingeladen = () => (location.hash.match(/raum=([A-Za-z0-9]{5})/) || [])[1]?.toUpperCase() || '';
+const meld = t => { $('onMeld').textContent = t; };
+$('mOnline').onclick = () => { store.modus = 'online'; save(); meld(''); $('onCode').value = eingeladen(); seite('fahrer'); };
+$('onZur').onclick = () => seite('fahrer'); $('lobZur').onclick = () => { onlineEnde(); seite('online'); meld(''); };
+$('onCode').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); }; $('onCode').onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.target.blur(); $('onRein').click(); } }; $('onCode').onblur = () => { scrollTo(0, 0); setTimeout(layout, 350); };
+
+let tritt = false;
+// Neigung und Ton muss das iPhone direkt beim Tippen freigeben, danach geht es ins Netz
+function rein(f) { audio(); try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} $('onCode').blur(); const los = async () => { show('title'); seite('online'); if (tritt) return; tritt = true; meld('Verbinde …'); $('onAuf').disabled = $('onRein').disabled = true;
+    try { const w = wer(), q = await f({ id: w.id, name: w.name }, HOERER); ON = { ...q, lauf: null, sende: 0, R: null }; meld(''); seite('lobby'); if (store.gegner === undefined) store.gegner = 4; } catch (e) { console.warn(e); meld(e.klar ? e.message : 'Das hat nicht geklappt. Versuche es nochmal.'); }
+    tritt = false; $('onAuf').disabled = $('onRein').disabled = false; if (ON) for (const l of wartet.splice(0)) neuerLauf(l); };
+  if (phone && !gyro && !store.touch) needTilt(los); else { setTouch(store.touch); los(); } }
+const wartet = [];
+$('onAuf').onclick = () => rein(NETZ.oeffnen); $('onRein').onclick = () => rein((ich, h) => NETZ.beitreten($('onCode').value, ich, h));
+$('lobEin').onclick = async () => { const url = location.origin+location.pathname+'#raum='+ON.code, text = `Fahr mit mir Tischflitzer! Raumcode: ${ON.code}`; try { if (navigator.share) return await navigator.share({ title: 'Tischflitzer', text, url }); } catch (e) { if (e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text+' '+url); $('lobInfo').textContent = 'Einladung kopiert'; } catch { $('lobInfo').textContent = 'Code: '+ON.code; } };
+$('lobLos').onclick = () => { audio(); seite('strecke'); };
+
+const HOERER = {
+  spieler() { if (ON) lobbyZeigen(); }, leitung() { if (ON) lobbyZeigen(); },
+  lauf(l) { ON ? neuerLauf(l) : wartet.push(l); },
+  live(von, s) { if (!ON?.start || !(parseInt(s) > ON.start-1700)) return; ON.R?.nimm(von, s, von === NETZ.raum?.gast); },
+  ereignis(von, d) { if (!ON) return; if (d[0] === 'bereit') { if (ON.lauf?.id === d[1]) ON.bereit?.add(von); return; } ON.R?.hoere(von, d); },
+  raus(t) { ON = null; netzPause = false; if (R.online || mode !== 'title') menu(); else show('title'); seite('online'); meld(t); }
+};
+function onlineEnde() { if (!ON) return; ON = null; netzPause = false; NETZ.verlassen(); if (location.hash) history.replaceState(null, '', location.pathname+location.search); }
+
+function lobbyZeigen() {
+  if (!ON) return; const l = NETZ.raum?.leute || []; $('lobCode').textContent = ON.code;
+  $('lobLeute').replaceChildren(...l.map(q => { const e = document.createElement('div'), t = document.createElement('span'), s = document.createElement('small'); e.innerHTML = `<svg viewBox="0 0 52 52" aria-hidden="true">${BILD[figur(q.figur).id]}</svg>`; t.textContent = q.name || figur(q.figur).name; s.textContent = [q.ich ? 'du' : '', q.gast ? 'Gastgeber' : '', q.info === 'rennen' ? 'fährt noch' : '', !q.ich && NETZ.direkt(q.uid) ? 'direkt verbunden' : !q.ich ? 'über Server' : ''].filter(Boolean).join(', '); t.append(s); e.append(t); return e; }),
+    ...Array.from({ length: Math.max(0, NETZ.MAX-l.length) }, () => { const e = document.createElement('div'); e.className = 'leer'; e.textContent = 'frei'; return e; }));
+  $('lobLos').hidden = !ON.gast; const w = ON.lauf; $('lobInfo').textContent = ON.gast ? l.length < 2 ? 'Lade Freunde ein oder starte allein.' : `${l.length} dabei` : ON.laedt ? 'Strecke lädt …' : w?.art === 'wahl' ? `${SIM.TRACKS[w.strecke]?.name || ''} ausgewählt. Der Gastgeber startet.` : 'Der Gastgeber wählt die Strecke.';
+}
+function zurLobby() { netzPause = false; menu(); ON.R = null; NETZ.info('lobby'); seite('lobby'); }
+
+// Gastgeber: Startfeld festlegen. Leere Plätze füllt der Computer, gleiche Figuren bekommen verschiedene Farben
+function onlineStart() {
+  if (!ON?.gast || !open) return; const l = NETZ.raum.leute.slice(0, NETZ.MAX), g = store.gegner || 0, mensch = l.map(q => ({ uid: q.uid, f: figur(q.figur).id, n: q.name })).sort(() => Math.random()-.5), frei = LEUTE.map(f => f.id).filter(id => !mensch.some(m => m.f === id));
+  const ki = g ? Array.from({ length: NETZ.MAX-mensch.length }, (_, i) => { const id = frei[i%Math.max(1, frei.length)] || LEUTE[i].id; return { f: id, n: figur(id).name }; }) : [], feld = [...ki, ...mensch], weg = new Set(), alle = [...LEUTE.map(f => f.farbe), '#e86fa8', '#3a3f4a'];
+  for (const q of feld) { let c = figur(q.f).farbe; if (weg.has(c)) c = alle.find(x => !weg.has(x)); weg.add(c); q.c = c; }
+  const lauf = { id: Math.random().toString(36).slice(2, 9), art: 'rennen', strecke: store.map, items: !!store.items, stufe: GEGNER[g], seed: 1+Math.floor(Math.random()*9999), feld };
+  $('go').disabled = true; $('go').textContent = 'Startet …'; NETZ.lauf(lauf);
+}
+let wahlT = 0;
+// Vorauswahl mitteilen, damit die anderen die Strecke schon laden
+function wahlMelden() { if (!ON?.gast || mode !== 'title') return; clearTimeout(wahlT); wahlT = setTimeout(() => { if (ON?.gast && mode === 'title' && ON.gemeldet !== store.map) { ON.gemeldet = store.map; NETZ.lauf({ art: 'wahl', strecke: store.map }); } }, 2500); }
+
+async function neuerLauf(l) {
+  if (!ON || !SIM.TRACKS[l.strecke]) return; const S0 = ON;
+  if (l.art === 'wahl') { ON.lauf = l; if (!ON.gast && mode === 'title') { ON.laedt = true; lobbyZeigen(); await pick(l.strecke); if (ON !== S0) return; ON.laedt = false; } lobbyZeigen(); return; }
+  if (l.art !== 'rennen' || !Array.isArray(l.feld)) return;
+  if (ON.lauf?.id === l.id) { if (l.start) ON.start = l.start; return; }      // nur die Startzeit kam dazu
+  ON.lauf = l; const ich = l.feld.findIndex(q => q.uid === NETZ.uid); if (ich < 0 || l.start && NETZ.uhr()-l.start > 20000) { ON.laedt = false; lobbyZeigen(); $('lobInfo').textContent = 'Ein Rennen läuft gerade. Beim nächsten bist du dabei.'; return; }
+  ON.start = l.start || 0; ON.bereit = new Set(); ON.R = null; ON.ruf = Date.now(); netzPause = false; if (mode !== 'title') menu(); show('title'); seite(ON.gast ? 'strecke' : 'lobby'); ON.laedt = true; lobbyZeigen(); NETZ.info('rennen');
+  while (!(await pick(l.strecke))) { if (ON !== S0 || ON.lauf !== l) return; await new Promise(z => setTimeout(z, 300)); } if (ON !== S0 || ON.lauf?.id !== l.id) return; ON.laedt = false; $('go').disabled = false; $('go').textContent = 'Losfahren';
+  wantUse = wantReset = false; $('back').hidden = true; marks = -1; steer = 0; acc = 0;
+  const feld = l.feld.slice(0, NETZ.MAX).map(q => ({ uid: q.uid || null, wer: { ...figur(q.f), name: String(q.n || figur(q.f).name).slice(0, 12), farbe: /^#[0-9a-f]{6}$/.test(q.c) ? q.c : figur(q.f).farbe } }));
+  R = RACE.start(0, { wer: feld[ich].wer, stufe: RACE.STUFEN[l.stufe] ? l.stufe : 'mittel', items: !!l.items, seed: +l.seed || 1, feld, ich, leite: ON.gast, uhr: NETZ.uhr, melde: (...d) => NETZ.ereignis(...d) }); k = R.player; ON.R = R; old.k = null; platz = 0; itemZ = '';
+  view.rivals(R); $('platz').hidden = R.karts.length < 2; $('itemB').hidden = !R.items; $('punkte').replaceChildren(...R.karts.slice(1).map(q => { const e = document.createElement('i'); e.style.background = q.wer.farbe; return e; }));
+  view.reset(); mode = 'count'; count = 99; locked = false; show(null); bestT(); layout(); locked = true; say(feld.filter(q => q.uid).length > 1 ? 'Warte auf die anderen …' : 'Gleich geht es los', 99, true);
+  if (ON.gast) ON.bereit.add(NETZ.uid); else NETZ.ereignis('bereit', l.id);
+}
+// In jedem Bild: gemeinsame Uhr, eigene Karts melden, Ausfälle auffangen
+function onlineTakt(dt) {
+  const r = ON.R; if (!r || r !== R) return; const l = ON.lauf, u = NETZ.uhr();
+  if (ON.gast && !ON.start) { const da = new Set(NETZ.raum?.leute.map(q => q.uid)), fehlt = l.feld.some(q => q.uid && da.has(q.uid) && !ON.bereit.has(q.uid)); if (!fehlt || Date.now()-ON.ruf > 45000) { ON.start = Math.round(u+4600); NETZ.lauf({ ...l, start: ON.start }); } }
+  if (mode === 'count') { if (ON.start) { if (count > 90) say('', 0); count = (ON.start-u)/1000+dt; } else count = 99; }
+  if (ON.start && (mode === 'race' || mode === 'end')) { const d = (u-ON.start)/1000-r.t; if (d > .3) r.stell(d); }
+  if (ON.gast && ON.start && u-ON.start > 6000) for (const q of r.karts) if (q.fern && q.mensch && !q.done && !(u-Math.max(q.eigenT || 0, ON.start) < 5000)) r.uebernimm(q);
+  if ((ON.sende -= dt) <= 0 && ON.start && u > ON.start-1500) { ON.sende = .05; NETZ.live(r.packe()); }
+  if (mode === 'end' && !ON.fertig?.has(l.id)) { ON.fertig = new Set([l.id]); NETZ.info('ziel'); }
+}
+if (eingeladen()) { store.modus = 'online'; $('onCode').value = eingeladen(); seite('fahrer'); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body></html>
