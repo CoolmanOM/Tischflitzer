@@ -734,22 +734,24 @@ const NETZ = (() => {
   const uhr = () => Date.now()+offset, fehler = t => Object.assign(new Error(t), { klar: true });
   const frist = (p, ms, t) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(fehler(t)), ms))]);
   const KEIN = 'Keine Verbindung zum Server. Prüfe dein Internet und versuche es nochmal.';
+  // Klartext zu dem, was wirklich schiefging, mit Kürzel zum Nachschlagen
+  const deute = e => { const c = String(e?.code || e?.name || 'unbekannt'); return fehler(/admin-restricted|operation-not-allowed/.test(c) ? 'In Firebase ist die anonyme Anmeldung noch nicht eingeschaltet (Authentication, Anmeldemethode, Anonym).' : /network-request|TypeError/.test(c) ? KEIN+` (${c})` : `Die Anmeldung bei Firebase klappt nicht (${c}).`); };
   function anmelden() {
     return laden ||= (async () => { F = await import('./firebase.min.js'); const app = F.initializeApp(CFG), auth = F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence, F.inMemoryPersistence] });
       db = F.getDatabase(app); if (window.__fbTest) F.connectDatabaseEmulator(db, 'localhost', window.__fbTest);
-      F.onValue(F.ref(db, '.info/serverTimeOffset'), s => { offset = s.val() || 0; }); uid = (await F.signInAnonymously(auth)).user.uid; })().catch(e => { console.warn(e); laden = null; throw e.klar ? e : fehler(KEIN); });
+      F.onValue(F.ref(db, '.info/serverTimeOffset'), s => { offset = s.val() || 0; }); uid = (await F.signInAnonymously(auth)).user.uid; })().catch(e => { console.warn(e); laden = null; throw e.klar ? e : deute(e); });
   }
   const weg = (...p) => F.ref(db, ['raeume', raum?.code, ...p].join('/'));
 
   async function oeffnen(ich, h) {
-    await frist(anmelden(), 15000, KEIN);
+    await frist(anmelden(), 15000, KEIN+' (Anmeldung antwortet nicht)');
     for (let i = 0; i < 6; i++) { const code = Array.from(crypto.getRandomValues(new Uint8Array(5)), v => ZEICHEN[v%32]).join('');
-      try { await frist(F.set(F.ref(db, 'raeume/'+code), { gast: uid, neu: F.serverTimestamp(), v: VERSION, spieler: { [uid]: karte(ich) } }), 12000, KEIN); } catch (e) { if (e.klar) throw e; console.warn(e); continue; }
+      try { await frist(F.set(F.ref(db, 'raeume/'+code), { gast: uid, neu: F.serverTimestamp(), v: VERSION, spieler: { [uid]: karte(ich) } }), 12000, KEIN+' (Datenbank antwortet nicht)'); } catch (e) { if (e.klar) throw e; console.warn(e); continue; }
       return eintreten(code, uid, ich, h); }
     throw fehler('Der Raum konnte nicht geöffnet werden. Stimmen die Zugriffsregeln in Firebase?');
   }
   async function beitreten(code, ich, h) {
-    code = code.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 5) throw fehler('Der Code hat fünf Zeichen.'); await frist(anmelden(), 15000, KEIN);
+    code = code.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 5) throw fehler('Der Code hat fünf Zeichen.'); await frist(anmelden(), 15000, KEIN+' (Anmeldung antwortet nicht)');
     const lies = async n => (await frist(F.get(F.ref(db, `raeume/${code}/${n}`)), 12000, KEIN)).val(), [gast, v, sp] = await Promise.all([lies('gast'), lies('v'), lies('spieler')]).catch(e => { throw e.klar ? e : fehler(KEIN); });
     if (!gast || !sp?.[gast]) throw fehler(`Den Raum ${code} gibt es nicht oder nicht mehr.`);
     if (v !== VERSION) throw fehler('Ihr habt verschiedene Spielversionen. Bitte ladet das Spiel auf beiden Handys neu.');

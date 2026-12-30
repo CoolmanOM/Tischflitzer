@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tischflitzer: Verbindungstest</title><style>body{font:16px/1.5 system-ui;margin:24px;background:#17636a;color:#fff6e3}button{font:inherit;font-weight:700;padding:10px 18px;border:0;border-radius:12px;background:#ffcf4a}</style></head><body><h1>Verbindungstest</h1><p>Prüft Anmeldung und Datenbank für den Online-Modus. Der Testraum wird danach gelöscht.</p><button id="los">Test starten</button><ol id="aus"></ol><script type="module">
+/* ===== VERBINDUNG ZWISCHEN DEN HANDYS =====
+   Firebase verwaltet Räume, Spieler und den Start. Im Rennen sprechen die Handys direkt miteinander (WebRTC);
+   klappt das bei jemandem nicht, laufen dessen Daten automatisch über Firebase. */
+const NETZ = (() => {
+  const CFG = { apiKey: 'AIzaSyALn9HgO1A6W3r6o-dq_NQ74ji69rK727I', authDomain: 'tischflitzer.firebaseapp.com', databaseURL: 'https://tischflitzer-default-rtdb.europe-west1.firebasedatabase.app', projectId: 'tischflitzer', appId: '1:448136980293:web:b1d1f10631a30624c8002c' };
+  const VERSION = 1, MAX = 6, ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', ICE = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+  let F = null, db = null, uid = null, offset = 0, laden = null, raum = null;
+  const uhr = () => Date.now()+offset, fehler = t => Object.assign(new Error(t), { klar: true });
+  const frist = (p, ms, t) => Promise.race([p, new Promise((_, n) => setTimeout(() => n(fehler(t)), ms))]);
+  const KEIN = 'Keine Verbindung zum Server. Prüfe dein Internet und versuche es nochmal.';
+  // Klartext zu dem, was wirklich schiefging, mit Kürzel zum Nachschlagen
+  const deute = e => { const c = String(e?.code || e?.name || 'unbekannt'); return fehler(/admin-restricted|operation-not-allowed/.test(c) ? 'In Firebase ist die anonyme Anmeldung noch nicht eingeschaltet (Authentication, Anmeldemethode, Anonym).' : /network-request|TypeError/.test(c) ? KEIN+` (${c})` : `Die Anmeldung bei Firebase klappt nicht (${c}).`); };
+  function anmelden() {
+    return laden ||= (async () => { F = await import('./firebase.min.js'); const app = F.initializeApp(CFG), auth = F.initializeAuth(app, { persistence: [F.indexedDBLocalPersistence, F.browserLocalPersistence, F.inMemoryPersistence] });
+      db = F.getDatabase(app); if (window.__fbTest) F.connectDatabaseEmulator(db, 'localhost', window.__fbTest);
+      F.onValue(F.ref(db, '.info/serverTimeOffset'), s => { offset = s.val() || 0; }); uid = (await F.signInAnonymously(auth)).user.uid; })().catch(e => { console.warn(e); laden = null; throw e.klar ? e : deute(e); });
+  }
+  const weg = (...p) => F.ref(db, ['raeume', raum?.code, ...p].join('/'));
+
+  async function oeffnen(ich, h) {
+    await frist(anmelden(), 15000, KEIN+' (Anmeldung antwortet nicht)');
+    for (let i = 0; i < 6; i++) { const code = Array.from(crypto.getRandomValues(new Uint8Array(5)), v => ZEICHEN[v%32]).join('');
+      try { await frist(F.set(F.ref(db, 'raeume/'+code), { gast: uid, neu: F.serverTimestamp(), v: VERSION, spieler: { [uid]: karte(ich) } }), 12000, KEIN+' (Datenbank antwortet nicht)'); } catch (e) { if (e.klar) throw e; console.warn(e); continue; }
+      return eintreten(code, uid, ich, h); }
+    throw fehler('Der Raum konnte nicht geöffnet werden. Stimmen die Zugriffsregeln in Firebase?');
+  }
+  async function beitreten(code, ich, h) {
+    code = code.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (code.length !== 5) throw fehler('Der Code hat fünf Zeichen.'); await frist(anmelden(), 15000, KEIN+' (Anmeldung antwortet nicht)');
+    const lies = async n => (await frist(F.get(F.ref(db, `raeume/${code}/${n}`)), 12000, KEIN)).val(), [gast, v, sp] = await Promise.all([lies('gast'), lies('v'), lies('spieler')]).catch(e => { throw e.klar ? e : fehler(KEIN); });
+    if (!gast || !sp?.[gast]) throw fehler(`Den Raum ${code} gibt es nicht oder nicht mehr.`);
+    if (v !== VERSION) throw fehler('Ihr habt verschiedene Spielversionen. Bitte ladet das Spiel auf beiden Handys neu.');
+    if (Object.keys(sp).length >= MAX && !sp[uid]) throw fehler('Der Raum ist schon voll.');
+    return eintreten(code, gast, ich, h);
+  }
+  const karte = ich => ({ name: String(ich.name).slice(0, 12), figur: ich.id, da: raum?.da || uhr(), info: raum?.info || 'lobby' });
+
+  async function eintreten(code, gast, ich, h) {
+    const r = raum = { code, gast, ich, h, da: uhr(), info: 'lobby', leute: [], peers: new Map(), ab: [], nr: 0, gesehen: new Map(), start: Date.now(), hostWeg: 0, serverLive: 0 };
+    // Nach einem Verbindungsabbruch lehnt der Server ab, bis man wieder eingetragen ist: dann neu anhören
+    const hoer = (p, f, art = 'onValue') => { let stop = () => {}; const an = () => { if (raum === r) stop = F[art](weg(...p), s => { if (raum === r) f(s); }, () => setTimeout(an, 900)); }; an(); r.ab.push(() => stop()); };
+    const mich = weg('spieler', uid);
+    // Bei jedem (Wieder-)Verbinden eintragen und für den Fall eines Abbruchs das Austragen vormerken
+    r.ab.push(F.onValue(F.ref(db, '.info/connected'), s => { if (!s.val() || raum !== r) return; F.onDisconnect(mich).remove(); F.set(mich, karte(r.ich)).catch(e => { console.warn(e); if (raum === r && !r.leute.length) raus('Der Raum ist nicht mehr da.'); }); }));
+    await frist(F.set(mich, karte(ich)), 12000, KEIN).catch(e => { verlassen(); throw e.klar ? e : fehler('Beitreten hat nicht geklappt. Versuche es nochmal.'); });
+    hoer(['spieler'], s => { const v = s.val() || {}; r.leute = Object.entries(v).map(([u, q]) => ({ uid: u, name: String(q.name || '').slice(0, 12), figur: String(q.figur), da: +q.da || 0, info: q.info || '', gast: u === gast, ich: u === uid })).sort((a, b) => b.gast-a.gast || a.da-b.da || (a.uid < b.uid ? -1 : 1));
+      r.hostWeg = v[gast] ? 0 : r.hostWeg || Date.now(); if (v[uid]) paare(r); h.spieler?.(r.leute); });
+    hoer(['gast'], s => { if (s.val()) r.echt = true; else if (r.echt) raus('Der Gastgeber hat den Raum geschlossen.'); });
+    hoer(['lauf'], s => { try { const l = JSON.parse(s.val() || 'null'); if (l) h.lauf?.(l); } catch (e) { console.warn(e); } });
+    hoer(['post', uid], s => { const q = s.val(); F.remove(s.ref).catch(() => {}); if (q && typeof q.d === 'string') post(r, q.von, q.d); }, 'onChildAdded');
+    hoer(['ereignis'], s => { const q = s.val(); if (q && q.von !== uid) empfang(r, q.von, q.d); }, 'onChildAdded');
+    r.leben = new Map(); hoer(['live'], s => { const v = s.val() || {}; for (const [u, d] of Object.entries(v)) if (u !== uid && r.leben.get(u) !== d) { r.leben.set(u, d); if (!r.peers.get(u)?.offen) h.live?.(u, String(d)); } });
+    r.takt = setInterval(() => { if (raum !== r) return; if (r.hostWeg && !r.peers.get(gast)?.offen && Date.now()-r.hostWeg > (r.info === 'rennen' ? 45000 : 15000)) raus('Der Gastgeber hat den Raum verlassen.'); for (const p of r.peers.values()) p.pruefe(); }, 1000);
+    return { code, gast: gast === uid };
+  }
+  function raus(t) { const h = raum?.h; verlassen(); h?.raus?.(t); }
+  function verlassen() {
+    const r = raum; if (!r) return; raum = null; clearInterval(r.takt); r.ab.forEach(f => f()); r.peers.forEach(p => p.zu()); const b = F.ref(db, 'raeume/'+r.code), m = F.ref(db, `raeume/${r.code}/spieler/${uid}`);
+    F.onDisconnect(m).cancel().catch(() => {}); (r.gast === uid ? F.remove(b) : Promise.all([F.remove(F.ref(db, `raeume/${r.code}/live/${uid}`)), F.remove(m)])).catch(() => {});
+  }
+
+  /* --- Direkte Leitungen: je zwei Handys eine, wer die kleinere Kennung hat, ruft an --- */
+  function paare(r) { const da = new Set(r.leute.map(l => l.uid)); for (const u of da) if (u !== uid && !r.peers.has(u)) r.peers.set(u, leitung(r, u)); for (const [u, p] of r.peers) if (!da.has(u) && !p.offen) { p.zu(); r.peers.delete(u); } }
+  const senden = (r, u, d) => F.push(F.ref(db, `raeume/${r.code}/post/${u}`), { von: uid, d: JSON.stringify(d) }).catch(e => console.warn('Post', e.message));
+  function leitung(r, u) {
+    const p = { offen: false, versuch: 0, pc: null, zuletzt: 0, seit: 0 }, ruft = uid < u; if (window.__ohneRtc || !window.RTCPeerConnection) return { offen: false, zu() {}, pruefe() {}, post() {} };
+    const neu = () => { p.zu(); p.seit = Date.now(); const pc = p.pc = new RTCPeerConnection({ iceServers: window.__fbTest ? [] : ICE });
+      p.e = pc.createDataChannel('e', { negotiated: true, id: 1 }); p.l = pc.createDataChannel('l', { negotiated: true, id: 2, ordered: false, maxRetransmits: 0 });
+      const auf = () => { if (p.pc !== pc) return; const o = p.e.readyState === 'open' && p.l.readyState === 'open'; if (o !== p.offen) { p.offen = o; if (o) { p.versuch = 0; p.zuletzt = Date.now(); } r.h.leitung?.(); } };
+      for (const c of [p.e, p.l]) { c.onopen = c.onclose = auf; c.onmessage = m => { p.zuletzt = Date.now(); if (raum !== r || typeof m.data !== 'string' || !m.data) return; c === p.l ? r.h.live?.(u, m.data) : empfang(r, u, m.data); }; }
+      pc.onconnectionstatechange = () => { if (p.pc === pc && ['failed', 'closed'].includes(pc.connectionState)) { p.offen = false; r.h.leitung?.(); } }; return pc; };
+    const fertig = pc => new Promise(z => { if (pc.iceGatheringState === 'complete') return z(); const t = setTimeout(z, 2500); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); z(); } }; });
+    p.anruf = async () => { try { const pc = neu(), k = p.kennung = Math.random().toString(36).slice(2, 8); p.versuch++; await pc.setLocalDescription(await pc.createOffer()); await fertig(pc); if (p.pc === pc && raum === r) senden(r, u, { a: 'ruf', k, s: pc.localDescription.sdp }); } catch (e) { console.warn('Anruf', e); } };
+    p.post = async d => { try { if (d.a === 'ruf' && !ruft) { const pc = neu(); await pc.setRemoteDescription({ type: 'offer', sdp: d.s }); await pc.setLocalDescription(await pc.createAnswer()); await fertig(pc); if (p.pc === pc && raum === r) senden(r, u, { a: 'antwort', k: d.k, s: pc.localDescription.sdp }); }
+      if (d.a === 'antwort' && ruft && d.k === p.kennung && p.pc?.signalingState === 'have-local-offer') await p.pc.setRemoteDescription({ type: 'answer', sdp: d.s }); } catch (e) { console.warn('Post', e); } };
+    p.pruefe = () => { if (p.offen) { try { p.e.send(''); } catch {} if (Date.now()-p.zuletzt > 6000) { p.offen = false; p.seit = 0; r.h.leitung?.(); } } else if (ruft && Date.now()-p.seit > 9000+p.versuch*6000 && r.leute.some(l => l.uid === u)) p.anruf(); };
+    p.zu = () => { const pc = p.pc; p.pc = null; p.offen = false; try { pc?.close(); } catch {} };
+    if (ruft) p.anruf(); return p;
+  }
+  function post(r, von, d) { try { d = JSON.parse(d); } catch { return; } if (!r.peers.has(von) && von !== uid) r.peers.set(von, leitung(r, von)); r.peers.get(von)?.post(d); }
+  const andere = r => r.leute.filter(l => !l.ich).map(l => l.uid);
+  // Ereignisse kommen sicher und nur einmal an, auch wenn sie auf beiden Wegen laufen
+  function empfang(r, von, s) { let d; try { d = JSON.parse(s); } catch { return; } if (!Array.isArray(d)) return; const [n, ...rest] = d, g = r.gesehen.get(von) || r.gesehen.set(von, new Set()).get(von); if (g.has(n)) return; g.add(n); if (g.size > 6000) g.delete(g.values().next().value); r.h.ereignis?.(von, rest); }
+  function ereignis(...d) { const r = raum; if (!r) return; const s = JSON.stringify([r.da.toString(36)+(++r.nr), ...d]); let rest = false; for (const u of andere(r)) { const p = r.peers.get(u); if (p?.offen) { try { p.e.send(s); continue; } catch {} } rest = true; } if (rest) F.push(weg('ereignis'), { von: uid, d: s }).catch(e => console.warn('Ereignis', e.message)); }
+  function live(s) { const r = raum; if (!r) return; let rest = false; for (const u of andere(r)) { const p = r.peers.get(u); if (p?.offen) { try { if (p.l.bufferedAmount < 6000) p.l.send(s); continue; } catch {} } rest = true; } const t = Date.now(); if (rest && t-r.serverLive > 115) { r.serverLive = t; F.set(weg('live', uid), s).catch(() => {}); } }
+  return { oeffnen, beitreten, verlassen, uhr, ereignis, live, MAX, get uid() { return uid; }, get raum() { return raum; }, lauf(l) { if (raum) { if (l.id && !l.start) F.remove(weg('ereignis')).catch(() => {}); return F.set(weg('lauf'), JSON.stringify(l)).catch(e => console.warn('Lauf', e.message)); } }, info(t) { if (raum && raum.info !== t) { raum.info = t; F.set(weg('spieler', uid), karte(raum.ich)).catch(() => {}); } }, direkt: u => !!raum?.peers.get(u)?.offen };
+})();
+
+const aus = t => { const e = document.createElement('li'); e.textContent = t; document.getElementById('aus').append(e); }, t0 = performance.now(), zeit = () => ' nach '+((performance.now()-t0)/1000).toFixed(1)+' s';
+addEventListener('unhandledrejection', e => aus('Fehler: '+(e.reason?.code || e.reason?.message))); const W = console.warn; console.warn = (...a) => { aus('Hinweis: '+a.map(x => x?.code || x?.message || String(x)).join(' ').slice(0, 300)); W(...a); };
+document.getElementById('los').onclick = async e => { e.target.disabled = true; aus('Start'); try { const q = await NETZ.oeffnen({ id: 'korki', name: 'Test' }, { spieler: l => aus('Spieler im Raum: '+l.length) }); aus('Raum '+q.code+' geöffnet'+zeit()); await new Promise(z => setTimeout(z, 2500)); aus('Uhr weicht ab um '+Math.round(NETZ.uhr()-Date.now())+' ms'); NETZ.verlassen(); await new Promise(z => setTimeout(z, 1500)); aus('Fertig: alles klappt'); } catch (x) { aus('Gescheitert'+zeit()+': '+x.message); } };
+</script></body></html>
